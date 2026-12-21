@@ -78,7 +78,7 @@ function render(scroll = true) {
     nav.scrollLeft = step.getBoundingClientRect().left - nav.getBoundingClientRect().left -
       (nav.clientWidth - step.offsetWidth) / 2
   }
-  updateSnap()
+  updateSnap(true)
   setupPlanner()
   if (typeof updateBackToTop === 'function') updateBackToTop()
   setupFilm()
@@ -218,7 +218,7 @@ document.addEventListener('click', (e) => {
         setTimeout(() => fresh.classList.remove('pop'), 300)
       }
       document.querySelector('header').outerHTML = header()
-      updateSnap()
+      updateSnap(true)
     }
     showToast(
       adding ? 'Saved \u201c' + tName + '\u201d to your shortlist' : 'Removed \u201c' + tName + '\u201d from shortlist',
@@ -234,7 +234,7 @@ document.addEventListener('click', (e) => {
               else {
                 const h = document.querySelector('header')
                 if (h) h.outerHTML = header()
-                updateSnap()
+                updateSnap(true)
                 document.querySelectorAll('[data-do="heart:' + CSS.escape(arg) + '"]').forEach((el) => {
                   el.outerHTML = heart(arg)
                 })

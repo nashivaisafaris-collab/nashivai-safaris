@@ -61,13 +61,20 @@ function header() {
   )
 }
 
-function updateSnap() {
+let navSnapped = null
+function updateSnap(force = false) {
   const bar = document.querySelector('header')
   if (!bar) return
-  if (scrollY > 40) bar.classList.add('snapped')
-  else if (scrollY <= 2) bar.classList.remove('snapped')
+  const next = scrollY > 40 ? true : scrollY <= 2 ? false : navSnapped
+  if (next === null) {
+    navSnapped = bar.classList.contains('snapped')
+    return
+  }
+  if (!force && next === navSnapped) return
+  navSnapped = next
+  bar.classList.toggle('snapped', next)
 }
-addEventListener('scroll', updateSnap, { passive: true })
+addEventListener('scroll', () => updateSnap(false), { passive: true })
 function openPanel(heading, body, panelClass) {
   dialog.classList.remove('langDialog', 'startDialog', 'finderDialog')
   if (panelClass) dialog.classList.add(panelClass)

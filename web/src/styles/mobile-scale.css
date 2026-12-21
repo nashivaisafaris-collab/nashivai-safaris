@@ -1,0 +1,504 @@
+/* ==========================================================================
+   Universal Mobile Proportions & Scroll Smoothness (<= 620px)
+   Imported last so all inner pages (Safaris, Package Detail, Destinations,
+   Experiences, Stays, Travel Guide, Journal, Plan, Contact, Reviews, Saved,
+   and Safari Map) share crisp, non-zoomed proportions across all phone sizes.
+   ========================================================================== */
+
+@media (max-width: 620px) {
+  /* Eliminate live backdrop-filter blur passes over scrolling surfaces on iOS/Android */
+  header.snapped,
+  .subnavWrap,
+  .banner.hero .slide button,
+  .toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  header.snapped {
+    background: rgba(255, 253, 245, 0.97);
+  }
+  .subnavWrap {
+    top: 52px;
+    background: rgba(255, 254, 250, 0.97);
+    margin-top: 18px;
+  }
+  .banner.hero .slide button {
+    background: rgba(22, 13, 6, 0.56);
+  }
+
+  /* Generic inner banners (/safaris, /destinations/[slug], /tanzania, /about, etc.) */
+  .banner:not(.hero) {
+    width: calc(100% - 16px);
+    min-height: 172px;
+    padding: 18px 16px;
+    border-radius: 18px;
+    clip-path: inset(0 round 18px);
+  }
+  .banner:not(.hero) h1,
+  .banner.safarisHero h1 {
+    font-size: clamp(22px, 6.4vw, 28px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    max-width: calc(100% - 40px);
+  }
+  .banner:not(.hero) p,
+  .banner.safarisHero p {
+    font-size: 13px;
+    line-height: 1.46;
+    margin: 8px 0 12px;
+    max-width: 100%;
+  }
+  .banner.safarisHero p {
+    margin-bottom: 0;
+  }
+  .banner:not(.hero) .btn {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    gap: 7px;
+  }
+  .banner:not(.hero) .filmToggle {
+    width: 34px;
+    height: 34px;
+    top: 12px;
+    right: 12px;
+  }
+  .banner:not(.hero) .filmToggle svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Safaris toolbar: country pills + icon filters */
+  .safarisToolbar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .countryPills,
+  .stylePills {
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .countryPills .pill,
+  .stylePills .pill,
+  .pill {
+    min-height: 32px;
+    padding: 4px 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .pill span {
+    font-size: 11px;
+  }
+  .countryPills .flag {
+    width: 16px;
+  }
+  .cpNav {
+    width: 28px;
+    height: 28px;
+  }
+  .cpNav svg {
+    width: 13px;
+    height: 13px;
+  }
+  .lfBar {
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .lfSearchBox,
+  .lfBtn,
+  .lfReset {
+    height: 34px;
+    min-height: 34px;
+  }
+  .lfSearchBox {
+    width: 34px;
+  }
+  .lfSearchBox.isOpen {
+    width: min(210px, 68vw);
+  }
+  .lfSearchBox input {
+    font-size: 13px;
+  }
+  .lfIconOnly {
+    width: 34px;
+    height: 34px;
+  }
+  .lfIconOnly svg,
+  .lfBtn svg,
+  .lfBtn .i8 {
+    width: 15px;
+    height: 15px;
+  }
+  .lfBtn {
+    min-width: 34px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .lfReset {
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .lfDrawer {
+    padding: 10px;
+    border-radius: 14px;
+  }
+  .lfChip {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  /* Safari trip cards */
+  .trip .shot {
+    height: 186px;
+  }
+  .trip .badge {
+    top: 10px;
+    left: 10px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    border-radius: 999px;
+  }
+  .trip .shot .heart {
+    width: 34px;
+    height: 34px;
+    bottom: 10px;
+    right: 10px;
+  }
+  .trip .shot .heart svg {
+    width: 16px;
+    height: 16px;
+  }
+  .trip .copy {
+    padding: 13px 14px 4px;
+  }
+  .trip h3 {
+    font-size: 16px;
+    line-height: 1.24;
+  }
+  .trip .meta,
+  .cardStops,
+  .cardBullets li {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+  .cardFooter {
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .cardPrice small {
+    font-size: 10.5px;
+  }
+  .cardPrice b {
+    font-size: 16px;
+  }
+  .cardPrice span,
+  .cardCta {
+    font-size: 12px;
+  }
+  .trip .quoteLink {
+    margin: 0 12px 12px;
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+
+  /* Package detail page (/safaris/[code]) */
+  .crumbs {
+    font-size: 11.5px;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .package h1 {
+    font-size: clamp(22px, 6.4vw, 28px);
+    line-height: 1.12;
+  }
+  .facts {
+    font-size: 12px;
+    gap: 5px 8px;
+  }
+  .facts .badge {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .priceFact {
+    font-size: 12.5px;
+    padding: 5px 10px;
+  }
+  .priceFact small {
+    font-size: 11px;
+  }
+  .mosaic {
+    height: clamp(180px, 30svh, 240px);
+    margin-top: 14px;
+  }
+  .subnav {
+    padding: 7px 0;
+    gap: 4px;
+  }
+  .subnav a {
+    font-size: 12px;
+    padding: 5px 10px;
+    min-height: 32px;
+  }
+  .subnavCta {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .highlightsBox,
+  .incCard,
+  .logCard,
+  .tierCard,
+  .noteBox,
+  .statCard {
+    padding: 14px 15px;
+    border-radius: 14px;
+  }
+
+  /* Country & Destination pages (/tanzania, /destinations, /destinations/[slug]) */
+  .countryCover {
+    margin-top: 10px;
+    border-radius: 16px;
+  }
+  .countryCover figure {
+    height: clamp(160px, 26svh, 225px);
+  }
+  .countryCover > div {
+    padding: 14px 16px 18px;
+  }
+  .countryRegion {
+    font-size: 12.5px;
+    margin-bottom: 8px;
+  }
+  .countryCover h1,
+  .placeCover h1 {
+    font-size: clamp(24px, 6.8vw, 31px);
+    line-height: 1.1;
+  }
+  .countryCover p,
+  .placePlan p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 8px 0 14px;
+  }
+  .countryLinks {
+    font-size: 12.5px;
+    gap: 4px 14px;
+    padding-block: 6px;
+  }
+  .countryLinks button {
+    min-height: 32px;
+  }
+  .placeShelf {
+    gap: 12px;
+  }
+  .placeShelf .feature h3 {
+    font-size: 16px;
+  }
+
+  /* Experiences & Stays (/experiences, /stays) */
+  .experienceHero h1 {
+    font-size: clamp(24px, 6.8vw, 31px);
+    line-height: 1.1;
+  }
+  .experienceList {
+    gap: 24px;
+  }
+  .experienceCard .travelFrame {
+    margin-bottom: 12px;
+  }
+  .experienceCard small {
+    font-size: 10.5px;
+    margin-bottom: 4px;
+  }
+  .experienceCard h3 {
+    font-size: 18px;
+  }
+  .experienceCard p {
+    font-size: 13.5px;
+    margin-top: 6px;
+  }
+  .experiencePlan {
+    gap: 18px;
+    padding-top: 22px;
+  }
+  .experiencePlan > .photo {
+    height: clamp(175px, 48vw, 240px);
+  }
+
+  /* Travel Guide, Journal, Policies, FAQ */
+  .travelGuide {
+    padding: 14px 0 20px;
+    --travel-gap: 26px;
+  }
+  .travelHero {
+    gap: 16px;
+  }
+  .travelHero h1,
+  .bookingGuide .travelHero h1,
+  .travelStory h1 {
+    font-size: clamp(23px, 6.6vw, 30px);
+    line-height: 1.1;
+  }
+  .travelHero p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 10px 0 14px;
+  }
+  .travelHero .photo,
+  .bookingGuide .travelHero .photo,
+  .travelStory .photo {
+    height: clamp(165px, 44vw, 230px);
+    border-radius: 16px;
+  }
+  .travelHero .travelBack,
+  .travelHero .travelNext {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .travelGroup,
+  .travelBody {
+    padding-top: 22px;
+  }
+  .travelGroup h2 {
+    font-size: clamp(19px, 5.4vw, 24px);
+    margin-bottom: 16px;
+  }
+  .travelTiles,
+  .travelStories {
+    gap: 18px;
+  }
+  .travelTile h3,
+  .travelStories h3 {
+    font-size: 16px;
+  }
+  .travelNav a,
+  .travelNav a.active {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .bookingChecks {
+    padding: 14px 15px;
+    gap: 12px;
+    font-size: 13.5px;
+  }
+
+  /* Contact (/contact) */
+  .contactHero {
+    width: calc(100% - 16px);
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .contactHero h1 {
+    font-size: clamp(23px, 6.6vw, 30px);
+    line-height: 1.1;
+  }
+  .contactHero p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    max-width: 100%;
+    margin: 8px 0 14px;
+  }
+  .contactActions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .contactActions a {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
+  }
+  .contactContent {
+    margin: 18px auto 32px;
+    gap: 22px;
+  }
+  .contactContent h2,
+  .contactOffices h2 {
+    font-size: 18px;
+  }
+  .contactOffices address {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  /* Trip Planner (/plan, /dates, /budget, /details, /summary) */
+  .qHeader h1,
+  .planning h1 {
+    font-size: clamp(22px, 6.4vw, 28px);
+  }
+  .qCard {
+    padding: 14px 14px 16px;
+    border-radius: 16px;
+  }
+  .qCardHead h2 {
+    font-size: 16px;
+  }
+  .qCardHead small {
+    font-size: 12px;
+  }
+  .qCountryCard,
+  .qChoiceCard {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .qChip {
+    padding: 6px 11px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+
+  /* Saved trips (/saved) & Reviews (/reviews) */
+  .savedShell {
+    margin-top: 16px;
+  }
+  .savedTitle h1,
+  .savedEmpty h1 {
+    font-size: clamp(22px, 6.4vw, 28px);
+  }
+  .savedStats,
+  .savedEmpty p,
+  .savedFoot {
+    font-size: 13px;
+  }
+  .savedActBtn {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 12.5px;
+  }
+
+  /* Safari Map (/map) */
+  .smHead h1 {
+    font-size: 20px;
+  }
+  #smSearch {
+    height: 36px;
+    font-size: 13px;
+  }
+  .smChip {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .smRow strong {
+    font-size: 13.5px;
+  }
+  .smRow small {
+    font-size: 11.5px;
+  }
+
+  /* Footer */
+  footer {
+    padding: 34px 0 24px;
+    font-size: 13px;
+  }
+  .footgrid h4 {
+    font-size: 13px;
+  }
+  .footgrid a {
+    font-size: 13px;
+    padding: 3px 0;
+  }
+}

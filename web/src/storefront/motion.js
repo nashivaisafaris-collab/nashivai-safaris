@@ -11,138 +11,22 @@ const films = {
   safaris: ['plains', 'plains-mobile'],
 }
 let observer
-let stripObserver
 let revealObserver
 let subnavObserver
-const activeStripHosts = new Set()
 
-const STRIP_SPEED = 0.04
-const STRIP_SMOOTHING = 4.2
-let stripTile = 30
-let stripTarget = 0
-let stripCurrent = 0
-let stripRaf = 0
-let stripLastTime = 0
-
-function hasVisibleStrip(el, pseudo) {
-  const s = getComputedStyle(el, pseudo)
-  return s.content !== 'none' && s.display !== 'none' && s.backgroundImage.includes('border.svg')
-}
-
-function assignStripDirections() {
-  stripObserver?.disconnect()
-  activeStripHosts.clear()
-  stripTile = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--strip-tile')) || 30
-  const hosts = document.querySelectorAll(
-    'main > .block, main > .tint > .block, .benefits, .invite, footer',
-  )
-  const tracked = []
-  let idx = 0
-  hosts.forEach((el) => {
-    if (hasVisibleStrip(el, '::before') || hasVisibleStrip(el, '::after')) {
-      el.style.setProperty('--strip-dir', idx % 2 === 0 ? '-1' : '1')
-      tracked.push(el)
-      idx++
-    } else {
-      el.style.removeProperty('--strip-dir')
-      el.style.removeProperty('--strip-shift')
-    }
-  })
-  if (!tracked.length) return
-  stripObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          activeStripHosts.add(entry.target)
-          applyStripToElement(entry.target, stripCurrent)
-        } else {
-          activeStripHosts.delete(entry.target)
-        }
-      }
-    },
-    { rootMargin: '120px 0px' },
-  )
-  tracked.forEach((el) => stripObserver.observe(el))
-}
-
-function applyStripToElement(el, val) {
-  const wrapped = (((val % stripTile) + stripTile) % stripTile) - stripTile / 2
-  el.style.setProperty('--strip-shift', wrapped.toFixed(3) + 'px')
-}
-
-function applyStripShift(val) {
-  if (!activeStripHosts.size) return
-  const wrapped = ((((val % stripTile) + stripTile) % stripTile) - stripTile / 2).toFixed(3) + 'px'
-  activeStripHosts.forEach((el) => {
-    el.style.setProperty('--strip-shift', wrapped)
-  })
-}
-
-function syncStripImmediate() {
-  if (stripRaf) {
-    cancelAnimationFrame(stripRaf)
-    stripRaf = 0
-  }
-  if (motionPref.matches) {
-    stripTarget = 0
-    stripCurrent = 0
-    activeStripHosts.forEach((el) => el.style.setProperty('--strip-shift', '0px'))
-    return
-  }
-  stripTarget = window.scrollY * STRIP_SPEED
-  stripCurrent = stripTarget
-  applyStripShift(stripCurrent)
-}
-
-function tickStrips(now) {
-  stripRaf = 0
-  if (motionPref.matches) {
-    activeStripHosts.forEach((el) => el.style.setProperty('--strip-shift', '0px'))
-    return
-  }
-  const dt = stripLastTime ? Math.min((now - stripLastTime) / 1000, 0.05) : 1 / 60
-  stripLastTime = now
-  const alpha = 1 - Math.exp(-STRIP_SMOOTHING * dt)
-  stripCurrent += (stripTarget - stripCurrent) * alpha
-  if (Math.abs(stripTarget - stripCurrent) < 0.005) {
-    stripCurrent = stripTarget
-    applyStripShift(stripCurrent)
-    stripLastTime = 0
-    return
-  }
-  applyStripShift(stripCurrent)
-  stripRaf = requestAnimationFrame(tickStrips)
-}
-
-function onStripScroll() {
-  if (motionPref.matches || !activeStripHosts.size) return
-  stripTarget = window.scrollY * STRIP_SPEED
-  if (document.hidden) {
-    stripCurrent = stripTarget
-    applyStripShift(stripCurrent)
-    return
-  }
-  if (!stripRaf && Math.abs(stripTarget - stripCurrent) >= 0.005) {
-    stripLastTime = 0
-    stripRaf = requestAnimationFrame(tickStrips)
-  }
-}
-
-window.addEventListener('scroll', onStripScroll, { passive: true })
-window.addEventListener(
-  'resize',
-  () => {
-    assignStripDirections()
-    syncStripImmediate()
-  },
-  { passive: true },
-)
+// Static woven borders avoid per-frame CSS variable invalidations across large card subtrees during scroll.
+function assignStripDirections() {}
+function syncStripImmediate() {}
 
 /* ---------- Back-to-Top Floating Action Button ---------- */
+let backToTopShown = null
 function updateBackToTop() {
+  const show = window.scrollY > 340
+  if (show === backToTopShown) return
   const btn = document.getElementById('backToTop')
   if (!btn) return
-  btn.classList.toggle('show', window.scrollY > 340)
+  backToTopShown = show
+  btn.classList.toggle('show', show)
 }
 window.addEventListener('scroll', updateBackToTop, { passive: true })
 document.addEventListener('click', (e) => {

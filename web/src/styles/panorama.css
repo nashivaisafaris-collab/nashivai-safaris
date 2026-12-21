@@ -92,9 +92,7 @@ footer:before,
   width: calc(100vw + var(--strip-tile) * 4);
   height: var(--strip);
   background: url('/assets/border.svg?v=3') 0 0 / var(--strip-tile) 100% repeat-x;
-  transform: translate3d(calc(-50% + var(--strip-shift, 0px) * var(--strip-dir, -1)), 0, 0);
-  backface-visibility: hidden;
-  will-change: transform;
+  transform: translateX(-50%);
   top: calc(-36px - var(--strip) / 2);
 }
 @media (prefers-reduced-motion: reduce) {

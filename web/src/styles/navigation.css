@@ -76,11 +76,11 @@ header .logo {
 header.snapped {
   top: 0;
   height: 78px;
-  background: rgba(255, 253, 245, 0.9);
+  background: rgba(255, 253, 245, 0.95);
   border-bottom-color: rgba(64, 25, 6, 0.08);
-  box-shadow: 0 6px 26px rgba(48, 28, 9, 0.09);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: 0 4px 20px rgba(48, 28, 9, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 header.snapped .logo {
   width: 128px;

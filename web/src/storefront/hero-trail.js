@@ -232,8 +232,38 @@ function trailBuild(banner) {
     body.style.transform = 'translateY(' + bump.toFixed(2) + 'px) rotate(' + state.pitch.toFixed(2) + 'deg)'
     return left + rearAxle * unit
   }
+  let trailVisible = true
+  let rafId = 0
+  const visObs = new IntersectionObserver((entries) => {
+    trailVisible = Boolean(entries[0]?.isIntersecting)
+    if (trailVisible && !document.hidden) wake()
+  }, { rootMargin: '80px 0px' })
+  visObs.observe(el)
+
+  function wake() {
+    if (!rafId && el.isConnected && trailVisible && !document.hidden) {
+      state.last = 0
+      rafId = requestAnimationFrame(frame)
+    }
+  }
+  const onTrailVis = () => {
+    if (!el.isConnected) {
+      document.removeEventListener('visibilitychange', onTrailVis)
+      return
+    }
+    if (!document.hidden && trailVisible) wake()
+  }
+  document.addEventListener('visibilitychange', onTrailVis)
+
   function frame(now) {
-    if (!el.isConnected) return resize.disconnect()
+    rafId = 0
+    if (!el.isConnected) {
+      resize.disconnect()
+      visObs.disconnect()
+      document.removeEventListener('visibilitychange', onTrailVis)
+      return
+    }
+    if (!trailVisible || document.hidden) return
     const dt = Math.min(0.05, state.last ? (now - state.last) / 1000 : 0.016)
     state.last = now
     const goal = target()
@@ -261,8 +291,8 @@ function trailBuild(banner) {
         }
       }
     }
-    requestAnimationFrame(frame)
+    rafId = requestAnimationFrame(frame)
   }
-  requestAnimationFrame(frame)
+  wake()
   return state
 }

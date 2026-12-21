@@ -144,11 +144,9 @@ button:active,
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgba(255, 254, 250, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(34, 15, 5, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 254, 250, 0.95);
+  box-shadow: 0 3px 10px rgba(34, 15, 5, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.72);
 }
 .package .heart {
   position: relative;
@@ -783,6 +781,12 @@ form.filters.filtersRich {
 }
 
 /* Upgraded Trip Card */
+.trip,
+.parkCard,
+.feature,
+.experienceCard {
+  contain: layout style paint;
+}
 .trip {
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -2514,7 +2518,6 @@ header .logo img {
   transition:
     transform 240ms var(--ease-out),
     filter 240ms var(--ease-out);
-  will-change: transform;
 }
 @media (hover: hover) and (pointer: fine) {
   header .logo:hover {
