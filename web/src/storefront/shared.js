@@ -35,7 +35,7 @@ const button = (id, s, c = '', name = '') =>
 function photo(n, c = '', eager = false) {
   const [small, large, smallWidth, largeWidth] = photoFiles(n)
   const src = '/assets/' + small + '.webp' + ([267, 274, 278, 284].includes(Number(small)) ? '?v=2' : '')
-  const sizes = eager ? '100vw' : 'auto, (max-width: 620px) 95vw, (max-width: 980px) 48vw, 36vw'
+  const sizes = eager ? '100vw' : '(max-width: 620px) 95vw, (max-width: 980px) 48vw, 36vw'
   const responsive = large
     ? ` srcset="${src} ${smallWidth}w, /assets/${large}.webp ${largeWidth}w" sizes="${sizes}"`
     : ''

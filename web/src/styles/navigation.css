@@ -306,16 +306,21 @@ dialog .rowlink {
   }
 }
 @media (max-width: 620px) {
-  html { --nav-height: 68px; }
-  .contactStrip { font-size: 12px; }
+  html {
+    --contact-height: 26px;
+    --nav-height: 54px;
+  }
+  .contactStrip { font-size: 11px; }
+  .contactStrip .i8 { width: 12px; height: 12px; }
   header {
-    padding: 0 4%;
-    gap: 8px;
+    padding: 0 3.5%;
+    gap: 6px;
   }
   header .book {
     display: flex;
-    padding: 0 13px;
-    min-height: 40px;
+    padding: 0 12px;
+    min-height: 34px;
+    font-size: 12.5px;
   }
   header .book svg,
   .navMenu span,
@@ -323,39 +328,50 @@ dialog .rowlink {
     display: none;
   }
   .navMenu {
-    width: 40px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
     padding: 0;
     justify-content: center;
   }
   .navMenu svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
+  }
+  .navSearch {
+    width: 34px;
+    height: 34px;
+  }
+  .navSearch svg {
+    width: 18px;
+    height: 18px;
   }
   .navLeft {
-    gap: 4px;
+    gap: 2px;
   }
   header .row {
-    gap: 8px;
+    gap: 6px;
   }
   header .logo {
-    width: 113px;
-    height: 55px;
+    width: 96px;
+    height: 46px;
   }
   header.snapped {
-    height: 65px;
+    height: 52px;
   }
   header.snapped .logo {
-    width: 100px;
-    height: 48px;
+    width: 86px;
+    height: 41px;
   }
   header .lang {
     font-size: 0;
     gap: 0;
     justify-content: center;
-    min-width: 30px;
+    min-width: 26px;
+    min-height: 34px;
   }
   header .lang .flag {
-    width: 22px;
+    width: 19px;
   }
 }
 @media (max-height: 460px) and (orientation: landscape) {

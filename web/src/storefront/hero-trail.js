@@ -65,10 +65,11 @@ const trailCar = `
 
 let trailState = null
 
-function heroTrail(banner, video) {
+function heroTrail(banner, video, progressFn = null) {
   const reuse = trailState?.el.isConnected && banner.previousElementSibling === trailState.el
   if (!reuse) trailState = trailBuild(banner)
   trailState.video = video
+  trailState.progressFn = progressFn
   trailState.el.querySelectorAll('.trailStop[data-do]').forEach((stop, i) => {
     stop.classList.toggle('passed', i <= slide)
     stop.classList.toggle('now', i === slide)
@@ -116,7 +117,7 @@ function trailBuild(banner) {
     '<div class="trailDust" aria-hidden="true"></div><div class="trailRig">' + trailCar + '</div></div>'
   banner.before(el)
 
-  const state = { el, video: null, x: null, v: 0, dist: 0, pitch: 0, emit: 0, width: 0, carWidth: 78, last: 0, fading: false }
+  const state = { el, video: null, progressFn: null, x: null, v: 0, dist: 0, pitch: 0, emit: 0, width: 0, carWidth: 78, last: 0, fading: false }
   const track = el.querySelector('.trailTrack'), done = el.querySelector('.trailDone')
   const rig = el.querySelector('.trailRig'), body = el.querySelector('.carBody')
   const wheels = [...el.querySelectorAll('.carWheel')], dust = el.querySelector('.trailDust')
@@ -143,9 +144,15 @@ function trailBuild(banner) {
   measure()
 
   function target() {
-    const v = state.video
-    const d = v?.isConnected ? v.duration : NaN
-    const t = Number.isFinite(d) && d > 0 ? Math.min(1, v.currentTime / d) : 0
+    let t = 0
+    if (typeof state.progressFn === 'function') {
+      const p = state.progressFn()
+      if (Number.isFinite(p)) t = Math.max(0, Math.min(1, p))
+    } else {
+      const v = state.video
+      const d = v?.isConnected ? v.duration : NaN
+      t = Number.isFinite(d) && d > 0 ? Math.min(1, v.currentTime / d) : 0
+    }
     // Cruise faster, then ease into the next stop as its film ends.
     const progress = t + 0.36 * t * (1 - t * t)
     return ((slide + progress) / scenes) * state.width
@@ -203,7 +210,9 @@ function trailBuild(banner) {
       : startAnchor + Math.min(1, f * scenes) * (endAnchor - startAnchor)
     const left = state.x - anchor * unit
     rig.style.transform = `translateX(calc(${f * 100}cqw - ${anchor * 100 / carLength}%))`
-    const seconds = state.video?.currentTime || 0
+    const seconds = state.video?.isConnected && Number.isFinite(state.video.currentTime) && state.video.currentTime > 0
+      ? state.video.currentTime
+      : performance.now() / 1000
     const visitor = animals[(slide + Math.floor(seconds / 7)) % animals.length]
     for (const item of scenery) {
       // Reserve a car length behind the spare for the dust plume.

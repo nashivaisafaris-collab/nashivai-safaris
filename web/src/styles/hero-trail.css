@@ -201,7 +201,7 @@
 }
 @media (max-width: 620px) {
   :root {
-    --trail-h: 30px;
+    --trail-h: 24px;
   }
   .trailBar {
     width: 100%;
@@ -210,24 +210,24 @@
     inset-inline: 5px;
   }
   .trailBar + .banner.hero {
-    height: clamp(420px, calc(100svh - var(--header-space) - var(--trail-h) - 80px), 680px);
+    height: clamp(380px, calc(100dvh - var(--header-space) - var(--trail-h) - 62px), 760px);
   }
   .trailRig {
-    width: 55px;
+    width: 46px;
   }
   .trailPaw {
-    width: 14px;
+    width: 12px;
   }
   .trailPaw:nth-of-type(odd) {
     display: none;
   }
   .trailAnimal {
-    width: 30px;
+    width: 24px;
   }
   .trailStop {
-    width: 10px;
-    height: 10px;
-    margin-left: -5px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
   }
   .trailStop[data-label]:nth-of-type(2) {
     --label-x: -32%;

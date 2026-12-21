@@ -41,6 +41,9 @@ ENV PORT=5173
 ENV NASHIVAI_API_ORIGIN=http://api:5174
 COPY --from=web-builder --chown=node:node /app/web/.next/standalone ./
 COPY --from=web-builder --chown=node:node /app/web/.next/static ./.next/static
+COPY --from=api --chown=node:node /app/public/assets ./public/assets
+COPY --from=api --chown=node:node /app/public/media ./public/media
+COPY --from=api --chown=node:node /app/public/favicon.ico ./public/favicon.ico
 USER node
 EXPOSE 5173
 CMD ["node", "server.js"]

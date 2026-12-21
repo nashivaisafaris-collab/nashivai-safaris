@@ -2089,12 +2089,12 @@ nav details > div a {
     --hero-width: calc(100% - 12px);
   }
   .navMenu {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
     padding: 0;
   }
   .banner {
-    clip-path: inset(0 round 23px);
+    clip-path: inset(0 round 20px);
   }
   .banner.safarisHero {
     width: var(--hero-width);
@@ -2108,7 +2108,7 @@ nav details > div a {
     border-radius: 0;
     clip-path: none;
     align-items: flex-end;
-    padding: 20px 20px 28px;
+    padding: 14px 16px 20px;
   }
   .banner.hero > div {
     width: 100%;
@@ -2118,18 +2118,18 @@ nav details > div a {
     display: none;
   }
   .banner.hero h1 {
-    font-size: clamp(34px, 9.6vw, 46px);
-    line-height: 1.04;
-    letter-spacing: -0.045em;
-    text-shadow: 0 2px 18px rgba(12, 6, 2, 0.42);
+    font-size: clamp(26px, 7.2vw, 34px);
+    line-height: 1.07;
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 16px rgba(12, 6, 2, 0.42);
   }
   .banner.hero p {
-    font-size: 15px;
-    line-height: 1.45;
-    margin: 10px 0 18px;
-    max-width: 315px;
+    font-size: 13.5px;
+    line-height: 1.44;
+    margin: 7px 0 14px;
+    max-width: 280px;
     color: rgba(255, 252, 245, 0.94);
-    text-shadow: 0 1px 12px rgba(12, 6, 2, 0.44);
+    text-shadow: 0 1px 10px rgba(12, 6, 2, 0.44);
   }
   .banner.hero .opener,
   .banner.hero > .photo,
@@ -2146,38 +2146,43 @@ nav details > div a {
   .banner.hero:has(video[src*='cats-mobile']):after {
     background: linear-gradient(
       180deg,
-      rgba(16, 10, 4, 0.05) 0%,
-      rgba(16, 10, 4, 0.0) 46%,
-      rgba(16, 10, 4, 0.28) 74%,
-      rgba(16, 10, 4, 0.62) 100%
+      rgba(16, 10, 4, 0.04) 0%,
+      rgba(16, 10, 4, 0.0) 48%,
+      rgba(16, 10, 4, 0.24) 75%,
+      rgba(16, 10, 4, 0.58) 100%
     );
   }
   .banner.hero .slide {
-    top: 14px;
-    right: 14px;
+    top: 12px;
+    right: 12px;
     bottom: auto;
     left: auto;
-    gap: 7px;
+    gap: 5px;
   }
   .banner.hero .slide .filmToggle {
     margin-right: 0;
   }
   .banner.hero .slide button {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     background: rgba(22, 13, 6, 0.36);
     border-color: rgba(255, 255, 255, 0.45);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
+  .banner.hero .slide button svg {
+    width: 15px;
+    height: 15px;
+  }
   .banner.hero .btn.gold {
-    min-height: 46px;
-    padding: 0 20px;
-    font-size: 14px;
+    min-height: 38px;
+    padding: 0 15px;
+    font-size: 12.5px;
+    gap: 7px;
   }
   .banner.hero .storylink {
-    margin-left: 14px;
-    font-size: 14px;
+    margin-left: 12px;
+    font-size: 12.5px;
     text-shadow: 0 1px 10px rgba(12, 6, 2, 0.48);
   }
   .banner.safarisHero {

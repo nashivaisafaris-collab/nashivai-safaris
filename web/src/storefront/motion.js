@@ -408,17 +408,49 @@ function showToast(message, tone = 'info', title = '', opts = null) {
   })
 }
 
-// Keep off-screen galleries lazy. Listing pages have no hero to prioritize.
+// Resilient image loader: retry any failed photo once without broken srcset
+let imgRecoveryBound = false
+function retryBrokenImage(img) {
+  if (!img || img.tagName !== 'IMG' || img.dataset.imgRetried) return
+  const baseSrc = img.getAttribute('src')
+  if (!baseSrc || baseSrc.startsWith('data:')) return
+  img.dataset.imgRetried = '1'
+  img.removeAttribute('srcset')
+  img.removeAttribute('sizes')
+  const sep = baseSrc.includes('?') ? '&' : '?'
+  setTimeout(() => {
+    if (!img.isConnected || (img.complete && img.naturalWidth > 0)) return
+    img.src = baseSrc + sep + 'r=' + Date.now()
+  }, 300)
+}
+function bindImageRecovery() {
+  if (imgRecoveryBound) return
+  imgRecoveryBound = true
+  document.addEventListener(
+    'error',
+    (e) => {
+      if (e.target && e.target.tagName === 'IMG') retryBrokenImage(e.target)
+    },
+    true,
+  )
+}
+
+// Keep off-screen galleries lazy while eagerly decoding visible & near-viewport images.
 function prioritizeVisiblePhotos() {
+  bindImageRecovery()
   let hasLead = document.querySelector('main img[fetchpriority="high"]')
-  for (const img of document.querySelectorAll('main img.photo[loading="lazy"]')) {
+  const cutoff = (window.innerHeight || 800) * 1.5
+  for (const img of document.querySelectorAll('main img.photo')) {
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) {
+      retryBrokenImage(img)
+    }
     const rect = img.getBoundingClientRect()
-    if (rect.top >= innerHeight || rect.bottom <= 0 || rect.left >= innerWidth || rect.right <= 0) continue
+    if (rect.top >= cutoff || rect.bottom <= -100 || rect.left >= innerWidth || rect.right <= 0) continue
     if (!hasLead) {
       img.fetchPriority = 'high'
       hasLead = img
     }
-    img.loading = 'eager'
+    if (img.loading === 'lazy') img.loading = 'eager'
   }
 }
 
@@ -444,15 +476,19 @@ function setupReveals() {
         const el = entry.target
         el.style.setProperty('--reveal-delay', Math.min(step, 5) * 35 + 'ms')
         el.classList.add('in')
+        el.querySelectorAll('img.photo').forEach((img) => {
+          if (img.loading === 'lazy') img.loading = 'eager'
+          if (img.complete && img.naturalWidth === 0) retryBrokenImage(img)
+        })
         revealObserver.unobserve(el)
         step++
       }
     },
-    { rootMargin: '0px 0px 100px 0px' },
+    { rootMargin: '80px 0px 180px 0px', threshold: 0 },
   )
   items.forEach((el) => {
     const rect = el.getBoundingClientRect()
-    if (rect.top < vh) {
+    if (rect.top < vh + 80) {
       el.classList.add('in')
     } else {
       el.classList.add('reveal')
@@ -541,78 +577,239 @@ function setupSubnavSpy() {
   sections.forEach((sec) => subnavObserver.observe(sec))
 }
 
+let filmCleanup = null
+
 function setupFilm() {
+  filmCleanup?.()
+  filmCleanup = null
   assignStripDirections()
   syncStripImmediate()
   observer?.disconnect()
   const banner = document.querySelector('.banner, .experienceFilm')
-  const scene = current === 'home' ? ['journey', 'tarangire', 'migration', 'zanzibar'][slide] : current
+  const isHome = current === 'home'
+  const scene = isHome ? ['journey', 'tarangire', 'migration', 'zanzibar'][slide] : current
   const pair = films[banner?.dataset.film || scene]
   if (!banner || !pair) return
   banner.querySelectorAll('video,.filmToggle').forEach((el) => {
-    if (el.tagName === 'VIDEO') el.onended = null
+    if (el.tagName === 'VIDEO') {
+      el.onended = null
+      el.onerror = null
+    }
     el.remove()
   })
+
+  const FALLBACK_SLIDE_MS = 8500
   const video = document.createElement('video')
-  video.loop = current !== 'home'
+  video.loop = !isHome
   video.muted = true
+  video.defaultMuted = true
   video.autoplay = true
   video.playsInline = true
-  video.preload = 'none'
+  video.setAttribute('playsinline', '')
+  video.setAttribute('webkit-playsinline', '')
+  video.preload = 'auto'
   video.setAttribute('aria-hidden', 'true')
   banner.prepend(video)
-  if (current === 'home' && typeof heroTrail === 'function') heroTrail(banner, video)
+
+  let visible = true
+  let retriedVideo = false
+  let fallbackMode = false
+  let fallbackElapsed = 0
+  let fallbackLast = performance.now()
+  let lastVideoTime = -1
+  let stallTicks = 0
+  let advancing = false
+
+  function slideProgress() {
+    if (fallbackMode || !video.isConnected) {
+      if (!stopped && visible && !document.hidden) {
+        const now = performance.now()
+        fallbackElapsed += Math.min(250, Math.max(0, now - fallbackLast))
+        fallbackLast = now
+      } else {
+        fallbackLast = performance.now()
+      }
+      return Math.min(1, fallbackElapsed / FALLBACK_SLIDE_MS)
+    }
+    const d = video.duration
+    if (Number.isFinite(d) && d > 0) return Math.min(1, video.currentTime / d)
+    return 0
+  }
+
+  if (isHome && typeof heroTrail === 'function') heroTrail(banner, video, slideProgress)
+
   const control = document.createElement('button')
+  control.type = 'button'
   control.className = 'filmToggle'
   const target = banner.querySelector('.slide')
   if (target) target.insertBefore(control, target.querySelector('button'))
   else banner.append(control)
-  let visible = true
+
+  function triggerAdvance() {
+    if (!isHome || advancing || stopped || !visible || document.hidden) return
+    if (typeof advanceSlide !== 'function') return
+    advancing = true
+    advanceSlide(1)
+  }
+
+  function enterFallback() {
+    if (fallbackMode) return
+    fallbackMode = true
+    fallbackLast = performance.now()
+    video.classList.remove('playing')
+    try {
+      video.pause()
+    } catch {}
+    display()
+  }
+
   function display() {
-    const paused = stopped || video.paused
+    const paused = stopped || (!fallbackMode && video.paused && video.isConnected)
     control.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video')
     control.innerHTML =
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' +
       (paused ? 'M7 4L20 12 7 20Z' : 'M6 4h4v16H6zM14 4h4v16h-4z') +
       '"/></svg>'
   }
+
+  function loadVideoSrc(bust = false) {
+    const mobileFilm = portrait.matches && !banner.hasAttribute('data-landscape')
+    const base = '/media/' + pair[mobileFilm ? 1 : 0] + '.mp4'
+    video.preload = 'auto'
+    video.src = bust ? base + '?r=' + Date.now() : base
+    video.load()
+  }
+
   function update() {
-    if (!visible || stopped) {
-      video.pause()
+    if (!visible || stopped || document.hidden) {
+      if (!fallbackMode) {
+        try {
+          video.pause()
+        } catch {}
+      }
+      fallbackLast = performance.now()
       display()
       return
     }
-    const mobileFilm = portrait.matches && !banner.hasAttribute('data-landscape')
-    if (!video.src) {
-      video.preload = 'auto'
-      video.src = '/media/' + pair[mobileFilm ? 1 : 0] + '.mp4'
+    if (fallbackMode) {
+      fallbackLast = performance.now()
+      display()
+      return
     }
-    video.play().catch(display)
+    if (isHome && video.ended) {
+      triggerAdvance()
+      return
+    }
+    if (!video.src) loadVideoSrc(false)
+    video.play().catch(() => {
+      if (isHome) enterFallback()
+      else display()
+    })
   }
+
   video.onplaying = () => {
+    fallbackMode = false
+    stallTicks = 0
     video.classList.add('playing')
     display()
   }
   video.onpause = display
   video.onended = () => {
     display()
-    if (current === 'home' && !stopped && visible && typeof advanceSlide === 'function') {
-      advanceSlide(1)
-    }
+    if (isHome && !stopped && visible && !document.hidden) triggerAdvance()
   }
   video.onerror = () => {
+    if (!retriedVideo) {
+      retriedVideo = true
+      loadVideoSrc(true)
+      video.play().catch(() => {
+        if (isHome) enterFallback()
+      })
+      return
+    }
     video.remove()
-    control.remove()
+    if (isHome) enterFallback()
+    else control.remove()
   }
+
   control.onclick = () => {
+    if (fallbackMode) {
+      stopped = !stopped
+      fallbackLast = performance.now()
+      display()
+      return
+    }
     stopped = !video.paused
     update()
   }
+
+  const watchdog = isHome
+    ? setInterval(() => {
+        if (!banner.isConnected || current !== 'home') {
+          clearInterval(watchdog)
+          return
+        }
+        if (stopped || !visible || document.hidden) {
+          fallbackLast = performance.now()
+          return
+        }
+        if (fallbackMode) {
+          const now = performance.now()
+          fallbackElapsed += Math.min(1200, Math.max(0, now - fallbackLast))
+          fallbackLast = now
+          if (fallbackElapsed >= FALLBACK_SLIDE_MS) triggerAdvance()
+          return
+        }
+        if (video.ended) {
+          triggerAdvance()
+          return
+        }
+        const t = video.currentTime
+        if (video.paused || video.readyState < 2 || Math.abs(t - lastVideoTime) < 0.02) {
+          stallTicks++
+          if (stallTicks === 2) {
+            video.play().catch(() => enterFallback())
+          } else if (stallTicks >= 4) {
+            enterFallback()
+          }
+        } else {
+          stallTicks = 0
+          lastVideoTime = t
+        }
+      }, 1000)
+    : 0
+
+  const onVis = () => {
+    if (!banner.isConnected) return
+    if (document.hidden) {
+      if (!fallbackMode) {
+        try {
+          video.pause()
+        } catch {}
+      }
+      fallbackLast = performance.now()
+    } else if (!stopped && visible) {
+      update()
+    }
+  }
+  document.addEventListener('visibilitychange', onVis)
+
   observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
-    if (!video.ended) update()
+    if (visible && isHome && video.ended && !stopped) {
+      triggerAdvance()
+      return
+    }
+    update()
   })
   observer.observe(banner)
+
+  filmCleanup = () => {
+    if (watchdog) clearInterval(watchdog)
+    document.removeEventListener('visibilitychange', onVis)
+    observer?.disconnect()
+  }
+
   const rect = banner.getBoundingClientRect()
   if (rect.bottom > 0 && rect.top < window.innerHeight) update()
   display()

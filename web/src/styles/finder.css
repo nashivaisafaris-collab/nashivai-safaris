@@ -1557,12 +1557,12 @@ aside.qSummaryAside .route,
   form.finder.fpBar {
     display: block;
     width: calc(100% - 20px);
-    margin: 10px auto 0;
-    padding: 6px;
+    margin: 8px auto 0;
+    padding: 4px;
     border-radius: 999px;
     background: var(--cream);
     border: 1px solid var(--line);
-    box-shadow: 0 8px 24px rgba(49, 40, 29, 0.1);
+    box-shadow: 0 8px 22px rgba(49, 40, 29, 0.09);
   }
   form.finder.fpBar > .fpField,
   form.finder.fpBar > button.finderCta {
@@ -1571,18 +1571,18 @@ aside.qSummaryAside .route,
   .fpMobileDock {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     width: 100%;
   }
   .fpMobileSummary {
     flex: 1;
     min-width: 0;
-    min-height: 46px;
-    padding: 4px 8px 4px 10px;
+    min-height: 38px;
+    padding: 3px 6px 3px 8px;
     border-radius: 999px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     text-align: left;
     color: var(--ink);
     touch-action: manipulation;
@@ -1596,8 +1596,8 @@ aside.qSummaryAside .route,
     transform: scale(0.985);
   }
   .fpMobileSummary .fpFlagWrap {
-    width: 28px;
-    height: 20px;
+    width: 24px;
+    height: 17px;
   }
   .fpMobileText {
     flex: 1;
@@ -1605,10 +1605,10 @@ aside.qSummaryAside .route,
     display: flex;
     flex-direction: column;
     gap: 1px;
-    line-height: 1.2;
+    line-height: 1.18;
   }
   .fpMobileText strong {
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 800;
     color: var(--ink);
     white-space: nowrap;
@@ -1616,7 +1616,7 @@ aside.qSummaryAside .route,
     text-overflow: ellipsis;
   }
   .fpMobileText small {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 650;
     color: #7c5f47;
     white-space: nowrap;
@@ -1624,8 +1624,8 @@ aside.qSummaryAside .route,
     text-overflow: ellipsis;
   }
   .fpMobileTune {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     background: var(--sage);
     color: var(--forest-deep);
@@ -1634,23 +1634,23 @@ aside.qSummaryAside .route,
     flex: none;
   }
   .fpMobileTune svg {
-    width: 15px;
-    height: 15px;
+    width: 13px;
+    height: 13px;
   }
   button.fpMobileGo {
     flex: none;
-    min-height: 46px;
-    padding: 0 17px;
+    min-height: 38px;
+    padding: 0 14px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 800;
-    gap: 6px;
+    gap: 5px;
     border: 0;
     box-shadow: none;
   }
   button.fpMobileGo svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     stroke-width: 2.3;
   }
   .fpSheetBackdrop {

@@ -37,9 +37,7 @@ const nextConfig: NextConfig = {
           { source: '/api/:path*', destination: `${apiOrigin}/api/:path*` },
           { source: '/admin', destination: `${apiOrigin}/admin` },
           { source: '/admin/:path*', destination: `${apiOrigin}/admin/:path*` },
-          { source: '/assets/:path*', destination: `${apiOrigin}/assets/:path*` },
-          { source: '/media/:path*', destination: `${apiOrigin}/media/:path*` },
-          { source: '/favicon.ico', destination: `${apiOrigin}/favicon.ico` },
+          { source: '/assets/:id(\\d{5,9}).webp', destination: `${apiOrigin}/assets/:id.webp` },
         ],
       }
     }
@@ -67,7 +65,17 @@ const nextConfig: NextConfig = {
         },
       ],
     }
-    if (isDockerProxy) return [storefrontHeaders]
+    const assetHeaders = [
+      {
+        source: '/assets/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
+      {
+        source: '/media/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
+    ]
+    if (isDockerProxy) return [storefrontHeaders, ...assetHeaders]
     return [
       storefrontHeaders,
       {
@@ -83,14 +91,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
-        source: '/assets/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
-      },
-      {
-        source: '/media/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
-      },
+      ...assetHeaders,
     ]
   },
 }
