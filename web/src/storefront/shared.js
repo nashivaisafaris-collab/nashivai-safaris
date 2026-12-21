@@ -271,7 +271,6 @@ function footer() {
       ),
     ) +
     '</div><small>Independent resources for planning your visit. These links do not imply endorsement or membership.</small></div><div class="legal">© Nashivai Safaris · Arusha, Tanzania ' +
-    button('credits', 'Photo & map credits') +
     links({ terms: 'Terms', privacy: 'Privacy', booking: 'Booking & cancellation', all: 'All pages' }) +
     '</div></div></footer>'
   )

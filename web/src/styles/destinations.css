@@ -41,16 +41,6 @@
   inset: 0;
   height: 100%;
 }
-.coverCredit {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  font-size: 12px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  color: white;
-  background: var(--ink);
-}
 .countryActions {
   flex-wrap: wrap;
   gap: 16px 24px;
@@ -67,7 +57,7 @@
 .countryLinks button:last-child {
   margin-left: auto;
 }
-.countryLinks button:hover, .countryRegion:hover, .imageNote button {
+.countryLinks button:hover, .countryRegion:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }

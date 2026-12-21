@@ -136,17 +136,7 @@ function general(k) {
         invite()
       )
     case 'team': return teamPage()
-    case 'responsible':
-      return (
-        banner(
-          83,
-          'Our approach',
-          'Travelling with care',
-          'Start with the people who live here. Ask your host before photographing a visit or workshop.',
-        ) +
-        block(heading('Learn from local hosts') + features(experiences, ['culture', 'crafts', 'photography'])) +
-        invite()
-      )
+    case 'responsible': return responsiblePage()
     case 'reviews': {
       const liveReviews = Array.isArray(archive.reviews) ? archive.reviews : []
       const cardsHtml = liveReviews.length

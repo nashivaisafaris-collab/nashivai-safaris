@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const key = slug.toLowerCase()
   if (Object.hasOwn(STATIC_SLUGS, key)) {
     const [title, desc] = STATIC_SLUGS[key]
-    return buildMeta(title, desc, key === 'team' ? 'large/232' : undefined)
+    const ogImage = key === 'team' ? 'large/232' : key === 'responsible' ? 'responsible/wildlife' : undefined
+    return buildMeta(title, desc, ogImage)
   }
   const cat = await getCatalogue()
   const country = cat.destinations.find((d) => d.id === key && d.country === key)

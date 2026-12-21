@@ -30,7 +30,10 @@ export const STATIC_SLUGS: Record<string, [string, string]> = {
   faq: ['Frequently Asked Questions', 'Answers on booking safaris, Kilimanjaro treks, Zanzibar beaches, and travel logistics.'],
   about: ['Our Story', 'Founded in Arusha in 2019 — private tailor-made safaris across six African countries.'],
   team: ['Meet the Team', 'Meet the founder, safari specialists and guides behind Nashivai Safaris. See how the team plans your route and leads your days in the bush.'],
-  responsible: ['Responsible Travel', 'Community-led visits, conservation care, and respectful safari travel.'],
+  responsible: [
+    'Travelling with Care',
+    'Local host-led visits, unhurried wildlife viewing, fair mountain crew care, and practical guidelines for travelling responsibly across East and Southern Africa.',
+  ],
   groups: ['Group Departures', 'Join a small shared-group safari or trek departing from Arusha.'],
   booking: ['Booking & Cancellation Policy', 'Clear booking, deposit, and cancellation terms for Nashivai Safaris trips.'],
   terms: ['Terms & Conditions', 'Trip proposal and itinerary terms for Nashivai Safaris.'],

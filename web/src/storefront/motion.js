@@ -354,7 +354,7 @@ function setupReveals() {
   revealObserver?.disconnect()
   prioritizeVisiblePhotos()
   const items = document.querySelectorAll(
-    '.trip, .feature, .step, .parkCard, .conceptCard, .logCard, .tierCard, .statCard, .countries > .country',
+    '.trip, .feature, .step, .parkCard, .conceptCard, .logCard, .tierCard, .statCard, .countries > .country, .careCard',
   )
   if (!items.length) return
   if (motionPref.matches || !('IntersectionObserver' in window)) {

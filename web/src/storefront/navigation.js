@@ -76,7 +76,8 @@ function updateSnap(force = false) {
 }
 addEventListener('scroll', () => updateSnap(false), { passive: true })
 function openPanel(heading, body, panelClass) {
-  dialog.classList.remove('langDialog', 'startDialog', 'finderDialog')
+  if (typeof resetMenuDialogState === 'function') resetMenuDialogState(dialog)
+  dialog.classList.remove('langDialog', 'startDialog', 'finderDialog', 'menuDialog', 'searchDialog')
   if (panelClass) dialog.classList.add(panelClass)
   dialog.innerHTML =
     '<div class="split"><h3 id="panelTitle">' + heading + '</h3>' + button('close', I('X'), 'close', 'Close') + '</div>' + body
@@ -128,33 +129,19 @@ function bookingOptions() {
   `, 'startDialog')
 }
 function searchPanel() {
+  if (typeof openSearchModal === 'function') {
+    openSearchModal(false)
+    return
+  }
   openPanel(
     'Find a trip or guide',
     '<input id="lookup" type="search" aria-label="Search trips, countries and guides" placeholder="Try Kenya, migration, gorillas or Okavango"><div id="matches"></div>',
   )
-  const lookup = document.getElementById('lookup')
-  const catalog = {
-    ...countryNames,
-    ...names(places),
-    ...names(experiences),
-    ...names(guides),
-    ...Object.fromEntries(Object.values(trips).map((t) => [t.id, t.title])),
-    contact: 'Contact the team',
-    plan: 'Plan your safari',
-    booking: 'Booking & cancellation',
-  }
-  lookup.oninput = () => {
-    const q = lookup.value.trim().toLowerCase()
-    const items = Object.entries(catalog).filter(([id, s]) => matchesSearch(q, id, s))
-    document.getElementById('matches').innerHTML =
-      map(items, ([k, v]) => rowLink(k, esc(v))) || '<p>No results. Try a park or travel style.</p>'
-  }
-  lookup.oninput()
-  lookup.focus()
 }
 function quickPanel() {
   resetFinder()
-  dialog.classList.remove('langDialog', 'startDialog')
+  if (typeof resetMenuDialogState === 'function') resetMenuDialogState(dialog)
+  dialog.classList.remove('langDialog', 'startDialog', 'menuDialog', 'searchDialog')
   dialog.classList.add('finderDialog')
   dialog.innerHTML = finderModalContent()
   const trigger = document.querySelector('header .quick')
@@ -196,46 +183,4 @@ function handleFinder() {
       'ok',
     )
   }
-}
-function credits() {
-  const films = [
-    ['SwissHumanity Stories', 'jeep-on-dirt-road-during-safari-trip-11236995'],
-    ['lifeofhicham Globetrotter Culture', 'elephants-on-field-11434040'],
-    ['In Old News LLC', 'wildlife-photography-at-nairobi-national-park-15896377'],
-    ['Magda Ehlers', 'elephant-crossing-road-in-african-safari-37412829'],
-    ['Grisha Grishkoff', 'people-going-on-a-tour-4938473'],
-    ['Taryn Elliott', 'giraffe-in-the-wild-5214219'],
-    ['Micha\u0142 Witek (Zanzibar coastline)', 'aerial-view-of-zanzibar-s-pristine-coastline-30045513'],
-    ['Rudi De Ceuster (Zanzibar beach)', 'a-woman-walking-along-the-beach-13132357'],
-    ['Taryn Elliott (Resort jetty)', 'video-of-a-jetty-on-beach-resort-6073578'],
-    ['Taryn Elliott (Turquoise shore)', 'low-angle-shot-of-a-woman-walking-in-the-shore-6051510'],
-    ['Ros NL (Zanzibar sandbar)', 'aerial-view-of-boat-on-white-sand-at-low-tide-in-zanzibar-34514411'],
-    ['Qarim Zam (Zanzibar dhow sunset)', 'serene-zanzibar-sunset-with-traditional-dhow-29822750'],
-  ]
-  openPanel(
-    'Photography, films and maps',
-    '<p>Opening and Zanzibar films with footage from ' +
-      ext('https://www.pexels.com/', 'Pexels') +
-      ' and icons from ' +
-      ext('https://icons8.com/', 'Icons8') +
-      '.</p><div class="credits">' +
-      map(films, ([name, slug]) => ext('https://www.pexels.com/video/' + slug + '/', name)) +
-      '</div><h3>Illustrative photographs</h3><p>Stay photographs show a style or setting. Confirm the specific room or camp with the team.</p><div class="credits">' +
-      ext('https://www.pexels.com/photo/camping-adventure-at-mount-kilimanjaro-base-camp-31168813/', 'Kilimanjaro camp') +
-      ext('https://www.pexels.com/photo/luxury-beach-resort-in-jambiani-tanzania-30165023/', 'Zanzibar resort') +
-      ext('https://www.pexels.com/photo/wet-african-bush-elephant-on-the-savannah-25942405/', 'Elephant on safari') +
-      '</div><h3>Safari and itinerary photography</h3><div class="credits">' +
-      map(Object.values(safariPhotos), ([slug, caption]) => ext('https://www.pexels.com/photo/' + slug + '/', esc(caption))) +
-      '</div><h3>Experiences and stays</h3><p>Photographs from the Nashivai library and these Pexels collections.</p><div class="credits">' +
-      map(Object.values(experiencePhotos), ([slug, caption]) => ext('https://www.pexels.com/photo/' + slug + '/', esc(caption))) +
-      '</div><h3>Travel guide photography</h3><div class="credits">' +
-      map(Object.values(guidePhotos), ([slug, caption]) => ext('https://www.pexels.com/photo/' + slug + '/', esc(caption))) +
-      '</div><h3>Destination photography</h3><p>Illustrative photographs resized and converted to WebP. Each Commons image retains its linked licence.</p><div class="credits">' +
-      map(Object.values(archive.credits), ({caption,url,credit,license,licenseURL}) =>
-        '<div>' + ext(url, esc(caption) + ' &middot; ' + esc(credit)) + (license ? ext(licenseURL, license) : '') + '</div>') +
-      '</div><h3>Map data</h3><div class="credits">' +
-      ext('https://www.naturalearthdata.com/', 'Natural Earth') +
-      ext('https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'Terrain Tiles and source credits') +
-      '</div>',
-  )
 }

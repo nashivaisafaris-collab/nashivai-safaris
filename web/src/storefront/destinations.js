@@ -13,7 +13,7 @@ function countryGuide(id) {
         ${browse}
       </div>
     </div>
-    <figure>${photo(pic, '', true)}${button('credits', 'Photo credits', 'coverCredit')}</figure>
+    <figure>${photo(pic, '', true)}</figure>
   </div>
   <div class="countryLinks wrap">
     ${button('jump:country-places', 'Places')}
@@ -49,7 +49,6 @@ function placeGuide(id) {
         <h2>Planning your visit</h2><p>${esc(notes)}</p>
         ${routes.length ? '' : '<p>Ask the team to include this stop in a custom itinerary.</p>'}
         ${action('contact', 'Ask a specialist', 'link')}
-        <small class="imageNote">Illustrative photography · ${button('credits', 'View credits')}</small>
       </div>
       <div><h3>${countryName} by month</h3>${monthExplorer(country)}</div>`, 'placePlan') +
     (selections.length ? block(

@@ -92,32 +92,33 @@ function render(scroll = true) {
   if (current === 'safaris') setupCountrySlider()
   if (current === 'map' && typeof setupSafariMap === 'function') setupSafariMap()
   if (current === 'team') setupTeamGallery()
-  if (dialog?.open) dialog.close()
+  if (dialog?.open) closeMenuDialog(true)
 }
 function showMenu(lang) {
   syncRoots()
   if (!dialog) return
-  dialog.classList.remove('startDialog', 'finderDialog')
-  dialog.classList.toggle('langDialog', Boolean(lang))
+  if (!lang) {
+    openMobileMenuDialog()
+    return
+  }
+  resetMenuDialogState(dialog)
+  dialog.classList.remove('startDialog', 'finderDialog', 'menuDialog', 'searchDialog')
+  dialog.classList.add('langDialog')
   dialog.innerHTML =
-    '<div class="split"><h3>' +
-    (lang ? 'Choose a language' : 'Explore Nashivai') +
-    '</h3>' +
+    '<div class="split"><h3 id="panelTitle">Choose a language</h3>' +
     button('close', I('X'), 'close', 'Close') +
     '</div>' +
-    (lang
-      ? '<div class="langGrid">' +
-        map(languages, ([f, s], i) =>
-          button(
-            'lang:' + i,
-            flag(f) + '<bdi translate="no" lang="' + languageCode(i) + '">' + s + '</bdi>' + (locale === i ? I('Check') : ''),
-            'choice ' + (locale === i ? 'on' : ''),
-          ),
-        ) +
-        '</div>' +
-        '<output class="langNote" role="status">Some descriptions are machine translated.</output>'
-      : entries({ ...mobileNav, all: 'All pages' }, (k, v) =>
-          rowLink(k, k === 'saved' && saved.size ? v + ' (' + saved.size + ')' : v)))
+    '<div class="langGrid">' +
+    map(languages, ([f, s], i) =>
+      button(
+        'lang:' + i,
+        flag(f) + '<bdi translate="no" lang="' + languageCode(i) + '">' + s + '</bdi>' + (locale === i ? I('Check') : ''),
+        'choice ' + (locale === i ? 'on' : ''),
+      ),
+    ) +
+    '</div>' +
+    '<output class="langNote" role="status">Some descriptions are machine translated.</output>'
+  dialog.setAttribute('aria-labelledby', 'panelTitle')
   dialog.showModal()
 }
 // Close any modal dialog when clicking outside its bounding box (safe against drag-out selection)
@@ -138,7 +139,7 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('click', (e) => {
   if (dialog && e.target === dialog && dialog.dataset.backdropDown === '1') {
     delete dialog.dataset.backdropDown
-    dialog.close()
+    closeMenuDialog()
     return
   }
   if (dialog) delete dialog.dataset.backdropDown
@@ -189,9 +190,8 @@ document.addEventListener('click', (e) => {
   if (act === 'book') bookingOptions()
   if (act === 'lookup') searchPanel()
   if (act === 'quick') quickPanel()
-  if (act === 'credits') credits()
   if (act === 'save') submitLocal(arg, item)
-  if (act === 'close') dialog.close()
+  if (act === 'close') closeMenuDialog()
   if (act === 'lang') chooseLanguage(Number(arg))
   if (act === 'heart') {
     const adding = !saved.has(arg)
@@ -479,6 +479,7 @@ document.addEventListener('submit', (e) => {
 if (typeof loadSessionState === 'function') loadSessionState()
 render()
 restoreLanguage()
+if (typeof bindSearchGlobals === 'function') bindSearchGlobals()
 
 // Linear icon expandable filter bar handlers (/safaris & /destinations)
 document.addEventListener('click', (e) => {

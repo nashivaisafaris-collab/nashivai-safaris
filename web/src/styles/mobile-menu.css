@@ -1,0 +1,844 @@
+/* ==========================================================================
+   Sectioned Mobile Navigation Menu (Emil Kowalski Design-Eng Craft)
+   - Desktop-parity collapsible sections (single-open accordion)
+   - Bottom sheet with Vaul-style momentum drag on <= 620px; centered modal on tablet
+   - Interruptible CSS transitions, asymmetric enter/exit, touch-safe hover gating
+   ========================================================================== */
+
+dialog.menuDialog {
+  padding: 0;
+  width: min(92vw, 460px);
+  max-height: min(86dvh, 660px);
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid rgba(64, 25, 6, 0.08);
+  border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(33, 20, 8, 0.28);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transform-origin: center;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.96);
+  transition:
+    transform 230ms var(--ease-out),
+    opacity 190ms var(--ease-out);
+}
+
+dialog.menuDialog[open],
+dialog.menuDialog:not(:has(.csWrap.open)) {
+  overflow: hidden;
+}
+
+dialog.menuDialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+
+dialog.menuDialog[data-state='open'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+dialog.menuDialog[data-state='closing'] {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.97);
+  transition:
+    transform 165ms var(--ease-out),
+    opacity 145ms var(--ease-out);
+}
+
+dialog.menuDialog::backdrop {
+  background: rgba(28, 17, 7, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    background-color 220ms var(--ease-out),
+    backdrop-filter 220ms var(--ease-out);
+}
+
+dialog.menuDialog[open]::backdrop {
+  animation: none;
+}
+
+dialog.menuDialog[data-state='open']::backdrop {
+  background: rgba(28, 17, 7, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+dialog.menuDialog[data-state='closing']::backdrop {
+  background: rgba(28, 17, 7, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    background-color 165ms var(--ease-out),
+    backdrop-filter 165ms var(--ease-out);
+}
+
+/* Drag handle (shown on mobile bottom sheet) */
+.mnavGrab {
+  display: none;
+}
+
+/* Header */
+.mnavHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mnavHead h3 {
+  font-size: clamp(21px, 5.2vw, 25px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+dialog.menuDialog .close {
+  width: 38px;
+  height: 38px;
+  background: var(--linen);
+  color: var(--ink);
+  flex: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    transform 130ms var(--ease-out);
+}
+
+dialog.menuDialog .close svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Scrollable body */
+.mnavNav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mnavNav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Top quick-access pills (Home, Safari map, Saved trips) */
+.mnavQuick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mnavChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.15;
+  text-align: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 130ms var(--ease-out);
+}
+
+.mnavChip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mnavChip svg,
+.mnavChip .i8 {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.mnavChip.on {
+  background: var(--sage);
+  border-color: var(--sage-line);
+  color: var(--forest-deep);
+}
+
+.mnavBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--camel);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* Accordion sections mirroring desktop `menus` */
+.mnavSections {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mnavSection {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffefa;
+  overflow: hidden;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms var(--ease-out);
+}
+
+.mnavSection[data-open='true'] {
+  background: var(--paper);
+  border-color: var(--sage-line);
+  box-shadow: 0 6px 20px rgba(48, 28, 9, 0.06);
+}
+
+.mnavTrigger {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  color: var(--ink);
+  text-align: start;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 120ms var(--ease-out);
+}
+
+.mnavIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid rgba(64, 25, 6, 0.06);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.mnavSection[data-open='true'] .mnavIcon,
+.mnavSection[data-active='true'] .mnavIcon {
+  background: var(--sage);
+  border-color: var(--sage-line);
+}
+
+.mnavIcon .i8,
+.mnavIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mnavTitle {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.mnavActiveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--forest);
+  flex: none;
+}
+
+.mnavMeta {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.mnavCount {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--linen);
+  color: var(--forest-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 160ms ease;
+}
+
+.mnavSection[data-open='true'] .mnavCount {
+  background: var(--sage);
+}
+
+.mnavChev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--forest-deep);
+  transition: transform 220ms var(--ease-out);
+}
+
+.mnavChev svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mnavSection[data-open='true'] .mnavChev {
+  transform: rotate(180deg);
+}
+
+/* Interruptible CSS Grid accordion disclosure */
+.mnavPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 165ms var(--ease-out);
+}
+
+.mnavSection[data-open='true'] .mnavPanel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 225ms var(--ease-out);
+}
+
+.mnavPanelInner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transform: translate3d(0, -3px, 0);
+  transition:
+    opacity 145ms ease,
+    transform 165ms var(--ease-out);
+}
+
+.mnavSection[data-open='true'] .mnavPanelInner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 190ms var(--ease-out) 20ms,
+    transform 210ms var(--ease-out);
+}
+
+/* Expanded links list */
+.mnavLinks {
+  padding: 2px 10px 10px;
+  border-top: 1px solid rgba(227, 216, 192, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mnavLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 41px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Defer reset until panel collapses so closing never double-fades into a blank box */
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition:
+    opacity 0ms linear 170ms,
+    transform 0ms linear 170ms,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.mnavSection[data-open='true'] .mnavLink,
+.mnavSection[data-open='true'] .mnavCountry {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 170ms var(--ease-out),
+    transform 185ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+  transition-delay: calc(min(var(--mnav-i, 0), 5) * 20ms), calc(min(var(--mnav-i, 0), 5) * 20ms), 0ms, 0ms, 0ms;
+}
+
+.mnavLink svg {
+  width: 15px;
+  height: 15px;
+  color: var(--forest);
+  opacity: 0.72;
+  flex: none;
+  transition: transform 160ms var(--ease-out), opacity 140ms ease;
+}
+
+.mnavLink.on {
+  background: var(--sage);
+  color: var(--forest-deep);
+}
+
+.mnavLink.on svg {
+  opacity: 1;
+}
+
+/* 2-column country grid inside Destinations */
+.mnavCountries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding: 8px 10px 11px;
+  border-top: 1px solid rgba(227, 216, 192, 0.7);
+}
+
+.mnavCountry {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--ink);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition:
+    opacity 0ms linear 170ms,
+    transform 0ms linear 170ms,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+dialog.menuDialog .mnavCountry .flag {
+  width: 22px;
+  flex: none;
+}
+
+.mnavCountryText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mnavCountryText b {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mnavCountryText small {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--forest);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.mnavCountry.on {
+  background: var(--sage);
+  border-color: var(--sage-line);
+  color: var(--forest-deep);
+}
+
+/* Pinned Footer */
+.mnavFoot {
+  flex: none;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mnavCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 7px 8px 7px 18px;
+  border-radius: 15px;
+  background: var(--forest-deep);
+  color: var(--canvas);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.mnavCtaArrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--forest-deep);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: transform 170ms var(--ease-out);
+}
+
+.mnavCtaArrow svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mnavMetaLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.mnavFootLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    transform 120ms var(--ease-out);
+}
+
+.mnavFootLink.on {
+  color: var(--forest-deep);
+  background: var(--sage);
+}
+
+.mnavSep {
+  color: var(--camel);
+  font-weight: 800;
+  user-select: none;
+}
+
+/* Tactile press states (:active) */
+.mnavTrigger:active,
+.mnavLink:active,
+.mnavCountry:active,
+.mnavCta:active {
+  transform: scale(0.98) !important;
+  transition-duration: 80ms !important;
+}
+
+.mnavChip:active,
+.mnavFootLink:active,
+dialog.menuDialog .close:active {
+  transform: scale(0.96) !important;
+  transition-duration: 80ms !important;
+}
+
+/* Touch-safe hover states (fine pointers only) */
+@media (hover: hover) and (pointer: fine) {
+  dialog.menuDialog .close:hover {
+    background: var(--sage);
+  }
+  .mnavChip:hover:not(.on) {
+    background: var(--linen);
+    border-color: var(--sage-line);
+  }
+  .mnavTrigger:hover {
+    background: rgba(251, 245, 229, 0.72);
+  }
+  .mnavSection[data-open='true'] .mnavTrigger:hover {
+    background: rgba(233, 237, 201, 0.42);
+  }
+  .mnavLink:hover:not(.on) {
+    background: var(--canvas);
+    color: var(--clay);
+  }
+  .mnavLink:hover svg {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  .mnavCountry:hover:not(.on) {
+    border-color: var(--sage-line);
+    background: #fffefa;
+  }
+  .mnavCta:hover {
+    background: #474f2d;
+  }
+  .mnavCta:hover .mnavCtaArrow {
+    transform: translateX(3px);
+  }
+  .mnavFootLink:hover {
+    color: var(--ink);
+    background: var(--paper);
+  }
+}
+
+/* Mobile bottom sheet (<= 620px): crisp rising sheet + full swipe-out dismissal */
+@media (max-width: 620px) {
+  dialog.menuDialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(88dvh, 700px);
+    margin: auto 0 0;
+    border-radius: 26px 26px 0 0;
+    border-width: 1px 0 0;
+    transform-origin: bottom center;
+    opacity: 0;
+    transform: translate3d(0, 36px, 0);
+    transition:
+      transform 240ms var(--ease-drawer),
+      opacity 180ms var(--ease-out);
+  }
+
+  dialog.menuDialog[data-state='open'] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  dialog.menuDialog[data-state='closing'] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      transform 165ms var(--ease-out),
+      opacity 145ms var(--ease-out);
+  }
+
+  dialog.menuDialog[data-state='closing'][data-swipe-close='1'] {
+    opacity: 1;
+    transform: translate3d(0, 100%, 0);
+    transition: transform 195ms var(--ease-out);
+  }
+
+  /* Avoid expensive live backdrop-filter blur over mobile scrolling surfaces */
+  dialog.menuDialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: background-color 240ms var(--ease-out);
+  }
+
+  dialog.menuDialog[data-state='open']::backdrop {
+    background: rgba(28, 17, 7, 0.56);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  dialog.menuDialog[data-state='closing']::backdrop {
+    background: rgba(28, 17, 7, 0);
+    transition: background-color 180ms var(--ease-out);
+  }
+
+  .mnavGrab {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+    flex: none;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .mnavGrab span {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: #d6cab2;
+  }
+
+  .mnavHead {
+    padding: 6px 18px 12px;
+    touch-action: none;
+  }
+
+  .mnavNav {
+    padding: 12px 16px 14px;
+    gap: 10px;
+  }
+
+  .mnavQuick {
+    gap: 6px;
+  }
+
+  .mnavChip {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .mnavTrigger {
+    min-height: 48px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .mnavIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .mnavIcon .i8,
+  .mnavIcon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .mnavTitle {
+    font-size: 15px;
+  }
+
+  .mnavLink {
+    min-height: 39px;
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+
+  .mnavCountries {
+    gap: 6px;
+    padding: 7px 9px 10px;
+  }
+
+  .mnavCountry {
+    min-height: 44px;
+    padding: 7px 9px;
+    gap: 8px;
+  }
+
+  .mnavFoot {
+    padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .mnavCta {
+    min-height: 46px;
+    padding: 6px 7px 6px 16px;
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mnavChip {
+    font-size: 11.5px;
+    padding: 6px 6px;
+    gap: 4px;
+  }
+  .mnavChip svg,
+  .mnavChip .i8 {
+    width: 14px;
+    height: 14px;
+  }
+  .mnavCountries {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* RTL mirroring */
+[dir='rtl'] .mnavCta {
+  padding: 7px 18px 7px 8px;
+}
+[dir='rtl'] .mnavLink > svg,
+[dir='rtl'] .mnavCtaArrow > svg {
+  scale: -1 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  [dir='rtl'] .mnavLink:hover svg {
+    transform: translateX(-2px);
+  }
+  [dir='rtl'] .mnavCta:hover .mnavCtaArrow {
+    transform: translateX(-3px);
+  }
+}
+
+/* Non-English typography breathing room */
+html:not(:lang(en)) .mnavChip {
+  font-size: 12px;
+}
+
+/* Reduced motion: remove movement, preserve instant state visibility */
+@media (prefers-reduced-motion: reduce) {
+  dialog.menuDialog,
+  dialog.menuDialog[data-state='open'],
+  dialog.menuDialog[data-state='closing'] {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  dialog.menuDialog[open] {
+    opacity: 1 !important;
+  }
+  dialog.menuDialog[open]::backdrop {
+    background: rgba(28, 17, 7, 0.5) !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .mnavPanel,
+  .mnavPanelInner,
+  .mnavLink,
+  .mnavCountry,
+  .mnavChev {
+    transition: none !important;
+    transition-delay: 0ms !important;
+  }
+  .mnavSection[data-open='true'] .mnavPanelInner,
+  .mnavSection[data-open='true'] .mnavLink,
+  .mnavSection[data-open='true'] .mnavCountry {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

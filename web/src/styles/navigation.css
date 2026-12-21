@@ -190,13 +190,6 @@ header.snapped .quick {
   overflow-y: auto;
   margin-top: 12px;
 }
-.credits a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding: 14px 0;
-}
 dialog p a {
   font-weight: 750;
   text-decoration: underline;
