@@ -55,12 +55,21 @@ export interface CataloguePayload {
   }
 }
 
-const API_ORIGIN = process.env.NASHIVAI_API_ORIGIN || 'http://127.0.0.1:5174'
-
 export const getCatalogue = cache(async (): Promise<CataloguePayload> => {
-  const res = await fetch(`${API_ORIGIN}/api/catalogue`, { cache: 'no-store' })
-  if (!res.ok) {
-    throw new Error(`Catalogue fetch failed (${res.status})`)
+  const apiOrigin = process.env.NASHIVAI_API_ORIGIN
+  if (apiOrigin) {
+    const res = await fetch(`${apiOrigin}/api/catalogue`, { cache: 'no-store' })
+    if (!res.ok) {
+      throw new Error(`Catalogue fetch failed (${res.status})`)
+    }
+    return (await res.json()) as CataloguePayload
   }
-  return (await res.json()) as CataloguePayload
+
+  // Direct in-process load on Vercel (uses live PostgreSQL when DATABASE_URL is set, or repo seed manifests otherwise)
+  const [{ catalogue }, { settingsData }] = await Promise.all([
+    import('../../../server/db.mjs'),
+    import('../../../server/content.mjs'),
+  ])
+  const [data, content] = await Promise.all([catalogue(), settingsData()])
+  return { ...data, ...content } as unknown as CataloguePayload
 })

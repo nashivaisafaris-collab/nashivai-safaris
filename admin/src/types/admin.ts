@@ -181,6 +181,7 @@ export interface AdminApiPayload {
       hero: number
     }
   }
+  databaseConnected?: boolean
   enquiries: EnquiryRecord[]
   newsletter: NewsletterRecord[]
 }

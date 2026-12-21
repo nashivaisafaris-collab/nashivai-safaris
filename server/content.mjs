@@ -1,9 +1,10 @@
 // Admin-editable site content: packages, itinerary days, hubs, articles, contact, policies, hero & FAQ.
 import { readFileSync } from 'node:fs'
-import { archive, db, invalidateCatalogue, webPhotos } from './db.mjs'
+import { resolve } from 'node:path'
+import { REPO_ROOT, archive, db, hasDatabase, invalidateCatalogue, webPhotos } from './db.mjs'
 
-const faqDefaults = JSON.parse(readFileSync('database/faq.json', 'utf8'))
-const hubDefaults = JSON.parse(readFileSync('database/hubs.json', 'utf8'))
+const faqDefaults = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/faq.json'), 'utf8'))
+const hubDefaults = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/hubs.json'), 'utf8'))
 const countryIds = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa']
 
 const clean = (s, max, min = 0) =>
@@ -60,7 +61,9 @@ function mergeHubs(defaults, overrides = {}) {
 }
 
 export async function settingsData() {
-  const { rows } = await db.query('select id, content, revision from nashivai.site_settings')
+  const rows = hasDatabase
+    ? (await db.query('select id, content, revision from nashivai.site_settings')).rows
+    : []
   const byId = Object.fromEntries(rows.map((r) => [r.id, r]))
   const items = byId.faq?.content?.items
   const faq = Array.isArray(items) && items.length >= 1 ? items : faqDefaults

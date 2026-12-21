@@ -24,11 +24,19 @@ export function useAdminSave(onSaved: () => void) {
         headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
         body: body !== undefined ? JSON.stringify(body) : undefined,
       })
+      if (res.status === 401) {
+        throw new Error('Your Studio session expired. Please sign in again.')
+      }
       if (res.status === 409) {
         throw new Error('Another edit was saved first. Refresh and try again.')
       }
       if (!res.ok) {
-        throw new Error('Could not save changes. Please verify all fields.')
+        let serverError = ''
+        try {
+          const payload = (await res.json()) as { error?: string }
+          if (payload?.error) serverError = payload.error
+        } catch {}
+        throw new Error(serverError || 'Could not save changes. Please verify all fields.')
       }
       setMessage(method === 'DELETE' ? 'Removed.' : 'Saved and live.')
       onSaved()

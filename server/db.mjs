@@ -1,23 +1,51 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import pg from 'pg'
-import { readFileSync, readdirSync } from 'node:fs'
 
-export const db = new pg.Pool({
-  host: process.env.NASHIVAI_DB_HOST || '127.0.0.1',
-  port: Number(process.env.NASHIVAI_DB_PORT || 55432),
-  database: 'nashivai',
-  user: 'nashivai',
-  password: readFileSync(process.env.NASHIVAI_PASSWORD_FILE || '.local/password', 'utf8').trim(),
-  max: 6,
-  connectionTimeoutMillis: 4000,
-})
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-export const archive = JSON.parse(readFileSync('database/archive.json', 'utf8'))
-archive.credits = JSON.parse(readFileSync('database/photography.json', 'utf8'))
+function createPool() {
+  const connUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+  if (connUrl.trim()) {
+    const isLocal = /@(localhost|127\.0\.0\.1|db)(:|\/)/i.test(connUrl)
+    return new pg.Pool({
+      connectionString: connUrl.trim(),
+      ssl: isLocal ? false : { rejectUnauthorized: false },
+      max: 6,
+      connectionTimeoutMillis: 6000,
+    })
+  }
+  const passFile = resolve(REPO_ROOT, process.env.NASHIVAI_PASSWORD_FILE || '.local/password')
+  const envPass = process.env.NASHIVAI_DB_PASSWORD
+  if (envPass || existsSync(passFile)) {
+    const password = envPass || readFileSync(passFile, 'utf8').trim()
+    return new pg.Pool({
+      host: process.env.NASHIVAI_DB_HOST || '127.0.0.1',
+      port: Number(process.env.NASHIVAI_DB_PORT || 55432),
+      database: process.env.NASHIVAI_DB_NAME || 'nashivai',
+      user: process.env.NASHIVAI_DB_USER || 'nashivai',
+      password,
+      max: 6,
+      connectionTimeoutMillis: 4000,
+    })
+  }
+  return null
+}
+
+export const db = createPool()
+export const hasDatabase = Boolean(db)
+
+export const archive = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/archive.json'), 'utf8'))
+archive.credits = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/photography.json'), 'utf8'))
 for (const [id, image] of Object.entries(archive.credits)) archive.photos[id] = image.caption
 
-const assets = new Set(readdirSync('public/assets'))
+const seedDestinations = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/destinations.json'), 'utf8'))
+
+const assetsDir = resolve(REPO_ROOT, 'public/assets')
+const assetsSet = existsSync(assetsDir) ? new Set(readdirSync(assetsDir)) : null
 export const webPhotos = Object.fromEntries(
-  Object.entries(archive.photos).filter(([id]) => assets.has(id + '.webp')),
+  Object.entries(archive.photos).filter(([id]) => (assetsSet ? assetsSet.has(id + '.webp') : /^\d+$/.test(id))),
 )
 
 let cacheVersion = 1
@@ -34,6 +62,31 @@ export function getCatalogueCache() {
 
 export function setCatalogueCache(version, payload) {
   if (version === cacheVersion) cachedPublicPayload = payload
+}
+
+function seedTrips() {
+  return Object.fromEntries(
+    Object.values(archive.trips).map((t) => [
+      t.id,
+      { ...t, status: 'published', contentRevision: 0, journey: {} },
+    ]),
+  )
+}
+
+function seedGuideList() {
+  const order = ['tanzania', 'kenya', 'rwanda', 'south-africa', 'botswana', 'uganda']
+  const featured = new Set(['serengeti', 'maasai-mara', 'volcanoes', 'bwindi', 'okavango-delta', 'greater-kruger'])
+  return [...seedDestinations]
+    .sort((a, b) => {
+      const ca = order.indexOf(a.country)
+      const cb = order.indexOf(b.country)
+      if (ca !== cb) return ca - cb
+      const fa = featured.has(a.id) ? 0 : 1
+      const fb = featured.has(b.id) ? 0 : 1
+      if (fa !== fb) return fa - fb
+      return String(a.name).localeCompare(String(b.name))
+    })
+    .map((d) => ({ ...d, revision: 0 }))
 }
 
 async function queryPackages(includeAll = false) {
@@ -76,6 +129,16 @@ async function reviewData(includeAll = false) {
 }
 
 export async function catalogue(admin = false) {
+  if (!hasDatabase) {
+    return {
+      ...archive,
+      photos: { ...(admin ? webPhotos : archive.photos) },
+      ...(admin ? { uploadedPhotoIds: [] } : {}),
+      destinations: seedGuideList(),
+      trips: seedTrips(),
+      reviews: [],
+    }
+  }
   const [{ rows }, destinations, trips, reviews] = await Promise.all([
     db.query('select id, caption from nashivai.photographs order by id'),
     guideData(),

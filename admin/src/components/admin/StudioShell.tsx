@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { ExternalLink, Moon, RefreshCw, Sun } from 'lucide-react'
+import { Database, ExternalLink, Moon, RefreshCw, Sun } from 'lucide-react'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { NotificationsMenu } from '@/components/admin/NotificationsMenu'
 import { PackageDetailSheet } from '@/components/admin/PackageDetailSheet'
+import { StudioLogin } from '@/components/admin/StudioLogin'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -66,6 +67,12 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
   const [pendingEnquiryId, setPendingEnquiryId] = useState<string | null>(null)
   const [savingCode, setSavingCode] = useState<string | null>(null)
   const [dark, setDark] = useState(false)
+  const [authChecked, setAuthChecked] = useState(false)
+  const [authState, setAuthState] = useState<{
+    authRequired: boolean
+    authenticated: boolean
+    passwordConfigured: boolean
+  }>({ authRequired: false, authenticated: true, passwordConfigured: true })
 
   useEffect(() => {
     const saved = localStorage.getItem('nashivai-admin-theme') === 'dark'
@@ -88,6 +95,11 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     setError(null)
     try {
       const res = await fetch('/api/admin/data', { cache: 'no-store' })
+      if (res.status === 401) {
+        setData(null)
+        setAuthState((prev) => ({ ...prev, authRequired: true, authenticated: false }))
+        return
+      }
       if (!res.ok) throw new Error('HTTP ' + res.status)
       const payload = (await res.json()) as AdminApiPayload
       setData(payload)
@@ -99,9 +111,40 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  useEffect(() => {
-    loadData(false)
+  const checkAuthAndLoad = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/auth/status', { cache: 'no-store' })
+      if (res.ok) {
+        const status = (await res.json()) as {
+          authRequired: boolean
+          authenticated: boolean
+          passwordConfigured: boolean
+        }
+        setAuthState(status)
+        setAuthChecked(true)
+        if (!status.authRequired || status.authenticated) {
+          await loadData(false)
+        } else {
+          setLoading(false)
+        }
+        return
+      }
+    } catch {}
+    setAuthChecked(true)
+    await loadData(false)
   }, [loadData])
+
+  useEffect(() => {
+    checkAuthAndLoad()
+  }, [checkAuthAndLoad])
+
+  const handleSignOut = useCallback(async () => {
+    try {
+      await fetch('/api/admin/auth/logout', { method: 'POST' })
+    } catch {}
+    setData(null)
+    setAuthState((prev) => ({ ...prev, authenticated: false }))
+  }, [])
 
   const meta = SECTION_META[section]
   useEffect(() => {
@@ -177,6 +220,26 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     [data, loading, refreshing, savingCode, pendingEnquiryId, loadData, navigateSection, openInbox, inspectTrip, changeStatus],
   )
 
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-svh items-center justify-center bg-background">
+        <Skeleton className="h-10 w-44 rounded-xl" />
+      </div>
+    )
+  }
+
+  if (authState.authRequired && !authState.authenticated) {
+    return (
+      <StudioLogin
+        passwordConfigured={authState.passwordConfigured}
+        onSuccess={() => {
+          setAuthState((prev) => ({ ...prev, authenticated: true }))
+          loadData(false)
+        }}
+      />
+    )
+  }
+
   return (
     <StudioContext.Provider value={ctxValue}>
       <TooltipProvider delayDuration={150}>
@@ -187,6 +250,8 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
             unreadCount={unreadCount}
             inboxCount={data ? data.enquiries.length + data.newsletter.length : 0}
             mediaCount={data ? Object.keys(data.photos).length : 0}
+            showSignOut={authState.authRequired && authState.authenticated}
+            onSignOut={handleSignOut}
           />
 
           <SidebarInset className="min-w-0 overflow-x-clip">
@@ -257,6 +322,17 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
                 <h1 className="text-2xl font-bold tracking-tight">{meta.title}</h1>
                 <p className="text-sm text-muted-foreground">{meta.subtitle}</p>
               </div>
+
+              {data && data.databaseConnected === false && (
+                <Card className="border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/25">
+                  <CardContent className="flex items-start gap-3 py-3.5 text-sm text-amber-950 dark:text-amber-200">
+                    <Database className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                    <p className="leading-snug">
+                      <strong>Read-only preview mode:</strong> Connect a PostgreSQL database (<code className="rounded bg-amber-900/10 px-1 py-0.5 text-xs">DATABASE_URL</code>) in Vercel Storage and run <code className="rounded bg-amber-900/10 px-1 py-0.5 text-xs">node server/migrate.mjs</code> to save edits and receive live enquiries.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
 
               {error && (
                 <Card className="border-destructive/40 bg-destructive/5">

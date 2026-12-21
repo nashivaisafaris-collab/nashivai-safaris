@@ -22,11 +22,13 @@ admin/out/
 !web/package*.json
 !web/tsconfig.json
 !web/next.config.ts
+!web/vercel.json
 !web/scripts/
 !web/scripts/**
 !web/src/
 !web/src/**
 web/.next/
+web/public/
 web/src/generated/
 !database/
 !database/*.json

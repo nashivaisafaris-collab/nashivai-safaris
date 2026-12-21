@@ -1,5 +1,12 @@
-import { db, archive } from './db.mjs'
 import { readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { REPO_ROOT, archive, db, hasDatabase } from './db.mjs'
+
+if (!hasDatabase) {
+  console.error('No PostgreSQL connection configured. Set DATABASE_URL or run `node server/init.mjs` first.')
+  process.exit(1)
+}
+
 const client = await db.connect()
 try {
   await client.query('begin')
@@ -7,18 +14,18 @@ try {
   await client.query(
     'create schema if not exists nashivai; create table if not exists nashivai.schema_history(filename text primary key)',
   )
-  for (const file of readdirSync('database/migrations')
+  const migrationsDir = resolve(REPO_ROOT, 'database/migrations')
+  for (const file of readdirSync(migrationsDir)
     .filter((x) => x.endsWith('.sql'))
     .sort()) {
     const done = await client.query('select 1 from nashivai.schema_history where filename=$1', [file])
     if (done.rowCount) continue
-    await client.query(readFileSync('database/migrations/' + file, 'utf8'))
+    await client.query(readFileSync(resolve(migrationsDir, file), 'utf8'))
     await client.query('insert into nashivai.schema_history values ($1)', [file])
   }
-  const guides = JSON.parse(readFileSync('database/destinations.json', 'utf8'))
+  const guides = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/destinations.json'), 'utf8'))
   for (const { id, ...content } of guides) {
     await client.query('insert into nashivai.guides(id,content) values ($1,$2) on conflict do nothing', [id, content])
-    // Add starter map points to existing places without touching points set in the admin.
     if (Number.isFinite(content.lat) && Number.isFinite(content.lng)) {
       await client.query(
         `update nashivai.guides set content = content || jsonb_build_object('lat',$2::float8,'lng',$3::float8)

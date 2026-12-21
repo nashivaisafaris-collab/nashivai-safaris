@@ -12,6 +12,7 @@ admin/.next/
 admin/out/
 admin/next-env.d.ts
 web/.next/
+web/public/
 web/src/generated/
 web/next-env.d.ts
 *.tsbuildinfo

@@ -8,6 +8,7 @@ import {
   Images,
   Inbox,
   LayoutDashboard,
+  LogOut,
   MapPin,
   Package,
 } from 'lucide-react'
@@ -33,6 +34,8 @@ interface AdminSidebarProps {
   unreadCount: number
   inboxCount: number
   mediaCount: number
+  showSignOut?: boolean
+  onSignOut?: () => void
 }
 
 const NAV_GROUPS: {
@@ -69,6 +72,8 @@ export function AdminSidebar({
   unreadCount,
   inboxCount,
   mediaCount,
+  showSignOut = false,
+  onSignOut,
 }: AdminSidebarProps) {
   function badgeFor(id: AdminSectionId) {
     if (id === 'inbox') {
@@ -179,6 +184,19 @@ export function AdminSidebar({
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {showSignOut && onSignOut && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                type="button"
+                tooltip="Sign out"
+                onClick={onSignOut}
+                className="studio-press text-muted-foreground hover:text-foreground"
+              >
+                <LogOut className="size-4" />
+                <span className="group-data-[collapsible=icon]:hidden">Sign out</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />

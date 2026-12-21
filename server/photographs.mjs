@@ -1,5 +1,5 @@
 import express from 'express'
-import { db, invalidateCatalogue } from './db.mjs'
+import { db, hasDatabase, invalidateCatalogue } from './db.mjs'
 
 // Some browsers include a colour profile before the canvas frame. Store the plain VP8 frame.
 function unwrapProfile(bytes) {
@@ -50,9 +50,15 @@ export function photographRoutes(app) {
     res.sendStatus(204)
   })
 
-  app.get(/^\/assets\/(\d{5,9})\.webp$/, async (req, res) => {
-    const { rows } = await db.query('select image from nashivai.photographs where id=$1', [req.params[0]])
+  const servePhoto = async (req, res) => {
+    if (!hasDatabase) return res.sendStatus(404)
+    const id = req.params[0] ?? req.params.id
+    if (!/^\d{5,9}$/.test(String(id || ''))) return res.sendStatus(404)
+    const { rows } = await db.query('select image from nashivai.photographs where id=$1', [id])
     if (!rows.length) return res.sendStatus(404)
     res.type('image/webp').set('Cache-Control', 'public, max-age=31536000, immutable').send(rows[0].image)
-  })
+  }
+
+  app.get(/^\/assets\/(\d{5,9})\.webp$/, servePhoto)
+  app.get('/api/photographs/:id', servePhoto)
 }

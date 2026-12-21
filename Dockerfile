@@ -24,6 +24,9 @@ FROM node:22-bookworm-slim AS web-builder
 WORKDIR /app/web
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NASHIVAI_API_ORIGIN=http://api:5174
+COPY --from=api /app/node_modules /app/node_modules
+COPY server/ /app/server/
+COPY database/ /app/database/
 COPY web/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
