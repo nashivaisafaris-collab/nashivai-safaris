@@ -24,7 +24,7 @@ function smPlaces() {
 function smMatches(p) {
   const q = smFilter.q.trim().toLowerCase()
   return (!smFilter.country || p.country === smFilter.country) &&
-    (!q || (p.name + ' ' + p.region + ' ' + countryNames[p.country]).toLowerCase().includes(q))
+    (!q || matchesSearch(q, p.name, p.region, countryNames[p.country]))
 }
 function smLoad() {
   if (smData) return Promise.resolve(smData)

@@ -152,7 +152,8 @@ function summary() {
           k === 'Travel dates' && season && (!Array.isArray(plan.months) || plan.months.length <= 1)
             ? ' <span class="qSeason">' + esc(season.tag) + '</span>'
             : ''
-        return '<div class="qSumItem"><b>' + k + '</b><p>' + esc(v) + seasonChip + '</p></div>'
+        const personal = ['Name', 'Contact', 'Notes'].includes(k) ? ' translate="no"' : ''
+        return '<div class="qSumItem"><b>' + k + '</b><p' + personal + '>' + esc(v) + seasonChip + '</p></div>'
       },
     )
   )

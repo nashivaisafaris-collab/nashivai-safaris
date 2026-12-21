@@ -1,0 +1,60 @@
+/* Keep native language names legible while the surrounding interface changes. */
+.langDialog .langGrid { margin: 0; }
+.langGrid .choice { min-height: 48px; }
+.langGrid .choice svg { margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) {
+  dialog.langDialog[open], dialog.langDialog[open]::backdrop { animation: none; }
+}
+.langNote { margin-block-start: 12px; }
+.langDialog[aria-busy="true"] { cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+  .langGrid .choice {
+    transition: background-color 160ms ease-out, transform 140ms var(--ease-out);
+  }
+  .langGrid .choice:active { transform: scale(.98); }
+}
+@media (min-width: 360px) and (max-width: 440px) {
+  .langDialog .langGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .langGrid .choice { gap: 7px; padding: 8px; font-size: 14px; }
+  .langGrid .choice .flag { width: 20px; }
+}
+html:not(:lang(en)) header nav { gap: 4px; }
+html:not(:lang(en)) header nav summary { padding-inline: 7px; font-size: 13px; }
+html:not(:lang(en)) .quick span { padding-inline: 8px; }
+html:not(:lang(en)) :is(h1,h2,h3,.qCard,.country,.fpTrigger,.btn) {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+html:not(:lang(en)) .btn { text-align: center; }
+html:is(:lang(zh),:lang(ko),:lang(ja),:lang(ar)) :is(h1,h2,h3,.tag,.quick small,.btn,.navMenu) {
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+html:lang(ko) { word-break: keep-all; }
+@media (max-width: 620px) {
+  html:not(:lang(en)) .hero h1 { font-size: clamp(32px, 9.5vw, 52px); }
+  html:not(:lang(en)) .hero .btn { padding-inline: 15px; font-size: 14px; gap: 6px; }
+  html:not(:lang(en)) .hero .storylink { margin-inline-start: 12px; font-size: 14px; }
+  html:not(:lang(en)) .heading { gap: 12px; }
+  html:not(:lang(en)) .heading > .link { white-space: normal; }
+  html:not(:lang(en)) .qCardHead { flex-wrap: wrap; }
+}
+
+/* Mirror reading order while retaining physical coordinates on the map,
+   the vehicle track and horizontally measured galleries. */
+[dir="rtl"] :is(.smStage,.trailBar,.teamFrames,.qProgress,.contactStrip,a[href^="tel:"],a[href^="mailto:"],input[type="email"]) { direction: ltr; }
+[dir="rtl"] .qProgress .qStepText { direction: rtl; }
+[dir="rtl"] .fpSub { margin-left: 0; margin-right: 7px; }
+[dir="rtl"] .fpMobileSummary { text-align: right; }
+[dir="rtl"] .fpChev { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .smCardBody { direction: rtl; }
+[dir="rtl"] .smSea { letter-spacing: normal; }
+[dir="rtl"] header nav details > div { left: auto; right: -14px; }
+[dir="rtl"] .quick span + span { border-left: none; border-right: 1px solid var(--line); }
+[dir="rtl"] :is(.quick span,.qCard,.choice,.smItem,.fpTrigger,.csBtn,.csOpt,.startTile,.startLink,.fold summary) { text-align: start; }
+[dir="rtl"] .storylink { margin-left: 0; margin-right: 22px; }
+[dir="rtl"] .banner::after { scale: -1 1; }
+[dir="rtl"] .slide { right: auto; left: 5%; direction: ltr; }
+[dir="rtl"] .teamButtons { direction: ltr; }
+[dir="rtl"] :is(.link,.btn,.quick i,.startArrow,.startLink,.fpCalNav button) > svg:last-child,
+[dir="rtl"] .qBackBtn svg { scale: -1 1; }

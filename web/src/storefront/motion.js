@@ -14,9 +14,18 @@ let observer
 let revealObserver
 let subnavObserver
 
-// Static woven borders avoid per-frame CSS variable invalidations across large card subtrees during scroll.
-function assignStripDirections() {}
-function syncStripImmediate() {}
+// Assign only rendered borders, once per page. The pseudo-elements own the motion.
+function assignStripDirections() {
+  const sections = document.querySelectorAll('main > .block, main > .tint > .block, .benefits, .invite, footer')
+  const borders = [...sections].filter(section => {
+    const side = section.matches('.benefits, .package, .reading, .planning') ? '::after' : '::before'
+    const style = getComputedStyle(section, side)
+    return style.display !== 'none' && style.backgroundImage.includes('border.svg')
+  })
+  borders.forEach((section, index) => {
+    section.dataset.weave = index % 2 ? 'right' : 'left'
+  })
+}
 
 /* ---------- Back-to-Top Floating Action Button ---------- */
 let backToTopShown = null
@@ -131,7 +140,9 @@ function setupDropdowns(root = document) {
 
     function syncUI() {
       const selectedOpt = select.options[select.selectedIndex] || select.options[0]
-      labelSpan.textContent = selectedOpt ? selectedOpt.textContent : ''
+      // Build new labels from the source option even after a language switch.
+      const optionText = opt => originals.get(opt.firstChild)?.['']?.source ?? opt.textContent
+      labelSpan.textContent = selectedOpt ? optionText(selectedOpt) : ''
       menu.innerHTML = ''
       ;[...select.options].forEach((opt, idx) => {
         const item = document.createElement('button')
@@ -140,7 +151,7 @@ function setupDropdowns(root = document) {
         item.setAttribute('role', 'option')
         item.setAttribute('aria-selected', idx === select.selectedIndex ? 'true' : 'false')
         item.dataset.value = opt.value
-        item.innerHTML = '<span>' + esc(opt.textContent) + '</span>' + (idx === select.selectedIndex ? I('Check') : '')
+        item.innerHTML = '<span>' + esc(optionText(opt)) + '</span>' + (idx === select.selectedIndex ? I('Check') : '')
         item.addEventListener('click', (ev) => {
           ev.preventDefault()
           ev.stopPropagation()
@@ -343,7 +354,7 @@ function setupReveals() {
   revealObserver?.disconnect()
   prioritizeVisiblePhotos()
   const items = document.querySelectorAll(
-    '.trip, .feature, .step, .parkCard, .conceptCard, .logCard, .tierCard, .statCard',
+    '.trip, .feature, .step, .parkCard, .conceptCard, .logCard, .tierCard, .statCard, .countries > .country',
   )
   if (!items.length) return
   if (motionPref.matches || !('IntersectionObserver' in window)) {
@@ -368,11 +379,11 @@ function setupReveals() {
         step++
       }
     },
-    { rootMargin: '80px 0px 180px 0px', threshold: 0 },
+    { rootMargin: '60px 0px 24px 0px', threshold: 0 },
   )
   items.forEach((el) => {
     const rect = el.getBoundingClientRect()
-    if (rect.top < vh + 80) {
+    if (rect.top < vh + 24) {
       el.classList.add('in')
     } else {
       el.classList.add('reveal')
@@ -466,8 +477,6 @@ let filmCleanup = null
 function setupFilm() {
   filmCleanup?.()
   filmCleanup = null
-  assignStripDirections()
-  syncStripImmediate()
   observer?.disconnect()
   const banner = document.querySelector('.banner, .experienceFilm')
   const isHome = current === 'home'

@@ -59,7 +59,7 @@ function destFilteredGrid() {
     const [name, , region, desc] = places[pid]
     return (
       (!destFilter.country || cid === destFilter.country) &&
-      (!q || (name + ' ' + region + ' ' + desc + ' ' + (countryNames[cid] || '')).toLowerCase().includes(q))
+      (!q || matchesSearch(q, name, region, desc, countryNames[cid]))
     )
   })
   if (!ids.length) {

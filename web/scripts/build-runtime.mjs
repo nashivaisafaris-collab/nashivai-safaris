@@ -8,7 +8,7 @@ const JS_FILES = [
   'shared', 'components', 'experiences', 'countries', 'destinations', 'itineraries', 'team', 'views',
   'planner', 'planner-submit', 'motion', 'footer-leaves', 'hero-trail', 'testing', 'navigation',
   'finder', 'route-data', 'journeys', 'seasonal', 'map-core', 'safari-map', 'safari-map-view',
-  'review',
+  'language', 'review',
 ]
 
 const combined = JS_FILES.map(

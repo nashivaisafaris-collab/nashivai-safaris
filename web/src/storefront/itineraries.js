@@ -360,7 +360,7 @@ function results() {
             ? t.days <= 4
             : t.days >= 5 && t.days <= 7)) &&
       (!q ||
-        [
+        matchesSearch(q,
           t.title,
           t.type,
           t.style || '',
@@ -369,10 +369,7 @@ function results() {
           ...(t.stops || []),
           ...(t.highlights || []),
           ...t.route.map((d) => d[0]),
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(q))
+        ))
     )
   })
 

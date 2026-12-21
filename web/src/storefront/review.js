@@ -28,8 +28,6 @@ const groups = {
   Journal: Object.fromEntries(articles.map((a) => [a[0], a[1]])),
   Policies: names(policies),
 }
-locale = Number(sessionStorage.getItem('preferred-language')) || 0
-if (!languages[locale]) locale = 0
 const pages = Object.assign({}, ...Object.values(groups))
 let screenRoot = document.querySelector('#screen'),
   dialog = document.querySelector('dialog')
@@ -55,6 +53,7 @@ function render(scroll = true) {
       action('home', 'Back to home') +
       '</main>'
     document.title = 'Page not found \u00b7 Nashivai'
+    if (locale) localizePage()
     return
   }
   if (scroll) resetFinder()
@@ -71,6 +70,7 @@ function render(scroll = true) {
   }
   document.title = pages[current] + ' \u00b7 Nashivai Safaris'
   screenRoot.innerHTML = header() + '<main>' + view(current) + '</main>' + footer()
+  if (locale) localizePage()
   if (scroll) window.scrollTo(0, 0)
   const step = screenRoot.querySelector('.qProgress [aria-current="step"]')
   if (step) {
@@ -79,6 +79,7 @@ function render(scroll = true) {
       (nav.clientWidth - step.offsetWidth) / 2
   }
   updateSnap(true)
+  assignStripDirections()
   setupPlanner()
   if (typeof updateBackToTop === 'function') updateBackToTop()
   setupFilm()
@@ -109,12 +110,12 @@ function showMenu(lang) {
         map(languages, ([f, s], i) =>
           button(
             'lang:' + i,
-            flag(f) + '<bdi>' + s + '</bdi>' + (locale === i ? I('Check') : ''),
+            flag(f) + '<bdi translate="no" lang="' + languageCode(i) + '">' + s + '</bdi>' + (locale === i ? I('Check') : ''),
             'choice ' + (locale === i ? 'on' : ''),
           ),
         ) +
         '</div>' +
-        '<small class="langNote">Your flag and language preference are shown here. Pages are currently available in English.</small>'
+        '<output class="langNote" role="status">Some descriptions are machine translated.</output>'
       : entries({ ...mobileNav, all: 'All pages' }, (k, v) =>
           rowLink(k, k === 'saved' && saved.size ? v + ' (' + saved.size + ')' : v)))
   dialog.showModal()
@@ -191,12 +192,7 @@ document.addEventListener('click', (e) => {
   if (act === 'credits') credits()
   if (act === 'save') submitLocal(arg, item)
   if (act === 'close') dialog.close()
-  if (act === 'lang') {
-    locale = Number(arg)
-    sessionStorage.setItem('preferred-language', String(locale))
-    dialog.close()
-    document.querySelectorAll('.lang').forEach((n) => (n.outerHTML = langBtn()))
-  }
+  if (act === 'lang') chooseLanguage(Number(arg))
   if (act === 'heart') {
     const adding = !saved.has(arg)
     adding ? saved.add(arg) : saved.delete(arg)
@@ -482,6 +478,7 @@ document.addEventListener('submit', (e) => {
 })
 if (typeof loadSessionState === 'function') loadSessionState()
 render()
+restoreLanguage()
 
 // Linear icon expandable filter bar handlers (/safaris & /destinations)
 document.addEventListener('click', (e) => {

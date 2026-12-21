@@ -145,7 +145,7 @@ function searchPanel() {
   }
   lookup.oninput = () => {
     const q = lookup.value.trim().toLowerCase()
-    const items = Object.entries(catalog).filter(([id, s]) => (id + ' ' + s).toLowerCase().includes(q))
+    const items = Object.entries(catalog).filter(([id, s]) => matchesSearch(q, id, s))
     document.getElementById('matches').innerHTML =
       map(items, ([k, v]) => rowLink(k, esc(v))) || '<p>No results. Try a park or travel style.</p>'
   }

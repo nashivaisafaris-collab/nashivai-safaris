@@ -2,7 +2,7 @@
   --content: 93%;
   --strip: 28px;
   --strip-tile: 30px;
-  --strip-shift: 0px;
+  --weave-offset: min(1.15svh, 13px);
 }
 body {
   overflow-x: clip;
@@ -89,22 +89,35 @@ footer:before,
   position: absolute;
   left: 50%;
   right: auto;
-  width: calc(100vw + var(--strip-tile) * 4);
+  width: calc(100vw + var(--strip-tile) * 6);
   height: var(--strip);
   background: url('/assets/border.svg?v=3') 0 0 / var(--strip-tile) 100% repeat-x;
   transform: translateX(-50%);
   top: calc(-36px - var(--strip) / 2);
 }
-@media (prefers-reduced-motion: reduce) {
-  :where(main, .tint) > .block:not(.pagehead, .package, .planning, .reading):before,
-  .benefits:after,
-  footer:before,
-  .invite:before,
-  .package:after,
-  .reading:after,
-  .planning:after {
-    transform: translateX(-50%);
-    will-change: auto;
+/* One tile per loop keeps the pattern continuous. Scroll adds a reversible
+   offset without a JS scroll listener or style updates on the cards. */
+@keyframes weaveDrift {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(calc(-50% - var(--strip-tile))); }
+}
+@keyframes weaveScroll {
+  from { translate: var(--weave-offset) 0; }
+  to { translate: calc(-1 * var(--weave-offset)) 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-weave="right"] { --weave-direction: reverse; }
+  [data-weave]:not(.benefits, .package, .reading, .planning)::before,
+  [data-weave]:is(.benefits, .package, .reading, .planning)::after {
+    animation: weaveDrift 6s linear infinite var(--weave-direction, normal);
+    @supports (animation-timeline: view()) {
+      animation-name: weaveDrift, weaveScroll;
+      animation-duration: 6s, auto;
+      animation-iteration-count: infinite, 1;
+      animation-fill-mode: both;
+      /* Ignore header scroll padding so snapping the header cannot speed up the strip. */
+      animation-timeline: auto, view(block 0px);
+    }
   }
 }
 :where(main, .tint) > .block,

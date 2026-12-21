@@ -49,7 +49,7 @@ function checkPlannerDetails() {
   if (!missing) return true
   if (current !== 'details') move('details')
   const input = document.getElementById('planner').elements[missing]
-  input.setCustomValidity(missing === 'name' ? 'Enter your name.' : 'Enter an email address or WhatsApp number.')
+  input.setCustomValidity(localText(missing === 'name' ? 'Enter your name.' : 'Enter an email address or WhatsApp number.'))
   input.addEventListener('input', () => input.setCustomValidity(''), { once: true })
   input.focus()
   input.reportValidity()
