@@ -9,16 +9,16 @@ import { fieldClass, useAdminSave } from '@/lib/adminApi'
 import type { AdminApiPayload, ContactSettings } from '@/types/admin'
 
 const contactFields: [keyof ContactSettings, string, string][] = [
-  ['phone', 'Main phone (header, footer, call button)', '+255 766 531 943'],
-  ['whatsapp', 'WhatsApp number (digits only, with country code)', '255766531943'],
-  ['officePhone', 'Office phone (contact page)', '+255 747 746 327'],
-  ['email', 'Email address', 'info@nashivaisafaris.com'],
-  ['address', 'Arusha office address', 'AICC, East Africa Road, Arusha, Tanzania'],
-  ['usOffice', 'United States office (blank to hide)', 'Puyallup, Washington'],
-  ['usPhone', 'United States phone', '+1 (253) 651-2946'],
-  ['instagram', 'Instagram link (https://…)', 'https://www.instagram.com/…'],
-  ['linkedin', 'LinkedIn link (https://…)', 'https://www.linkedin.com/company/…'],
-  ['tripadvisor', 'Tripadvisor link (https://…)', 'https://www.tripadvisor.com/…'],
+  ['phone', 'Main phone', '+255 766 531 943'],
+  ['whatsapp', 'WhatsApp (digits only)', '255766531943'],
+  ['officePhone', 'Office phone', '+255 747 746 327'],
+  ['email', 'Email', 'info@nashivaisafaris.com'],
+  ['address', 'Arusha office', 'AICC, East Africa Road, Arusha, Tanzania'],
+  ['usOffice', 'US office (optional)', 'Puyallup, Washington'],
+  ['usPhone', 'US phone', '+1 (253) 651-2946'],
+  ['instagram', 'Instagram URL', 'https://www.instagram.com/…'],
+  ['linkedin', 'LinkedIn URL', 'https://www.linkedin.com/company/…'],
+  ['tripadvisor', 'Tripadvisor URL', 'https://www.tripadvisor.com/…'],
 ]
 
 export function ContactSettingsForm({ data, onSaved }: { data: AdminApiPayload; onSaved: () => void }) {
@@ -27,8 +27,8 @@ export function ContactSettingsForm({ data, onSaved }: { data: AdminApiPayload; 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Contact Details &amp; Social Links</CardTitle>
-        <CardDescription>Updates the top bar, Start Here panel, footer, contact page, and Tripadvisor links live.</CardDescription>
+        <CardTitle className="text-base">Contact &amp; Social</CardTitle>
+        <CardDescription>Shown across the header, footer, and contact page.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -42,6 +42,7 @@ export function ContactSettingsForm({ data, onSaved }: { data: AdminApiPayload; 
             <label key={key} className={key === 'address' || key === 'tripadvisor' ? 'sm:col-span-2' : ''}>
               {label}
               <Input
+                className="mt-1"
                 value={value[key]}
                 placeholder={placeholder}
                 required={['phone', 'whatsapp', 'email', 'address'].includes(key)}
@@ -52,7 +53,7 @@ export function ContactSettingsForm({ data, onSaved }: { data: AdminApiPayload; 
           ))}
           <div className="flex items-center gap-3 sm:col-span-2">
             <Button className="studio-press" disabled={busy}>
-              {busy ? 'Saving…' : 'Save contact details'}
+              {busy ? 'Saving…' : 'Save'}
             </Button>
             <span role="status" className="text-xs text-muted-foreground">{message}</span>
           </div>
@@ -92,11 +93,11 @@ export function FaqEditor({ data, onSaved }: { data: AdminApiPayload; onSaved: (
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
           <div>
-            <CardTitle className="text-base">Frequently Asked Questions ({items.length})</CardTitle>
-            <CardDescription>Edit, add, or remove questions shown on /faq and the homepage.</CardDescription>
+            <CardTitle className="text-base">FAQs ({items.length})</CardTitle>
+            <CardDescription>Shown on /faq and homepage.</CardDescription>
           </div>
           <Button type="button" size="sm" variant="outline" className="studio-press" onClick={addItem} disabled={items.length >= 60}>
-            <Plus className="size-3.5" /> Add question
+            <Plus className="size-3.5" /> Add FAQ
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -109,7 +110,7 @@ export function FaqEditor({ data, onSaved }: { data: AdminApiPayload; onSaved: (
                     required
                     minLength={3}
                     maxLength={200}
-                    placeholder="Enter question..."
+                    placeholder="Question..."
                     value={row.q}
                     onChange={(e) => edit(i, { q: e.target.value })}
                   />
@@ -134,7 +135,7 @@ export function FaqEditor({ data, onSaved }: { data: AdminApiPayload; onSaved: (
                   minLength={3}
                   maxLength={1500}
                   rows={2}
-                  placeholder="Write a clear answer..."
+                  placeholder="Answer..."
                   className={fieldClass}
                   value={row.a}
                   onChange={(e) => edit(i, { a: e.target.value })}
@@ -146,7 +147,7 @@ export function FaqEditor({ data, onSaved }: { data: AdminApiPayload; onSaved: (
       </Card>
 
       <div className="sticky bottom-0 flex items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 backdrop-blur-sm">
-        <Button className="studio-press" disabled={busy}>{busy ? 'Saving…' : 'Save FAQs'}</Button>
+        <Button className="studio-press" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
         <span role="status" className="text-xs text-muted-foreground">{message}</span>
       </div>
     </form>

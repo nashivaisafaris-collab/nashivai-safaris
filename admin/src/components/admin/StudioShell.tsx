@@ -105,7 +105,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
       const payload = (await res.json()) as AdminApiPayload
       setData(payload)
     } catch {
-      setError('Unable to load Studio data. Check your connection and try again.')
+      setError("Couldn't load data. Check your connection and retry.")
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -191,7 +191,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
         }
       })
     } catch {
-      setError(`Could not update visibility for ${code}. Please try again.`)
+      setError(`Couldn't update status for ${code}.`)
     } finally {
       setSavingCode(null)
     }
@@ -262,14 +262,10 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
               <Breadcrumb>
                 <BreadcrumbList>
-                  <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbItem className="hidden sm:block">
                     <BreadcrumbLink asChild>
                       <Link href="/dashboard">Studio</Link>
                     </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator className="hidden md:block" />
-                  <BreadcrumbItem className="hidden sm:block">
-                    <span className="text-muted-foreground">{meta.group}</span>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator className="hidden sm:block" />
                   <BreadcrumbItem>
@@ -326,10 +322,10 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
               {data && data.databaseConnected === false && (
                 <Card className="border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/25">
-                  <CardContent className="flex items-start gap-3 py-3.5 text-sm text-amber-950 dark:text-amber-200">
+                  <CardContent className="flex items-start gap-3 py-3 text-sm text-amber-950 dark:text-amber-200">
                     <Database className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
                     <p className="leading-snug">
-                      <strong>Read-only preview mode:</strong> Connect a PostgreSQL database (<code className="rounded bg-amber-900/10 px-1 py-0.5 text-xs">DATABASE_URL</code>) in Vercel Storage and run <code className="rounded bg-amber-900/10 px-1 py-0.5 text-xs">node server/migrate.mjs</code> to save edits and receive live enquiries.
+                      <strong>Preview mode:</strong> Connect <code className="rounded bg-amber-900/10 px-1 py-0.5 text-xs">DATABASE_URL</code> and run migrations to save edits.
                     </p>
                   </CardContent>
                 </Card>

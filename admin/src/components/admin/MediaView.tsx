@@ -52,7 +52,7 @@ export function MediaView({ photos, uploadedPhotoIds = [], onSaved }: MediaViewP
       if (!res.ok) throw Error('Could not save this photo. Check the caption and try again.')
       const { id } = await res.json()
       setQuery('P' + id)
-      setUpload(`Uploaded P${id} (compressed WebP). Ready to assign in Packages, Destinations, or Journal.`)
+      setUpload(`Uploaded P${id}. Ready to use across the site.`)
       form.reset()
       onSaved()
     } catch (error) {
@@ -106,20 +106,20 @@ export function MediaView({ photos, uploadedPhotoIds = [], onSaved }: MediaViewP
       >
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-0 flex-auto">
-            Upload image (auto-converted to WebP)
+            Image file
             <Input type="file" name="file" required accept="image/jpeg,image/png,image/webp" className="mt-1" />
           </label>
           <label className="min-w-0 flex-auto">
-            Caption / alt text
-            <Input name="caption" required maxLength={150} placeholder="e.g. Elephants crossing Tarangire River" className="mt-1" />
+            Caption
+            <Input name="caption" required maxLength={150} placeholder="e.g. Elephants in Tarangire" className="mt-1" />
           </label>
           <Button className="studio-press" disabled={saving}>
             <Upload className="size-3.5" />
-            {saving ? 'Converting…' : 'Upload photo'}
+            {saving ? 'Uploading…' : 'Upload'}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground" role="status">
-          {upload || 'Images are automatically resized to 1600px max and stored as compressed WebP.'}
+          {upload || 'JPG, PNG, or WebP (auto-optimized).'}
         </p>
       </form>
 
@@ -132,12 +132,12 @@ export function MediaView({ photos, uploadedPhotoIds = [], onSaved }: MediaViewP
               setQuery(e.target.value)
               setLimit(24)
             }}
-            placeholder="Search by photo ID (P117) or subject..."
+            placeholder="Search photos..."
             className="pl-9"
           />
         </div>
         <span className="text-xs text-muted-foreground tabular-nums">
-          Showing {visible.length} of {filtered.length} WebP photographs
+          {visible.length} of {filtered.length} photos
         </span>
       </div>
 
@@ -180,7 +180,7 @@ export function MediaView({ photos, uploadedPhotoIds = [], onSaved }: MediaViewP
       {visible.length < filtered.length && (
         <div className="flex justify-center pt-2">
           <Button variant="outline" className="studio-press" onClick={() => setLimit((n) => n + 36)}>
-            Load more photos ({filtered.length - visible.length} remaining)
+            Load more ({filtered.length - visible.length})
           </Button>
         </div>
       )}
@@ -208,9 +208,7 @@ export function MediaView({ photos, uploadedPhotoIds = [], onSaved }: MediaViewP
                   )}
                 </div>
                 <DialogTitle className="pt-1 text-base">{active.caption}</DialogTitle>
-                <DialogDescription>
-                  Compressed WebP photograph ready for packages, destinations, hero slides, and journal articles.
-                </DialogDescription>
+                <DialogDescription className="sr-only">Photo preview</DialogDescription>
               </DialogHeader>
               <div className="overflow-hidden rounded-lg border bg-muted">
                 <img

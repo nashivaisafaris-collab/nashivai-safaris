@@ -36,43 +36,57 @@ export interface DirectoryEntry {
   publicPath: string
 }
 
+export const PACKAGE_STYLES = [
+  'Private safari',
+  'Luxury',
+  'Migration',
+  'Family',
+  'Honeymoons',
+  'Trekking',
+  'Safari and beach',
+  'Photography',
+  'Budget',
+  'Day trips',
+  'Zanzibar and Pemba',
+]
+
 export const SECTION_META: Record<
   AdminSectionId,
   { title: string; subtitle: string; group: 'Operations' | 'Catalogue' | 'Site' }
 > = {
   dashboard: {
     title: 'Overview',
-    subtitle: 'Live snapshot of guest enquiries, safari itineraries, destinations, and published content.',
+    subtitle: 'Enquiries, packages, and site stats.',
     group: 'Operations',
   },
   inbox: {
-    title: 'Enquiries & Subscribers',
-    subtitle: 'Triage safari plan requests, track reply status, add specialist notes, and manage newsletter subscribers.',
+    title: 'Enquiries',
+    subtitle: 'Guest requests and newsletter signups.',
     group: 'Operations',
   },
   packages: {
-    title: 'Packages & Itineraries',
-    subtitle: 'Create, publish, and edit safari packages, pricing, inclusions, and day-by-day route schedules.',
+    title: 'Packages',
+    subtitle: 'Trips, prices, and daily plans.',
     group: 'Catalogue',
   },
   parks: {
-    title: 'Destinations & Map',
-    subtitle: 'Manage parks, regions, seasonal calendars, and place interactive pins on the Africa safari map.',
+    title: 'Destinations',
+    subtitle: 'Parks, countries, and map pins.',
     group: 'Catalogue',
   },
   hubs: {
     title: 'Experiences & Stays',
-    subtitle: 'Curate safari experiences and accommodation tiers displayed across the storefront.',
+    subtitle: 'Safari activities and stay styles.',
     group: 'Catalogue',
   },
   media: {
-    title: 'Photo Library',
-    subtitle: 'Upload and manage WebP photographs used across packages, destinations, and journal stories.',
+    title: 'Photos',
+    subtitle: 'Upload and browse site photos.',
     group: 'Site',
   },
   website: {
     title: 'Site & Content',
-    subtitle: 'Edit homepage hero slides, contact details, journal stories, guest reviews, FAQs, and policies.',
+    subtitle: 'Hero slides, contact info, stories, reviews, and FAQs.',
     group: 'Site',
   },
 }

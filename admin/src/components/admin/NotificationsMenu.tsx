@@ -90,7 +90,7 @@ export function NotificationsMenu({
       <DropdownMenuContent align="end" className="w-80 origin-top-right">
         <div className="flex items-center justify-between px-2 py-1.5">
           <DropdownMenuLabel className="p-0 text-xs font-semibold">
-            Notifications {count > 0 ? `(${count} unread)` : ''}
+            Notifications {count > 0 ? `(${count})` : ''}
           </DropdownMenuLabel>
           {count > 0 && (
             <Button
@@ -101,14 +101,14 @@ export function NotificationsMenu({
               onClick={markAllRead}
             >
               <CheckCheck className="mr-1 size-3" />
-              Mark all read
+              Mark read
             </Button>
           )}
         </div>
         <DropdownMenuSeparator />
         {count === 0 ? (
           <div className="px-3 py-6 text-center text-xs text-muted-foreground">
-            You’re all caught up. New safari plans, contact messages, and newsletter signups appear here.
+            All caught up.
           </div>
         ) : (
           <div className="max-h-72 overflow-y-auto">
@@ -138,7 +138,7 @@ export function NotificationsMenu({
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem className="justify-center text-xs font-medium" onClick={() => onOpenInbox()}>
-          Open Enquiries Inbox
+          View all enquiries
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

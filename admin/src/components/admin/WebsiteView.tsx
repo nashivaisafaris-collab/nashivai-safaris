@@ -21,9 +21,9 @@ export function WebsiteView({ data, onSaved }: { data: AdminApiPayload; onSaved:
     <Tabs defaultValue="hero" className="space-y-4">
       <TabsList className="flex h-auto flex-wrap justify-start gap-1">
         <TabsTrigger value="hero">Hero &amp; Policies</TabsTrigger>
-        <TabsTrigger value="contact">Contact &amp; Social</TabsTrigger>
+        <TabsTrigger value="contact">Contact</TabsTrigger>
         <TabsTrigger value="journal">Journal ({data.articles.length})</TabsTrigger>
-        <TabsTrigger value="reviews">Guest Reviews ({data.reviews.length})</TabsTrigger>
+        <TabsTrigger value="reviews">Reviews ({data.reviews.length})</TabsTrigger>
         <TabsTrigger value="faqs">FAQs ({data.faq.length})</TabsTrigger>
       </TabsList>
 
@@ -42,8 +42,8 @@ export function WebsiteView({ data, onSaved }: { data: AdminApiPayload; onSaved:
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="text-base">Travel Journal ({data.articles.length})</CardTitle>
-              <CardDescription>Publish field notes and travel stories shown on /journal.</CardDescription>
+              <CardTitle className="text-base">Journal ({data.articles.length})</CardTitle>
+              <CardDescription>Stories shown on /journal.</CardDescription>
             </div>
             <Button
               size="sm"
@@ -61,8 +61,8 @@ export function WebsiteView({ data, onSaved }: { data: AdminApiPayload; onSaved:
               <TableHeader>
                 <TableRow>
                   <TableHead className="pl-6">Story</TableHead>
-                  <TableHead>Cover photo</TableHead>
-                  <TableHead className="pr-6 text-right">Actions</TableHead>
+                  <TableHead>Photo</TableHead>
+                  <TableHead className="pr-6 text-right" />
                 </TableRow>
               </TableHeader>
               <TableBody>

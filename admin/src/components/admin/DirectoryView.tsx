@@ -7,13 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SearchableSelect, type SelectOption } from '@/components/ui/searchable-select'
 import { COUNTRIES, countryInfo, type DirectoryEntry } from '@/data/studioData'
 import type { Trip } from '@/types/admin'
 
@@ -35,6 +29,18 @@ export function DirectoryView({
   const [query, setQuery] = useState('')
   const [countryFilter, setCountryFilter] = useState('all')
   const hasCountries = useMemo(() => items.some((i) => Boolean(i.country)), [items])
+  const countryOptions: SelectOption[] = useMemo(
+    () => [
+      { value: 'all', label: 'All countries' },
+      ...COUNTRIES.map((c) => ({
+        value: c.id,
+        label: c.name,
+        hint: c.region,
+        icon: <img src={`/assets/${c.flag}.svg`} alt="" className="h-3 w-4 rounded-[2px] border border-border/60 object-cover" />,
+      })),
+    ],
+    [],
+  )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -62,31 +68,19 @@ export function DirectoryView({
             />
           </div>
           {hasCountries && (
-            <Select value={countryFilter} onValueChange={setCountryFilter}>
-              <SelectTrigger className="w-[164px]" aria-label="Filter destinations by country">
-                <Globe className="mr-1.5 size-3.5 text-muted-foreground" />
-                <SelectValue placeholder="Country" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All countries</SelectItem>
-                {COUNTRIES.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    <span className="inline-flex items-center gap-2">
-                      <img
-                        src={`/assets/${c.flag}.svg`}
-                        alt=""
-                        className="h-3 w-4 rounded-[2px] object-cover"
-                      />
-                      {c.name}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SearchableSelect
+              aria-label="Filter by country"
+              value={countryFilter}
+              onValueChange={setCountryFilter}
+              options={countryOptions}
+              leadingIcon={<Globe className="size-3.5" />}
+              searchPlaceholder="Search country..."
+              className="w-[170px]"
+            />
           )}
         </div>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {filtered.length} of {items.length} entries
+          {filtered.length} of {items.length}
         </span>
       </div>
 
@@ -151,10 +145,10 @@ export function DirectoryView({
               </CardContent>
 
               <CardFooter className="border-t pt-3">
-                {onEdit && <Button size="sm" variant="outline" onClick={() => onEdit(item.id)}>Edit guide</Button>}
+                {onEdit && <Button size="sm" variant="outline" className="studio-press" onClick={() => onEdit(item.id)}>Edit</Button>}
                 <Button variant="ghost" size="sm" asChild className="ml-auto h-8 text-xs">
                   <a href={storefrontUrl(item.publicPath)} target="_blank" rel="noopener noreferrer">
-                    View public page
+                    View
                     <ExternalLink className="size-3.5" />
                   </a>
                 </Button>

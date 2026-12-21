@@ -6,13 +6,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { SearchableSelect, type SelectOption } from '@/components/ui/searchable-select'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { COUNTRIES, countryInfo } from '@/data/studioData'
+import { COUNTRIES, PACKAGE_STYLES, countryInfo } from '@/data/studioData'
 import { fieldClass, storefrontUrl } from '@/lib/adminApi'
 import type { PackageStatus, Trip } from '@/types/admin'
-import { PhotoField } from './GuidesView'
+import { PhotoPicker } from './PhotoPicker'
 
 interface PackagesViewProps {
   trips: Trip[]
@@ -23,19 +24,18 @@ interface PackagesViewProps {
   savingCode: string | null
 }
 
-const DEFAULT_CATEGORIES = [
-  'Private safari',
-  'Luxury',
-  'Migration',
-  'Family',
-  'Honeymoons',
-  'Trekking',
-  'Safari and beach',
-  'Photography',
-  'Budget',
-  'Day trips',
-  'Zanzibar and Pemba',
+const STATUS_OPTIONS: SelectOption[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'published', label: 'Live', icon: <span className="size-1.5 rounded-full bg-emerald-500" /> },
+  { value: 'draft', label: 'Hidden', icon: <span className="size-1.5 rounded-full bg-amber-500" /> },
+  { value: 'retired', label: 'Retired', icon: <span className="size-1.5 rounded-full bg-muted-foreground/50" /> },
 ]
+
+const STATUS_DOTS: Record<PackageStatus, { label: string; dot: string }> = {
+  published: { label: 'Live', dot: 'bg-emerald-500' },
+  draft: { label: 'Hidden', dot: 'bg-amber-500' },
+  retired: { label: 'Retired', dot: 'bg-muted-foreground/50' },
+}
 
 export function PackagesView({
   trips,
@@ -64,9 +64,33 @@ export function PackagesView({
   })
 
   const categories = useMemo(
-    () => Array.from(new Set([...DEFAULT_CATEGORIES, ...trips.map((t) => t.type)])).sort(),
+    () => Array.from(new Set([...PACKAGE_STYLES, ...trips.map((t) => t.type)])).sort(),
     [trips],
   )
+
+  const countryFilterOptions: SelectOption[] = useMemo(
+    () => [
+      { value: 'all', label: 'All countries' },
+      ...COUNTRIES.map((c) => ({
+        value: c.id,
+        label: c.name,
+        hint: c.region,
+        icon: <img src={`/assets/${c.flag}.svg`} alt="" className="h-3 w-4 rounded-[2px] border border-border/60 object-cover" />,
+      })),
+    ],
+    [],
+  )
+
+  const styleFilterOptions: SelectOption[] = useMemo(
+    () => [
+      { value: 'all', label: 'All styles' },
+      ...categories.map((cat) => ({ value: cat, label: cat })),
+    ],
+    [categories],
+  )
+
+  const formCountryOptions = useMemo(() => countryFilterOptions.slice(1), [countryFilterOptions])
+  const formStyleOptions = useMemo(() => styleFilterOptions.slice(1), [styleFilterOptions])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -130,54 +154,40 @@ export function PackagesView({
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search code, title, country, or park..."
+                placeholder="Search packages..."
                 className="pl-9"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Select value={countryFilter} onValueChange={setCountryFilter}>
-                <SelectTrigger className="w-[156px]">
-                  <Globe className="mr-1.5 size-3.5 text-muted-foreground" />
-                  <SelectValue placeholder="Country" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All countries</SelectItem>
-                  {COUNTRIES.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      <span className="inline-flex items-center gap-2">
-                        <img src={`/assets/${c.flag}.svg`} alt="" className="h-3 w-4 rounded-[2px] object-cover" />
-                        {c.name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                aria-label="Filter by country"
+                value={countryFilter}
+                onValueChange={setCountryFilter}
+                options={countryFilterOptions}
+                leadingIcon={<Globe className="size-3.5" />}
+                searchPlaceholder="Search country..."
+                className="w-[162px]"
+              />
 
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="w-[152px]">
-                  <SlidersHorizontal className="mr-1.5 size-3.5 text-muted-foreground" />
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All styles</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                aria-label="Filter by style"
+                value={category}
+                onValueChange={setCategory}
+                options={styleFilterOptions}
+                leadingIcon={<SlidersHorizontal className="size-3.5" />}
+                searchPlaceholder="Search style..."
+                className="w-[162px]"
+              />
 
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[132px]">
-                  <SelectValue placeholder="Visibility" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All visibility</SelectItem>
-                  <SelectItem value="published">Live</SelectItem>
-                  <SelectItem value="draft">Hidden</SelectItem>
-                  <SelectItem value="retired">Retired</SelectItem>
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                aria-label="Filter by status"
+                value={statusFilter}
+                onValueChange={setStatusFilter}
+                options={STATUS_OPTIONS}
+                searchable={false}
+                className="w-[136px]"
+              />
 
               {hasFilters && (
                 <Button
@@ -201,22 +211,16 @@ export function PackagesView({
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              Showing <strong className="text-foreground tabular-nums">{filtered.length}</strong> of{' '}
-              <strong className="text-foreground tabular-nums">{trips.length}</strong> packages
-            </span>
-            <span>Click any package to edit copy, pricing, and day-by-day itinerary</span>
+          <div className="text-xs text-muted-foreground">
+            <strong className="text-foreground tabular-nums">{filtered.length}</strong> of{' '}
+            <strong className="text-foreground tabular-nums">{trips.length}</strong> packages
           </div>
         </CardHeader>
 
         <CardContent className="p-0">
           {filtered.length === 0 ? (
-            <div className="py-14 text-center">
-              <p className="text-sm font-medium">No packages match your filters</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Try clearing your search or switching country and style filters.
-              </p>
+            <div className="py-12 text-center">
+              <p className="text-sm font-medium">No matching packages</p>
             </div>
           ) : (
             <Table>
@@ -226,9 +230,9 @@ export function PackagesView({
                   <TableHead>Country</TableHead>
                   <TableHead>Style</TableHead>
                   <TableHead>Days</TableHead>
-                  <TableHead>From Rate</TableHead>
-                  <TableHead>Visibility</TableHead>
-                  <TableHead className="pr-6 text-right">Actions</TableHead>
+                  <TableHead>From</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="pr-6 text-right" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -280,13 +284,18 @@ export function PackagesView({
                           disabled={savingCode === trip.id}
                           onValueChange={(val) => onStatusChange(trip.id, val as PackageStatus)}
                         >
-                          <SelectTrigger className="h-8 w-[110px] text-xs">
+                          <SelectTrigger className="h-8 w-[112px] text-xs">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="published">Live</SelectItem>
-                            <SelectItem value="draft">Hidden</SelectItem>
-                            <SelectItem value="retired">Retired</SelectItem>
+                            {(['published', 'draft', 'retired'] as const).map((st) => (
+                              <SelectItem key={st} value={st}>
+                                <span className="inline-flex items-center gap-2">
+                                  <span className={`size-1.5 rounded-full ${STATUS_DOTS[st].dot}`} />
+                                  {STATUS_DOTS[st].label}
+                                </span>
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </TableCell>
@@ -317,50 +326,61 @@ export function PackagesView({
       <Sheet open={creating} onOpenChange={(o) => !busy && setCreating(o)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           <SheetHeader>
-            <SheetTitle>Create Safari Package</SheetTitle>
-            <SheetDescription>Creates a live package with starter itinerary days you can refine right away.</SheetDescription>
+            <SheetTitle>New Package</SheetTitle>
+            <SheetDescription>Creates a live package you can edit right away.</SheetDescription>
           </SheetHeader>
           <form className="space-y-4 px-5 pb-6 text-sm" onSubmit={handleCreate}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block">Country
-                <select className={fieldClass} value={draft.country} onChange={(e) => setDraft({ ...draft, country: e.target.value })}>
-                  {COUNTRIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-              </label>
-              <label className="block">Travel style
-                <select className={fieldClass} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
-                  {categories.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
-                </select>
-              </label>
+              <div className="space-y-1">
+                <span className="block text-sm">Country</span>
+                <SearchableSelect
+                  aria-label="Country"
+                  value={draft.country}
+                  onValueChange={(country) => setDraft({ ...draft, country })}
+                  options={formCountryOptions}
+                  searchPlaceholder="Search country..."
+                />
+              </div>
+              <div className="space-y-1">
+                <span className="block text-sm">Style</span>
+                <SearchableSelect
+                  aria-label="Style"
+                  value={draft.category}
+                  onValueChange={(category) => setDraft({ ...draft, category })}
+                  options={formStyleOptions}
+                  searchPlaceholder="Search or type style..."
+                  allowCustom
+                />
+              </div>
             </div>
-            <label className="block">Package title
-              <Input required minLength={3} maxLength={140} placeholder="e.g. 6-Day Serengeti & Ngorongoro Highlights"
+            <label className="block">Title
+              <Input className="mt-1" required minLength={3} maxLength={140} placeholder="e.g. 6-Day Serengeti Highlights"
                 value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block">Duration (days)
-                <Input type="number" min={1} max={21} required value={draft.days}
+              <label className="block">Days
+                <Input className="mt-1" type="number" min={1} max={21} required value={draft.days}
                   onChange={(e) => setDraft({ ...draft, days: Number(e.target.value) })} />
               </label>
-              <label className="block">From price (USD per person)
-                <Input inputMode="numeric" placeholder="Leave blank for On request" value={draft.fromPrice}
+              <label className="block">From price (USD)
+                <Input className="mt-1" inputMode="numeric" placeholder="Optional" value={draft.fromPrice}
                   onChange={(e) => setDraft({ ...draft, fromPrice: e.target.value })} />
               </label>
             </div>
-            <label className="block">Key stops <span className="text-xs text-muted-foreground">(comma-separated)</span>
-              <Input placeholder="Arusha, Tarangire, Serengeti, Ngorongoro" value={draft.stops}
+            <label className="block">Stops <span className="text-xs text-muted-foreground">(comma-separated)</span>
+              <Input className="mt-1" placeholder="Arusha, Tarangire, Serengeti" value={draft.stops}
                 onChange={(e) => setDraft({ ...draft, stops: e.target.value })} />
             </label>
-            <PhotoField photos={photos} pic={draft.pic} change={(pic) => setDraft({ ...draft, pic })} />
-            <label className="block">Introduction
+            <PhotoPicker photos={photos} pic={draft.pic} label="Cover photo" change={(pic) => setDraft({ ...draft, pic })} />
+            <label className="block">Intro
               <textarea required rows={3} maxLength={2500} className={fieldClass}
-                placeholder="Brief editorial summary shown at the top of the itinerary page."
+                placeholder="Short trip overview..."
                 value={draft.intro} onChange={(e) => setDraft({ ...draft, intro: e.target.value })} />
             </label>
             {createErr && <p className="text-xs text-destructive">{createErr}</p>}
             <div className="sticky bottom-0 flex items-center gap-3 border-t bg-background py-3">
               <Button className="studio-press" disabled={busy || !draft.pic}>
-                {busy ? 'Creating…' : 'Create & publish package'}
+                {busy ? 'Creating…' : 'Create package'}
               </Button>
             </div>
           </form>

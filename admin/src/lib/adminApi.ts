@@ -32,10 +32,10 @@ export function useAdminSave(onSaved: () => void) {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       })
       if (res.status === 401) {
-        throw new Error('Your Studio session expired. Please sign in again.')
+        throw new Error('Session expired. Sign in again.')
       }
       if (res.status === 409) {
-        throw new Error('Another edit was saved first. Refresh and try again.')
+        throw new Error('Updated elsewhere. Refresh and retry.')
       }
       if (!res.ok) {
         let serverError = ''
@@ -43,9 +43,9 @@ export function useAdminSave(onSaved: () => void) {
           const payload = (await res.json()) as { error?: string }
           if (payload?.error) serverError = payload.error
         } catch {}
-        throw new Error(serverError || 'Could not save changes. Please verify all fields.')
+        throw new Error(serverError || 'Could not save. Check the fields.')
       }
-      setMessage(method === 'DELETE' ? 'Removed.' : 'Saved and live.')
+      setMessage(method === 'DELETE' ? 'Removed.' : 'Saved.')
       onSaved()
       return true
     } catch (error) {

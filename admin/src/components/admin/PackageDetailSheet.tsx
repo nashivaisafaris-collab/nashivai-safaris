@@ -5,7 +5,6 @@ import { CalendarDays, CheckCircle2, ExternalLink, MapPin, Plus, Sparkles, Trash
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -86,7 +85,7 @@ export function PackageDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
+      <SheetContent className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <SheetHeader className="border-b px-6 py-5 text-left">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="font-mono text-xs">{trip.id}</Badge>
@@ -121,7 +120,7 @@ export function PackageDetailSheet({
 
         <div className="flex items-center justify-between gap-3 border-b bg-muted/30 px-6 py-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Visibility</span>
+            <span className="text-xs font-medium text-muted-foreground">Status</span>
             <Select
               value={trip.status}
               disabled={savingCode === trip.id}
@@ -131,33 +130,39 @@ export function PackageDetailSheet({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="published">Live</SelectItem>
-                <SelectItem value="draft">Hidden</SelectItem>
-                <SelectItem value="retired">Retired</SelectItem>
+                <SelectItem value="published">
+                  <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-emerald-500" />Live</span>
+                </SelectItem>
+                <SelectItem value="draft">
+                  <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-amber-500" />Hidden</span>
+                </SelectItem>
+                <SelectItem value="retired">
+                  <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-muted-foreground/50" />Retired</span>
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
           {trip.status === 'published' && (
             <Button variant="outline" size="sm" className="studio-press" asChild>
               <a href={storefrontUrl(`/safaris/${trip.id.toLowerCase()}`)} target="_blank" rel="noopener noreferrer">
-                View live page
+                View page
                 <ExternalLink className="size-3.5" />
               </a>
             </Button>
           )}
         </div>
 
-        <ScrollArea className="flex-1">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="space-y-5 p-6">
             <div className="overflow-hidden rounded-lg border bg-muted">
-              <img src={`/assets/${trip.pic}.webp`} alt={trip.title} className="aspect-[16/9] w-full object-cover" />
+              <img src={`/assets/${trip.pic}.webp`} alt={trip.title} className="h-44 w-full object-cover" />
             </div>
 
             <Tabs defaultValue="edit">
               <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="edit">Details &amp; Copy</TabsTrigger>
-                <TabsTrigger value="route">Itinerary ({trip.route.length}d)</TabsTrigger>
-                <TabsTrigger value="preview">Summary &amp; Rates</TabsTrigger>
+                <TabsTrigger value="edit">Details</TabsTrigger>
+                <TabsTrigger value="route">Days ({trip.route.length})</TabsTrigger>
+                <TabsTrigger value="preview">Preview</TabsTrigger>
               </TabsList>
 
               <TabsContent value="edit" className="mt-4">
@@ -167,7 +172,7 @@ export function PackageDetailSheet({
               <TabsContent value="route" className="mt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">
-                    Expand any day to edit its heading, story, overnight stay, transfer, or day photo.
+                    Expand any day to edit text, stay, or photo.
                   </p>
                   <Button size="sm" variant="outline" className="studio-press" onClick={() => setAddingDay((v) => !v)}>
                     <Plus className="size-3.5" /> Add day
@@ -176,17 +181,17 @@ export function PackageDetailSheet({
 
                 {addingDay && (
                   <form onSubmit={handleAddDay} className="space-y-3 rounded-lg border bg-muted/25 p-4 text-sm">
-                    <div className="font-semibold">Add Day {trip.route.length + 1}</div>
-                    <label className="block">Day heading
-                      <Input required maxLength={180} placeholder={`Day ${trip.route.length + 1}: ...`}
+                    <div className="font-semibold">Day {trip.route.length + 1}</div>
+                    <label className="block">Heading
+                      <Input className="mt-1" required maxLength={180} placeholder={`Day ${trip.route.length + 1}: ...`}
                         value={newDayTitle} onChange={(e) => setNewDayTitle(e.target.value)} />
                     </label>
                     <label className="block">Description
-                      <textarea required rows={3} className={fieldClass} placeholder="Describe the day's game drives, stops, and camp."
+                      <textarea required rows={3} className={fieldClass} placeholder="Describe the day's route and camp..."
                         value={newDayBody} onChange={(e) => setNewDayBody(e.target.value)} />
                     </label>
                     <div className="flex gap-2">
-                      <Button size="sm" disabled={dayBusy}>{dayBusy ? 'Adding…' : 'Save new day'}</Button>
+                      <Button size="sm" disabled={dayBusy}>{dayBusy ? 'Adding…' : 'Add day'}</Button>
                       <Button size="sm" type="button" variant="ghost" onClick={() => setAddingDay(false)}>Cancel</Button>
                     </div>
                   </form>
@@ -304,7 +309,7 @@ export function PackageDetailSheet({
               </TabsContent>
             </Tabs>
           </div>
-        </ScrollArea>
+        </div>
       </SheetContent>
     </Sheet>
   )

@@ -60,7 +60,7 @@ export function StudioLogin({ passwordConfigured, onSuccess }: StudioLoginProps)
           </div>
           <div className="space-y-1">
             <h1 className="text-xl font-bold tracking-tight">Nashivai Studio</h1>
-            <p className="text-xs text-muted-foreground">Arusha, Tanzania · Private CMS Access</p>
+            <p className="text-xs text-muted-foreground">Admin sign-in</p>
           </div>
         </div>
 
@@ -68,19 +68,19 @@ export function StudioLogin({ passwordConfigured, onSuccess }: StudioLoginProps)
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base">
               <Lock className="size-4 text-amber-700 dark:text-amber-400" />
-              Sign in to Studio
+              Sign in
             </CardTitle>
             <CardDescription className="text-xs">
               {passwordConfigured
-                ? 'Enter the team Studio password to manage safari packages, map destinations, and guest enquiries.'
-                : 'Studio access is locked until ADMIN_PASSWORD is set in Vercel Project Settings → Environment Variables.'}
+                ? 'Enter your team password.'
+                : 'Set ADMIN_PASSWORD in environment variables to enable login.'}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="studio-password" className="text-xs font-medium text-foreground">
-                  Studio password
+                  Password
                 </label>
                 <div className="relative">
                   <Input

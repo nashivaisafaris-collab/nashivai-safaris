@@ -177,10 +177,10 @@ export function AdminSidebar({
       <SidebarFooter className="border-t border-sidebar-border/70 pt-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:pt-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="View Live Website" className="studio-press">
+            <SidebarMenuButton asChild tooltip="View site" className="studio-press">
               <a href={storefrontUrl('/')} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
                 <Globe className="size-4" />
-                <span className="group-data-[collapsible=icon]:hidden">View Live Website</span>
+                <span className="group-data-[collapsible=icon]:hidden">View site</span>
                 <ExternalLink className="ml-auto size-3.5 opacity-60 group-data-[collapsible=icon]:hidden" />
               </a>
             </SidebarMenuButton>

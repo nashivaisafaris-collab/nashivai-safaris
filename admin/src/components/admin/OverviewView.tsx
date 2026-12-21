@@ -75,7 +75,7 @@ export function OverviewView({ data, onNavigate, onOpenInbox }: OverviewViewProp
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="studio-card-click min-w-0 cursor-pointer" onClick={() => onNavigate('inbox')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Guest Enquiries</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Enquiries</CardTitle>
             <Inbox className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -83,51 +83,51 @@ export function OverviewView({ data, onNavigate, onOpenInbox }: OverviewViewProp
               <span className="text-2xl font-bold tabular-nums">{data.enquiries.length}</span>
               {unreadEnquiries > 0 && (
                 <Badge className="bg-amber-600/15 text-[11px] font-semibold text-amber-800 hover:bg-amber-600/20 dark:bg-amber-400/20 dark:text-amber-300">
-                  {unreadEnquiries} unread
+                  {unreadEnquiries} new
                 </Badge>
               )}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {data.newsletter.length} newsletter {data.newsletter.length === 1 ? 'subscriber' : 'subscribers'}
+              {data.newsletter.length} newsletter {data.newsletter.length === 1 ? 'signup' : 'signups'}
             </p>
           </CardContent>
         </Card>
 
         <Card className="studio-card-click min-w-0 cursor-pointer" onClick={() => onNavigate('packages')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Safari Packages</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Packages</CardTitle>
             <Package className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tabular-nums">{publishedCount}</div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Live on site{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ' across 6 countries'}
+              Live{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ' · 6 countries'}
             </p>
           </CardContent>
         </Card>
 
         <Card className="studio-card-click min-w-0 cursor-pointer" onClick={() => onNavigate('parks')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Map Destinations</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Destinations</CardTitle>
             <MapPin className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tabular-nums">{pinnedPlaces}</div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {places.length} parks &amp; regions · 6 country calendars
+              Of {places.length} places pinned
             </p>
           </CardContent>
         </Card>
 
         <Card className="studio-card-click min-w-0 cursor-pointer" onClick={() => onNavigate('website')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Editorial &amp; Reviews</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Stories &amp; Reviews</CardTitle>
             <Star className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tabular-nums">{data.articles.length}</div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Journal stories · {publishedReviews} reviews · {data.faq.length} FAQs
+              {publishedReviews} reviews · {data.faq.length} FAQs
             </p>
           </CardContent>
         </Card>
@@ -138,11 +138,10 @@ export function OverviewView({ data, onNavigate, onOpenInbox }: OverviewViewProp
         <Card className="min-w-0 lg:col-span-5">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <CardTitle className="text-base">Recent Activity</CardTitle>
-              <CardDescription>Latest safari requests &amp; newsletter signups</CardDescription>
+              <CardTitle className="text-base">Recent Enquiries</CardTitle>
             </div>
             <Button variant="ghost" size="sm" className="studio-press" onClick={() => onOpenInbox()}>
-              Open inbox
+              View all
               <ArrowUpRight className="size-3.5" />
             </Button>
           </CardHeader>
@@ -150,9 +149,9 @@ export function OverviewView({ data, onNavigate, onOpenInbox }: OverviewViewProp
             {recentActivity.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-10 text-center">
                 <CalendarClock className="size-7 text-muted-foreground/50" />
-                <p className="mt-2 text-sm font-medium">No submissions yet</p>
-                <p className="mt-1 max-w-[240px] text-xs text-muted-foreground">
-                  New safari plan requests, contact messages, and newsletter signups will appear here in real time.
+                <p className="mt-2 text-sm font-medium">No enquiries yet</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  New requests show up here.
                 </p>
               </div>
             ) : (
@@ -192,11 +191,11 @@ export function OverviewView({ data, onNavigate, onOpenInbox }: OverviewViewProp
         <Card className="min-w-0 lg:col-span-7">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <CardTitle className="text-base">Published Catalogue Mix</CardTitle>
-              <CardDescription>Live safari packages and average duration by travel style</CardDescription>
+              <CardTitle className="text-base">Packages by Style</CardTitle>
+              <CardDescription>Live trips and average days</CardDescription>
             </div>
             <Button variant="ghost" size="sm" className="studio-press" onClick={() => onNavigate('packages')}>
-              Manage packages
+              View all
               <ArrowUpRight className="size-3.5" />
             </Button>
           </CardHeader>
@@ -219,20 +218,19 @@ export function OverviewView({ data, onNavigate, onOpenInbox }: OverviewViewProp
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Quick Actions</CardTitle>
-          <CardDescription>Jump directly to common publishing workflows</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2.5">
           <Button variant="outline" size="sm" className="studio-press" onClick={() => onNavigate('packages')}>
-            <Plus className="size-3.5" /> Add or edit package
+            <Plus className="size-3.5" /> Add package
           </Button>
           <Button variant="outline" size="sm" className="studio-press" onClick={() => onNavigate('parks')}>
-            <MapPin className="size-3.5" /> Pin destination on map
+            <MapPin className="size-3.5" /> Edit map
           </Button>
           <Button variant="outline" size="sm" className="studio-press" onClick={() => onNavigate('media')}>
-            <Plus className="size-3.5" /> Upload WebP photo
+            <Plus className="size-3.5" /> Upload photo
           </Button>
           <Button variant="outline" size="sm" className="studio-press" onClick={() => onNavigate('website')}>
-            <Star className="size-3.5" /> Manage reviews, hero &amp; stories
+            <Star className="size-3.5" /> Edit site
           </Button>
         </CardContent>
       </Card>

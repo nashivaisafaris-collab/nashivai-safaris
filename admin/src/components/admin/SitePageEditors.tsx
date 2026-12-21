@@ -21,8 +21,8 @@ export function HeroSlidesEditor({ data, onSaved }: { data: AdminApiPayload; onS
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Homepage Hero Slides (4)</CardTitle>
-        <CardDescription>Edit the 4 opening banner scenes, headlines, and photos shown on /.</CardDescription>
+        <CardTitle className="text-base">Homepage Hero</CardTitle>
+        <CardDescription>4 opening banner slides.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -40,22 +40,22 @@ export function HeroSlidesEditor({ data, onSaved }: { data: AdminApiPayload; onS
               </Button>
             ))}
           </div>
-          <label className="block">Eyebrow / kicker
-            <Input required maxLength={60} value={current.kicker}
+          <label className="block">Tagline
+            <Input className="mt-1" required maxLength={60} value={current.kicker}
               onChange={(e) => edit({ kicker: e.target.value })} />
           </label>
-          <label className="block">Headline <span className="text-xs text-muted-foreground">(line break splits onto two lines)</span>
+          <label className="block">Headline <span className="text-xs text-muted-foreground">(line break = 2 lines)</span>
             <textarea required rows={2} maxLength={120} className={fieldClass} value={current.headline}
               onChange={(e) => edit({ headline: e.target.value })} />
           </label>
-          <label className="block">Description
+          <label className="block">Subtitle
             <textarea required rows={2} maxLength={320} className={fieldClass} value={current.description}
               onChange={(e) => edit({ description: e.target.value })} />
           </label>
           <PhotoField photos={data.photos} pic={current.pic} change={(pic) => edit({ pic })} />
           <div className="flex items-center gap-3">
             <Button className="studio-press" disabled={busy || slides.some((s) => !s.pic)}>
-              {busy ? 'Saving…' : 'Save hero slides'}
+              {busy ? 'Saving…' : 'Save slides'}
             </Button>
             <span role="status" className="text-xs text-muted-foreground">{message}</span>
           </div>
@@ -66,9 +66,9 @@ export function HeroSlidesEditor({ data, onSaved }: { data: AdminApiPayload; onS
 }
 
 const policyLabels: [string, string][] = [
-  ['booking', 'Booking & cancellation'],
-  ['terms', 'Terms & conditions'],
-  ['privacy', 'Privacy notice'],
+  ['booking', 'Booking'],
+  ['terms', 'Terms'],
+  ['privacy', 'Privacy'],
 ]
 
 export function PoliciesEditor({ data, onSaved }: { data: AdminApiPayload; onSaved: () => void }) {
@@ -81,8 +81,8 @@ export function PoliciesEditor({ data, onSaved }: { data: AdminApiPayload; onSav
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Legal &amp; Booking Policies</CardTitle>
-        <CardDescription>Updates /booking, /terms, and /privacy live on the storefront.</CardDescription>
+        <CardTitle className="text-base">Policies</CardTitle>
+        <CardDescription>Booking, terms, and privacy pages.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -100,20 +100,20 @@ export function PoliciesEditor({ data, onSaved }: { data: AdminApiPayload; onSav
               </Button>
             ))}
           </div>
-          <label className="block">Page title
-            <Input required maxLength={100} value={current.title} onChange={(e) => edit({ title: e.target.value })} />
+          <label className="block">Title
+            <Input className="mt-1" required maxLength={100} value={current.title} onChange={(e) => edit({ title: e.target.value })} />
           </label>
-          <label className="block">First section heading
-            <Input required maxLength={100} value={current.heading1} onChange={(e) => edit({ heading1: e.target.value })} />
+          <label className="block">Heading 1
+            <Input className="mt-1" required maxLength={100} value={current.heading1} onChange={(e) => edit({ heading1: e.target.value })} />
           </label>
-          <label className="block">First section copy
+          <label className="block">Text 1
             <textarea required rows={3} maxLength={2000} className={fieldClass} value={current.body1}
               onChange={(e) => edit({ body1: e.target.value })} />
           </label>
-          <label className="block">Second section heading
-            <Input required maxLength={100} value={current.heading2} onChange={(e) => edit({ heading2: e.target.value })} />
+          <label className="block">Heading 2
+            <Input className="mt-1" required maxLength={100} value={current.heading2} onChange={(e) => edit({ heading2: e.target.value })} />
           </label>
-          <label className="block">Second section copy
+          <label className="block">Text 2
             <textarea required rows={3} maxLength={2000} className={fieldClass} value={current.body2}
               onChange={(e) => edit({ body2: e.target.value })} />
           </label>
@@ -155,9 +155,9 @@ export function ArticleEditSheet({
       {article && (
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           <SheetHeader>
-            <SheetTitle>{isNew ? 'New Journal Story' : `Edit ${article[0]}`}</SheetTitle>
+            <SheetTitle>{isNew ? 'New Story' : `Edit ${article[0]}`}</SheetTitle>
             <SheetDescription>
-              {isNew ? 'Publishes directly to /journal.' : `Updates /journal/${article[0].toLowerCase()} live.`}
+              {isNew ? 'Live on /journal.' : `/journal/${article[0].toLowerCase()}`}
             </SheetDescription>
           </SheetHeader>
           <form
@@ -171,18 +171,18 @@ export function ArticleEditSheet({
               }
             }}
           >
-            <label className="block">Story title
-              <Input required minLength={3} maxLength={160} placeholder="e.g. Dawn Over the Mara River"
+            <label className="block">Title
+              <Input className="mt-1" required minLength={3} maxLength={160} placeholder="e.g. Dawn Over the Mara River"
                 value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
-            <PhotoField photos={photos} pic={pic} change={setPic} />
-            <label className="block">Body text <span className="text-xs text-muted-foreground">(blank line starts a new paragraph)</span>
+            <PhotoField photos={photos} pic={pic} label="Cover photo" change={setPic} />
+            <label className="block">Story <span className="text-xs text-muted-foreground">(blank line = new paragraph)</span>
               <textarea required rows={12} maxLength={15000} className={fieldClass} value={body}
                 onChange={(e) => setBody(e.target.value)} />
             </label>
             <div className="sticky bottom-0 flex items-center gap-3 border-t bg-background py-3">
               <Button className="studio-press" disabled={busy || !pic}>
-                {busy ? 'Saving…' : isNew ? 'Publish story' : 'Save story'}
+                {busy ? 'Saving…' : isNew ? 'Publish' : 'Save'}
               </Button>
               {!isNew && (
                 <Button

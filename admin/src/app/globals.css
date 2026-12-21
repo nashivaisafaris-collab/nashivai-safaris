@@ -173,17 +173,48 @@
     transform: translateY(0);
   }
 }
+@keyframes studioPopoverIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes studioPopoverOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.studio-popover[data-state="open"] {
+  animation: studioPopoverIn 150ms var(--ease-out-quart) both;
+}
+.studio-popover[data-state="closed"] {
+  animation: studioPopoverOut 110ms var(--ease-out-quart) both;
+}
 @media (hover: hover) and (pointer: fine) {
   .studio-card-click:hover {
     border-color: color-mix(in oklch, var(--ring) 65%, var(--border));
     box-shadow: 0 4px 16px -6px oklch(0.25 0.04 44 / 0.1);
+  }
+  .studio-select-trigger:hover:not(:disabled) {
+    border-color: color-mix(in oklch, var(--ring) 55%, var(--input));
+    background-color: color-mix(in oklch, var(--accent) 32%, var(--background));
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-card,
   .studio-card-click,
   .studio-press,
-  .studio-view-enter {
+  .studio-view-enter,
+  .studio-popover {
     animation: none !important;
     transition: none !important;
     transform: none !important;

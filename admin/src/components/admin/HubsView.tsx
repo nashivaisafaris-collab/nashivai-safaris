@@ -35,7 +35,7 @@ export function HubsView({
       <Tabs value={kind} onValueChange={(v) => setKind(v as 'experiences' | 'stays')}>
         <TabsList>
           <TabsTrigger value="experiences">Experiences ({data.experiences.length})</TabsTrigger>
-          <TabsTrigger value="stays">Accommodations ({data.stays.length})</TabsTrigger>
+          <TabsTrigger value="stays">Stays ({data.stays.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="experiences" className="mt-4">
@@ -43,7 +43,7 @@ export function HubsView({
             items={data.experiences.map((item) => ({ ...item, publicPath: `/experiences/${item.id}` }))}
             tripsMap={data.trips}
             onInspectTrip={onInspectTrip}
-            placeholder="Search safari experiences..."
+            placeholder="Search experiences..."
             onEdit={(id) => setDraft(data.experiences.find((entry) => entry.id === id) || null)}
           />
         </TabsContent>
@@ -53,7 +53,7 @@ export function HubsView({
             items={data.stays.map((item) => ({ ...item, publicPath: `/stays/${item.id}` }))}
             tripsMap={data.trips}
             onInspectTrip={onInspectTrip}
-            placeholder="Search accommodation styles..."
+            placeholder="Search stays..."
             onEdit={(id) => setDraft(data.stays.find((entry) => entry.id === id) || null)}
           />
         </TabsContent>
@@ -64,7 +64,7 @@ export function HubsView({
           <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
             <SheetHeader>
               <SheetTitle>Edit {draft.name}</SheetTitle>
-              <SheetDescription>Updates /{kind}/{draft.id} live across the storefront.</SheetDescription>
+              <SheetDescription>/{kind}/{draft.id}</SheetDescription>
             </SheetHeader>
             <form
               className="space-y-4 px-5 pb-6 text-sm"
@@ -82,19 +82,19 @@ export function HubsView({
               }}
             >
               <label className="block">Name
-                <Input required minLength={2} maxLength={80} value={draft.name}
+                <Input className="mt-1" required minLength={2} maxLength={80} value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
-              <label className="block">Label / region
-                <Input required minLength={2} maxLength={80} value={draft.region}
+              <label className="block">Region
+                <Input className="mt-1" required minLength={2} maxLength={80} value={draft.region}
                   onChange={(e) => setDraft({ ...draft, region: e.target.value })} />
               </label>
               <PhotoField photos={data.photos} pic={draft.pic} change={(pic) => setDraft({ ...draft, pic })} />
-              <label className="block">Introduction
+              <label className="block">Summary
                 <textarea required className={fieldClass} rows={3} maxLength={550} value={draft.summary}
                   onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
               </label>
-              <label className="block">Planning notes
+              <label className="block">Notes
                 <textarea required className={fieldClass} rows={4} maxLength={1200} value={draft.notes}
                   onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
               </label>
@@ -102,7 +102,7 @@ export function HubsView({
                 change={(linkedTrips) => setDraft({ ...draft, linkedTrips })} />
               <div className="sticky bottom-0 flex items-center gap-3 border-t bg-background py-3">
                 <Button className="studio-press" disabled={!draft.pic || busy}>
-                  {busy ? 'Saving…' : 'Save changes'}
+                  {busy ? 'Saving…' : 'Save'}
                 </Button>
                 <span role="status" className="text-xs text-muted-foreground">{message}</span>
               </div>

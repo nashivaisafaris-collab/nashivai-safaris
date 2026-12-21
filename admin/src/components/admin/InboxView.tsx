@@ -17,7 +17,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -34,11 +33,20 @@ interface InboxViewProps {
   onChanged: () => void
 }
 
-const STATUS_META: Record<EnquiryStatus, { label: string; badge: 'default' | 'secondary' | 'outline' }> = {
-  new: { label: 'New', badge: 'default' },
-  in_progress: { label: 'In progress', badge: 'secondary' },
-  replied: { label: 'Replied', badge: 'outline' },
-  archived: { label: 'Archived', badge: 'outline' },
+const STATUS_META: Record<EnquiryStatus, { label: string; dot: string; badge: 'default' | 'secondary' | 'outline' }> = {
+  new: { label: 'New', dot: 'bg-amber-500', badge: 'default' },
+  in_progress: { label: 'In progress', dot: 'bg-sky-500', badge: 'secondary' },
+  replied: { label: 'Replied', dot: 'bg-emerald-500', badge: 'outline' },
+  archived: { label: 'Archived', dot: 'bg-muted-foreground/50', badge: 'outline' },
+}
+
+function shortDate(iso: string) {
+  return new Date(iso).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }
 
 function contactActions(reply: string) {
@@ -197,7 +205,7 @@ export function InboxView({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search guest, email, reference, or package..."
+              placeholder="Search enquiries..."
               className="pl-9"
             />
           </div>
@@ -205,7 +213,7 @@ export function InboxView({
             {unreadCount > 0 && (
               <Button variant="outline" size="sm" className="studio-press" onClick={markAllRead}>
                 <CheckCheck className="size-3.5" />
-                Mark all read ({unreadCount})
+                Mark read ({unreadCount})
               </Button>
             )}
             <Button variant="outline" size="sm" className="studio-press" onClick={exportEnquiries} disabled={!filteredEnquiries.length}>
@@ -240,12 +248,9 @@ export function InboxView({
 
             <TabsContent value="enquiries">
               {filteredEnquiries.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-14 text-center">
-                  <Inbox className="size-8 text-muted-foreground/40" />
-                  <h3 className="mt-3 text-sm font-semibold">No matching enquiries</h3>
-                  <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                    Safari plan submissions and contact messages appear here immediately for triage and follow-up.
-                  </p>
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12 text-center">
+                  <Inbox className="size-7 text-muted-foreground/40" />
+                  <h3 className="mt-2.5 text-sm font-semibold">No enquiries found</h3>
                 </div>
               ) : (
                 <div className="overflow-hidden rounded-lg border">
@@ -253,11 +258,11 @@ export function InboxView({
                     <TableHeader>
                       <TableRow>
                         <TableHead className="pl-4">Guest</TableHead>
-                        <TableHead>Reference</TableHead>
+                        <TableHead>Ref</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Submitted</TableHead>
-                        <TableHead className="pr-4 text-right">Action</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead className="pr-4 text-right" />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -293,19 +298,23 @@ export function InboxView({
                               value={e.status}
                               onValueChange={(val) => updateEnquiry(e.id, { status: val as EnquiryStatus, isRead: true })}
                             >
-                              <SelectTrigger className="h-7 w-[118px] text-xs">
+                              <SelectTrigger className="h-8 w-[128px] text-xs">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="new">New</SelectItem>
-                                <SelectItem value="in_progress">In progress</SelectItem>
-                                <SelectItem value="replied">Replied</SelectItem>
-                                <SelectItem value="archived">Archived</SelectItem>
+                                {(['new', 'in_progress', 'replied', 'archived'] as const).map((st) => (
+                                  <SelectItem key={st} value={st}>
+                                    <span className="inline-flex items-center gap-2">
+                                      <span className={`size-1.5 rounded-full ${STATUS_META[st].dot}`} />
+                                      {STATUS_META[st].label}
+                                    </span>
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground tabular-nums">
-                            {new Date(e.submitted_at).toLocaleString()}
+                            {shortDate(e.submitted_at)}
                           </TableCell>
                           <TableCell className="pr-4 text-right">
                             <Button variant="ghost" size="sm" onClick={() => setSelectedId(e.id)}>
@@ -325,17 +334,14 @@ export function InboxView({
                 <div className="flex justify-end">
                   <Button variant="outline" size="sm" className="studio-press" onClick={exportNewsletter}>
                     <Download className="size-3.5" />
-                    Export subscribers CSV
+                    Export CSV
                   </Button>
                 </div>
               )}
               {newsletter.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-14 text-center">
-                  <Send className="size-8 text-muted-foreground/40" />
-                  <h3 className="mt-3 text-sm font-semibold">No newsletter subscribers yet</h3>
-                  <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                    Signups from the footer newsletter form appear here immediately.
-                  </p>
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12 text-center">
+                  <Send className="size-7 text-muted-foreground/40" />
+                  <h3 className="mt-2.5 text-sm font-semibold">No subscribers yet</h3>
                 </div>
               ) : (
                 <div className="overflow-hidden rounded-lg border">
@@ -344,8 +350,8 @@ export function InboxView({
                       <TableRow>
                         <TableHead className="pl-4">Name</TableHead>
                         <TableHead>Email</TableHead>
-                        <TableHead>Subscribed</TableHead>
-                        <TableHead className="pr-4 text-right">Remove</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead className="pr-4 text-right" />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -354,7 +360,7 @@ export function InboxView({
                           <TableCell className="pl-4 font-medium">{n.name}</TableCell>
                           <TableCell className="text-muted-foreground">{n.email}</TableCell>
                           <TableCell className="text-xs text-muted-foreground tabular-nums">
-                            {new Date(n.requested_at).toLocaleString()}
+                            {shortDate(n.requested_at)}
                           </TableCell>
                           <TableCell className="pr-4 text-right">
                             <Button
@@ -380,7 +386,7 @@ export function InboxView({
 
       {/* Enquiry Detail Sheet */}
       <Sheet open={Boolean(selected)} onOpenChange={(o) => !o && setSelectedId(null)}>
-        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
+        <SheetContent className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
           {selected && (() => {
             const c = contactActions(selected.reply)
             return (
@@ -443,26 +449,30 @@ export function InboxView({
                     disabled={saving}
                     onValueChange={(val) => updateEnquiry(selected.id, { status: val as EnquiryStatus })}
                   >
-                    <SelectTrigger className="h-8 w-[124px] bg-background text-xs">
+                    <SelectTrigger className="h-8 w-[132px] bg-background text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="new">New</SelectItem>
-                      <SelectItem value="in_progress">In progress</SelectItem>
-                      <SelectItem value="replied">Replied</SelectItem>
-                      <SelectItem value="archived">Archived</SelectItem>
+                      {(['new', 'in_progress', 'replied', 'archived'] as const).map((st) => (
+                        <SelectItem key={st} value={st}>
+                          <span className="inline-flex items-center gap-2">
+                            <span className={`size-1.5 rounded-full ${STATUS_META[st].dot}`} />
+                            {STATUS_META[st].label}
+                          </span>
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
 
-                <ScrollArea className="flex-1">
+                <div className="min-h-0 flex-1 overflow-y-auto">
                   <div className="space-y-5 p-6 text-sm">
                     <div>
                       <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        Guest Message
+                        Message
                       </h4>
                       <p className="mt-1.5 whitespace-pre-wrap rounded-lg border bg-muted/25 p-3.5 text-sm leading-relaxed">
-                        {selected.message || 'No additional message provided.'}
+                        {selected.message || 'No message.'}
                       </p>
                     </div>
 
@@ -471,7 +481,7 @@ export function InboxView({
                         <Separator />
                         <div className="space-y-2">
                           <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                            Trip Preferences
+                            Trip details
                           </h4>
                           <dl className="grid grid-cols-2 gap-2.5 text-xs">
                             {Object.entries(selected.preferences).map(([k, v]) =>
@@ -492,13 +502,13 @@ export function InboxView({
                     <Separator />
                     <div className="space-y-2">
                       <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        Specialist Notes (Internal)
+                        Internal notes
                         <textarea
                           className={fieldClass}
                           rows={3}
                           maxLength={3000}
                           value={notesDraft}
-                          placeholder="Record lodge availability, quote sent date, or follow-up reminders..."
+                          placeholder="Add a private note..."
                           onChange={(e) => setNotesDraft(e.target.value)}
                         />
                       </label>
@@ -510,7 +520,7 @@ export function InboxView({
                             disabled={saving}
                             onClick={() => updateEnquiry(selected.id, { adminNotes: notesDraft })}
                           >
-                            {saving ? 'Saving…' : 'Save notes'}
+                            {saving ? 'Saving…' : 'Save'}
                           </Button>
                           {feedback && <span className="text-xs text-muted-foreground">{feedback}</span>}
                         </div>
@@ -526,7 +536,7 @@ export function InboxView({
                       </div>
                     </div>
                   </div>
-                </ScrollArea>
+                </div>
               </>
             )
           })()}
