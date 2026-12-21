@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useState } from 'react'
 import { ExternalLink, Globe, Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'

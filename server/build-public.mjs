@@ -75,16 +75,19 @@ for (const extra of ['public/boot.js', 'public/assets/africa-map.json']) {
     writeFileSync(extra + '.gz', gzipSync(buf, { level: 9 }))
   }
 }
-const adminAssetsDir = 'public/admin-app/assets'
-if (existsSync(adminAssetsDir)) {
-  for (const f of readdirSync(adminAssetsDir)) {
-    if (!/\.(js|css)$/.test(f)) continue
-    const full = join(adminAssetsDir, f)
-    const buf = readFileSync(full)
-    writeFileSync(full + '.br', brotliCompressSync(buf, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }))
-    writeFileSync(full + '.gz', gzipSync(buf, { level: 9 }))
+function walkCompress(dir) {
+  if (!existsSync(dir)) return
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, e.name)
+    if (e.isDirectory()) walkCompress(full)
+    else if (/\.(js|css)$/.test(e.name)) {
+      const buf = readFileSync(full)
+      writeFileSync(full + '.br', brotliCompressSync(buf, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }))
+      writeFileSync(full + '.gz', gzipSync(buf, { level: 9 }))
+    }
   }
 }
+walkCompress('public/admin-app/_next/static')
 
 // 4. Write manifest & update public/index.html bundle tags
 writeFileSync(join(distDir, 'manifest.json'), JSON.stringify({ css: `/dist/${cssFile}`, js: `/dist/${jsFile}` }, null, 2))

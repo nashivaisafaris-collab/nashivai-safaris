@@ -5,7 +5,7 @@ Private tailor-made safari platform and Studio CMS for **Nashivai Safaris** (Aru
 ## Architecture
 
 - **Storefront (`public/`)**: Vanilla HTML/CSS/JS bundled by [server/build-public.mjs](server/build-public.mjs) into hashed Brotli/Gzip assets (`public/dist/app.<hash>.css` & `app.<hash>.js`), with 100% local WebP photography and faststart MP4 background films.
-- **Studio Admin (`admin/`)**: React + TypeScript + Vite + Tailwind/shadcn Studio CMS compiled to `public/admin-app/` with 7 sections (Overview, Enquiries & Notifications, Packages & Itineraries, Destinations & Africa Map, Experiences & Stays, Photo Library, Site & Content).
+- **Studio Admin (`admin/`)**: Next.js 15 App Router + React 19 + TypeScript + Tailwind v4 / shadcn Studio CMS exported to `public/admin-app/` with 7 sections (Overview, Enquiries & Notifications, Packages & Itineraries, Destinations & Africa Map, Experiences & Stays, Photo Library, Site & Content).
 - **API & Server (`server/`)**: Node 22 + Express 5 + PostgreSQL 17 with ETag-cached `/api/catalogue`, automatic cache invalidation on Admin edits, Brotli/Gzip response compression, and parameterized SQL queries.
 - **Database (`database/`)**: Ordered SQL migrations (`001_local.sql` through `005_production_ops.sql`) and seed manifests (`archive.json`, `destinations.json`, `hubs.json`, `faq.json`, `photography.json`).
 

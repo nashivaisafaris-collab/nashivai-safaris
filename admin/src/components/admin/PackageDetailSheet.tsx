@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { CalendarDays, CheckCircle2, ExternalLink, MapPin, Plus, Sparkles, Trash2, XCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { ExternalLink, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'

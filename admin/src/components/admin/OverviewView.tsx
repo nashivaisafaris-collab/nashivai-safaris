@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowUpRight, CalendarClock, Inbox, MapPin, Package, Plus, Star } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { Badge } from '@/components/ui/badge'

@@ -39,11 +39,14 @@ app.use((req, res, next) => {
     const jsonOk = req.method === 'DELETE' || req.is('application/json') || req.headers['content-length'] === '0'
     if (!sameOrigin || !jsonOk) return res.sendStatus(403)
   }
+  const isAdmin = req.path === '/admin' || req.path.startsWith('/admin/')
+  const csp = isAdmin
+    ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    : "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
   res.set({
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Content-Security-Policy':
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    'Content-Security-Policy': csp,
   })
   next()
 })
@@ -175,12 +178,16 @@ app.post('/api/enquiries', async (req, res) => {
 // Serve pre-compressed .br / .gz static assets automatically for JS, CSS, JSON
 const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' }
 const publicRoot = resolve('public')
+const adminRoot = resolve('public/admin-app')
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next()
   const ext = extname(req.path)
   if (!MIME[ext]) return next()
-  const safePath = resolve(publicRoot, '.' + req.path)
-  if (!safePath.startsWith(publicRoot)) return next()
+  const isAdminAsset = req.path.startsWith('/admin/_next/')
+  const relPath = isAdminAsset ? req.path.slice('/admin'.length) : req.path
+  const baseDir = isAdminAsset ? adminRoot : publicRoot
+  const safePath = resolve(baseDir, '.' + relPath)
+  if (!safePath.startsWith(baseDir)) return next()
   const ae = String(req.headers['accept-encoding'] || '')
   const enc = ae.includes('br') && existsSync(safePath + '.br')
     ? 'br'
@@ -192,31 +199,13 @@ app.use((req, res, next) => {
   res.setHeader('Vary', 'Accept-Encoding')
   res.setHeader('Content-Type', MIME[ext])
   const p = req.path
-  if (p.startsWith('/dist/') || p.startsWith('/admin-app/assets/')) {
+  if (p.startsWith('/dist/') || p.startsWith('/admin/_next/static/')) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
   } else {
     res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
   }
   res.sendFile(safePath + '.' + enc)
 })
-
-// Static assets with long-lived caching
-app.use(
-  express.static('public', {
-    index: false,
-    redirect: false,
-    setHeaders(res, filePath) {
-      const p = filePath.replace(/\\/g, '/')
-      if (p.includes('/dist/') || p.includes('/admin-app/assets/')) {
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-      } else if (p.includes('/assets/') || p.includes('/media/')) {
-        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
-      } else {
-        res.setHeader('Cache-Control', 'public, max-age=3600')
-      }
-    },
-  }),
-)
 
 // Redirect legacy admin routes cleanly to the streamlined Studio sections
 const LEGACY_ADMIN_MAP = {
@@ -229,11 +218,56 @@ const LEGACY_ADMIN_MAP = {
   seo: 'website',
 }
 app.get(/^\/admin\/?$/, (req, res) => res.redirect(302, '/admin/dashboard'))
-app.get(/^\/admin\/([a-zA-Z0-9-]+)$/, (req, res) => {
+app.get(/^\/admin\/([a-zA-Z0-9-]+)$/, (req, res, next) => {
   const seg = req.params[0]
   if (LEGACY_ADMIN_MAP[seg]) return res.redirect(302, '/admin/' + LEGACY_ADMIN_MAP[seg])
+  const pageFile = resolve(adminRoot, seg + '.html')
+  if (pageFile.startsWith(adminRoot) && existsSync(pageFile)) {
+    res.setHeader('Cache-Control', 'no-cache')
+    return res.sendFile(pageFile)
+  }
+  next()
+})
+
+// Next.js exported Admin Studio static assets & pages under /admin
+app.use(
+  '/admin',
+  express.static(adminRoot, {
+    index: 'index.html',
+    extensions: ['html'],
+    redirect: false,
+    setHeaders(res, filePath) {
+      const p = filePath.replace(/\\/g, '/')
+      if (p.includes('/_next/static/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+      } else {
+        res.setHeader('Cache-Control', 'no-cache')
+      }
+    },
+  }),
+)
+
+// Static storefront assets with long-lived caching
+app.use(
+  express.static('public', {
+    index: false,
+    redirect: false,
+    setHeaders(res, filePath) {
+      const p = filePath.replace(/\\/g, '/')
+      if (p.includes('/dist/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+      } else if (p.includes('/assets/') || p.includes('/media/')) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=3600')
+      }
+    },
+  }),
+)
+
+app.get(/^\/admin\/[a-zA-Z0-9-]+$/, (req, res) => {
   res.setHeader('Cache-Control', 'no-cache')
-  res.sendFile(resolve('public/admin-app/index.html'))
+  res.sendFile(resolve(adminRoot, 'dashboard.html'))
 })
 
 app.get(/^(?:\/|\/[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)?)$/, (req, res) => {

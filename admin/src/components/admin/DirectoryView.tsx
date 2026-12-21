@@ -1,3 +1,5 @@
+'use client'
+
 import { photoUrl } from '@/lib/adminApi'
 import { useMemo, useState } from 'react'
 import { ExternalLink, Globe, Search } from 'lucide-react'
