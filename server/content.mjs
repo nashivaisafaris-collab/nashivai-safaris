@@ -1,10 +1,7 @@
 // Admin-editable site content: packages, itinerary days, hubs, articles, contact, policies, hero & FAQ.
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { REPO_ROOT, archive, db, hasDatabase, invalidateCatalogue, webPhotos } from './db.mjs'
-
-const faqDefaults = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/faq.json'), 'utf8'))
-const hubDefaults = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/hubs.json'), 'utf8'))
+import faqDefaults from '../database/faq.json' with { type: 'json' }
+import hubDefaults from '../database/hubs.json' with { type: 'json' }
+import { archive, db, hasDatabase, invalidateCatalogue, webPhotos } from './db.mjs'
 const countryIds = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa']
 
 const clean = (s, max, min = 0) =>

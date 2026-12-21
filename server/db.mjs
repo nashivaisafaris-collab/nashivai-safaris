@@ -2,8 +2,22 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import archiveRaw from '../database/archive.json' with { type: 'json' }
+import seedDestinations from '../database/destinations.json' with { type: 'json' }
+import photographyRaw from '../database/photography.json' with { type: 'json' }
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+function findRepoRoot() {
+  const candidates = [process.cwd(), resolve(process.cwd(), '..')]
+  try {
+    candidates.push(resolve(dirname(fileURLToPath(import.meta.url)), '..'))
+  } catch {}
+  for (const dir of candidates) {
+    if (existsSync(resolve(dir, 'database/archive.json'))) return dir
+  }
+  return process.cwd()
+}
+
+export const REPO_ROOT = findRepoRoot()
 
 function createPool() {
   const connUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
@@ -36,11 +50,12 @@ function createPool() {
 export const db = createPool()
 export const hasDatabase = Boolean(db)
 
-export const archive = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/archive.json'), 'utf8'))
-archive.credits = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/photography.json'), 'utf8'))
+export const archive = {
+  ...archiveRaw,
+  photos: { ...archiveRaw.photos },
+  credits: { ...photographyRaw },
+}
 for (const [id, image] of Object.entries(archive.credits)) archive.photos[id] = image.caption
-
-const seedDestinations = JSON.parse(readFileSync(resolve(REPO_ROOT, 'database/destinations.json'), 'utf8'))
 
 const assetsDir = resolve(REPO_ROOT, 'public/assets')
 const assetsSet = existsSync(assetsDir) ? new Set(readdirSync(assetsDir)) : null

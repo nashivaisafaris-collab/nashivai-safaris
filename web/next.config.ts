@@ -12,9 +12,6 @@ const nextConfig: NextConfig = {
       }
     : {
         outputFileTracingRoot: resolve(process.cwd(), '..'),
-        outputFileTracingIncludes: {
-          '/**': ['../database/*.json', '../server/*.mjs'],
-        },
       }),
   serverExternalPackages: ['express', 'pg'],
   compress: true,

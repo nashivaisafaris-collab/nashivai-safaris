@@ -29,6 +29,7 @@ admin/out/
 !web/src/**
 web/.next/
 web/public/
+web/database/
 web/src/generated/
 !database/
 !database/*.json
