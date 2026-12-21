@@ -11,5 +11,8 @@ public/**/*.gz
 admin/.next/
 admin/out/
 admin/next-env.d.ts
+web/.next/
+web/src/generated/
+web/next-env.d.ts
 *.tsbuildinfo
 *.log

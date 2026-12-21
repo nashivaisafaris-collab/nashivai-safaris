@@ -10,12 +10,30 @@ import { opsRoutes } from './ops.mjs'
 import { photographRoutes } from './photographs.mjs'
 
 const app = express()
-const port = 5173
-const hosts = new Set(['localhost:' + port, '127.0.0.1:' + port])
+const port = Number(process.env.NASHIVAI_API_PORT || process.env.PORT || 5174)
+const webPort = Number(process.env.NASHIVAI_WEB_PORT || 5173)
+const extraHosts = (process.env.NASHIVAI_ALLOWED_HOSTS || '').split(',').map((s) => s.trim()).filter(Boolean)
+const extraOrigins = (process.env.NASHIVAI_ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean)
+
+const hosts = new Set([
+  'localhost:' + port,
+  '127.0.0.1:' + port,
+  'api:' + port,
+  'localhost:' + webPort,
+  '127.0.0.1:' + webPort,
+  ...extraHosts,
+])
+const allowedOrigins = new Set([
+  'http://localhost:' + webPort,
+  'http://127.0.0.1:' + webPort,
+  'http://localhost:' + port,
+  'http://127.0.0.1:' + port,
+  ...extraOrigins,
+])
 
 app.disable('x-powered-by')
 
-// Lightweight zero-dependency gzip/brotli compression for API JSON and static text responses
+// Lightweight zero-dependency gzip/brotli compression for API JSON responses
 function sendCompressed(req, res, payload, contentType) {
   const buf = Buffer.isBuffer(payload) ? payload : Buffer.from(payload)
   if (contentType) res.type(contentType)
@@ -35,9 +53,9 @@ function sendCompressed(req, res, payload, contentType) {
 app.use((req, res, next) => {
   if (!hosts.has(req.headers.host)) return res.sendStatus(403)
   if (['POST', 'PATCH', 'DELETE'].includes(req.method)) {
-    const sameOrigin = req.headers.origin === 'http://' + req.headers.host
+    const originOk = Boolean(req.headers.origin && allowedOrigins.has(req.headers.origin))
     const jsonOk = req.method === 'DELETE' || req.is('application/json') || req.headers['content-length'] === '0'
-    if (!sameOrigin || !jsonOk) return res.sendStatus(403)
+    if (!originOk || !jsonOk) return res.sendStatus(403)
   }
   const isAdmin = req.path === '/admin' || req.path.startsWith('/admin/')
   const csp = isAdmin
@@ -198,8 +216,7 @@ app.use((req, res, next) => {
   res.setHeader('Content-Encoding', enc)
   res.setHeader('Vary', 'Accept-Encoding')
   res.setHeader('Content-Type', MIME[ext])
-  const p = req.path
-  if (p.startsWith('/dist/') || p.startsWith('/admin/_next/static/')) {
+  if (req.path.startsWith('/admin/_next/static/')) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
   } else {
     res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
@@ -247,16 +264,14 @@ app.use(
   }),
 )
 
-// Static storefront assets with long-lived caching
+// Static media & image assets with long-lived caching
 app.use(
   express.static('public', {
     index: false,
     redirect: false,
     setHeaders(res, filePath) {
       const p = filePath.replace(/\\/g, '/')
-      if (p.includes('/dist/')) {
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-      } else if (p.includes('/assets/') || p.includes('/media/')) {
+      if (p.includes('/assets/') || p.includes('/media/')) {
         res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
       } else {
         res.setHeader('Cache-Control', 'public, max-age=3600')
@@ -270,16 +285,12 @@ app.get(/^\/admin\/[a-zA-Z0-9-]+$/, (req, res) => {
   res.sendFile(resolve(adminRoot, 'dashboard.html'))
 })
 
-app.get(/^(?:\/|\/[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)?)$/, (req, res) => {
-  if (req.path.startsWith('/api/')) return res.sendStatus(404)
-  res.setHeader('Cache-Control', 'no-cache')
-  res.sendFile(resolve('public/index.html'))
-})
-
 app.use((err, req, res, next) => {
   console.error(err.code || err.name)
   res.sendStatus(err.status || (err.code === '23503' ? 400 : 500))
 })
 
 await db.query('select 1 from nashivai.packages limit 1')
-app.listen(port, process.env.NASHIVAI_BIND || '127.0.0.1', () => console.log('Nashivai · http://localhost:' + port))
+app.listen(port, process.env.NASHIVAI_BIND || '127.0.0.1', () =>
+  console.log('Nashivai API & Studio · http://localhost:' + port),
+)

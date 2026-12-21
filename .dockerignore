@@ -18,6 +18,16 @@ public/**/*.gz
 !admin/src/**
 admin/.next/
 admin/out/
+!web/
+!web/package*.json
+!web/tsconfig.json
+!web/next.config.ts
+!web/scripts/
+!web/scripts/**
+!web/src/
+!web/src/**
+web/.next/
+web/src/generated/
 !database/
 !database/*.json
 !database/migrations/
