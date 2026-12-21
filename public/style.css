@@ -1,0 +1,262 @@
+@font-face {
+  font-family: Manrope;
+  src: url(assets/manrope.woff2);
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  /* Pair the light palette with dark text and focus rings. */
+  --sage-strong: #ccd5ae;
+  --sage: #e9edc9;
+  --cream: #fefae0;
+  --sand: #faedcd;
+  --camel: #d4a373;
+  --camel-hover: #c58d56;
+  --ink: #352318;
+  --text: #5e5144;
+  --line: #e3d8c0;
+  --canvas: #fffdf5;
+  --paper: #fbf5e5;
+  --forest: #555b36;
+  --forest-deep: #393e25;
+  --sage-line: #b5bd93;
+  --gold: #956035;
+  --lake: #52676a;
+  --lake-deep: #394e50;
+  --mist: #edf1e9;
+  --mist-line: #c8d2c1;
+  --clay: #864c2a;
+  --clay-dark: #6a391f;
+  --clay-soft: var(--sand);
+  --lichen: var(--forest);
+  --linen: #f4f5e2;
+  --r: 18px;
+  --pill: 999px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    500 16px/1.6 Manrope,
+    Arial,
+    sans-serif;
+  background: white;
+}
+a,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+a {
+  text-decoration: none;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button,
+a,
+summary {
+  transition:
+    color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+button:active,
+.btn:active {
+  transform: scale(0.97);
+}
+:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 3px;
+}
+.banner :focus-visible {
+  outline-color: var(--cream);
+}
+svg {
+  flex: none;
+  vertical-align: middle;
+  stroke-width: 1.75;
+}
+img {
+  display: block;
+}
+button,
+.btn,
+.row,
+.link,
+.heading,
+.split,
+.rowlink,
+.legal,
+.lang,
+summary,
+.saved,
+.slide,
+.footgrid a,
+.benefits > div,
+.invite,
+.directory a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  font-weight: 800;
+}
+h1 {
+  font-size: clamp(42px, 4.6vw, 74px);
+}
+h2 {
+  font-size: clamp(32px, 3vw, 50px);
+}
+h3 {
+  font-size: 24px;
+}
+p {
+  color: var(--text);
+  line-height: 1.75;
+  margin: 16px 0 24px;
+}
+small {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+}
+em {
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+section,
+.wrap,
+header {
+  width: min(89%, 1280px);
+  margin: auto;
+}
+.block {
+  margin: 72px auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+.grid > * {
+  min-width: 0;
+}
+.split,
+.heading,
+.rowlink,
+.invite,
+summary {
+  justify-content: space-between;
+}
+.heading {
+  margin-bottom: 30px;
+}
+.link,
+.storylink,
+.rowlink {
+  font-weight: 800;
+  font-size: 15px;
+}
+.link,
+.storylink {
+  white-space: nowrap;
+}
+.link,
+.rowlink svg,
+.fold summary > svg,
+.footgrid h4,
+.directory h4 {
+  color: var(--forest-deep);
+}
+.link:hover,
+.rowlink:hover,
+.footgrid a:hover,
+.legal a:hover,
+summary:hover,
+nav a:hover,
+.directory a:hover {
+  color: var(--clay);
+}
+.rowlink {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px;
+  min-height: 52px;
+  font-weight: 800;
+  font-size: 15px;
+  background: var(--camel);
+  color: var(--ink);
+  border-radius: var(--pill);
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--camel-hover);
+  transform: translateY(-2px);
+}
+.banner .gold,
+.invite .gold {
+  background: var(--cream);
+}
+.banner .gold:hover,
+.invite .gold:hover {
+  background: var(--camel);
+}
+.outline {
+  background: white;
+  color: var(--forest);
+  border: 1px solid var(--sage-line);
+}
+.outline:hover {
+  background: var(--sage);
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  color: var(--clay);
+}
+.tag:before {
+  content: '';
+  width: 35px;
+  height: 11px;
+  background:
+    linear-gradient(45deg, transparent 30%, var(--gold) 31% 68%, transparent 69%),
+    linear-gradient(-45deg, transparent 30%, var(--gold) 31% 68%, transparent 69%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 11'%3E%3Cpath d='M1 5 6 0 11 5 6 10ZM13 5 18 0 23 5 18 10ZM25 5 30 0 35 5 30 10Z'/%3E%3C/svg%3E");
+  background: var(--gold);
+}

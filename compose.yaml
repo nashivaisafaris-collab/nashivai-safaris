@@ -1,0 +1,45 @@
+name: nashivai-local
+services:
+  web:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NASHIVAI_DB_HOST: db
+      NASHIVAI_DB_PORT: "5432"
+      NASHIVAI_PASSWORD_FILE: /run/secrets/db_pass
+      NASHIVAI_BIND: 0.0.0.0
+    secrets: [db_pass]
+    ports:
+      - "127.0.0.1:5173:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nashivai
+      POSTGRES_USER: nashivai
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_pass
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [db_pass]
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U nashivai -d nashivai"]
+      interval: 2s
+      timeout: 4s
+      retries: 20
+secrets:
+  db_pass:
+    file: ./.local/password
+volumes:
+  dbdata:
+

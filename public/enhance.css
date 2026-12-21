@@ -1,0 +1,2725 @@
+/* ==========================================================================
+   Nashivai Safaris: Motion Engineering (Emil Kowalski principles)
+   & Informational Safari UI System
+   ========================================================================== */
+
+:root {
+  --hero-radius: 26px;
+  --hero-width: calc(100% - 20px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 150ms;
+  --dur-ui: 220ms;
+  --dur-reveal: 420ms;
+  --gold-soft: var(--sand);
+  --shadow-card: 0 1px 2px rgba(64, 25, 6, 0.05), 0 10px 26px rgba(64, 25, 6, 0.06);
+  --shadow-lift: 0 4px 10px rgba(64, 25, 6, 0.08), 0 18px 36px rgba(64, 25, 6, 0.11);
+}
+
+html {
+  scroll-padding-top: 120px;
+}
+
+/* ---------- 0. Rounded Hero with Clean Separation After Nav ---------- */
+.banner {
+  clip-path: inset(0 round 30px);
+  transform: translateZ(0);
+}
+.feature {
+  clip-path: inset(0 round var(--r));
+  transform: translateZ(0);
+}
+.banner video,
+.banner > .photo,
+.banner .opener,
+.banner:after,
+.feature > .photo,
+.feature:after {
+  border-radius: inherit;
+}
+.banner.hero {
+  width: var(--hero-width);
+  max-width: none;
+  margin: 2px auto 0;
+  border-radius: var(--hero-radius);
+  clip-path: inset(0 round var(--hero-radius));
+}
+
+/* ---------- 1. Semantic Motion & Touch-Safe Hover Discipline ---------- */
+button,
+a,
+summary {
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+button:active,
+.btn:active,
+.pill:active,
+.dayChip:active {
+  transform: scale(0.95);
+}
+
+/* Disable sticky hover lifts on touch devices; gate purely to fine pointers */
+.btn:hover,
+.trip:hover .photo,
+.feature:hover .photo,
+.country:hover .photo {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(64, 25, 6, 0.14);
+  }
+  .btn:active {
+    transform: scale(0.95);
+    box-shadow: none;
+  }
+  .trip {
+    transition:
+      border-color var(--dur-ui) var(--ease-out),
+      box-shadow var(--dur-ui) var(--ease-out),
+      transform var(--dur-ui) var(--ease-out);
+  }
+  .trip:hover {
+    border-color: #d6c5ae;
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-3px);
+  }
+  .trip .photo,
+  .feature .photo,
+  .country .photo {
+    transition: transform 520ms var(--ease-out);
+  }
+  .trip:hover .photo,
+  .feature:hover .photo,
+  .country:hover .photo {
+    transform: scale(1.045);
+  }
+  .pill:hover:not(.on) {
+    background: var(--paper);
+    border-color: #cfc0aa;
+  }
+  .dayChip:hover {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+  }
+  .subnav a:hover:not(.active) {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+
+/* Heart micro-feedback & bottom-right picture placement */
+.trip .shot {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r) var(--r) 0 0;
+}
+.trip .shotLink {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trip .copyLink {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+.trip .shot .heart {
+  position: absolute !important;
+  top: auto !important;
+  bottom: 14px !important;
+  right: 14px !important;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 254, 250, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(34, 15, 5, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.package .heart {
+  position: relative;
+}
+.heart {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.heart.pop {
+  animation: heartPop 280ms var(--ease-out);
+}
+@keyframes heartPop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Origin-aware header dropdowns */
+nav details > div {
+  transform-origin: top left;
+  animation: dropIn 190ms var(--ease-out);
+  box-shadow: 0 12px 32px rgba(48, 28, 9, 0.14), 0 0 0 1px rgba(64, 25, 6, 0.06);
+}
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Dialog entrance (scale from 0.96 + fade, never scale 0) */
+dialog {
+  transform-origin: center;
+  box-shadow: 0 24px 60px rgba(33, 20, 8, 0.28);
+  overflow: visible;
+}
+dialog.langDialog {
+  width: min(94%, 560px);
+  max-height: min(90dvh, 640px);
+  overflow-y: auto;
+}
+dialog:not(:has(.csWrap.open)) {
+  overflow-y: auto;
+}
+.langGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.langGrid .choice {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  gap: 12px;
+  justify-content: flex-start;
+}
+.langGrid .choice bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.langNote {
+  display: block;
+  color: #6b5647;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 440px) {
+  .langGrid {
+    grid-template-columns: 1fr;
+  }
+}
+dialog[open] {
+  animation: dialogIn 210ms var(--ease-out);
+}
+dialog[open]::backdrop {
+  animation: backdropIn 180ms var(--ease-out);
+}
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Smooth interruptible accordion polish */
+.fold summary > svg {
+  transition: transform 220ms var(--ease-out);
+}
+.fold .foldBody {
+  overflow: hidden;
+  padding-top: 10px;
+}
+.fold .foldBody > p:first-child {
+  margin-top: 6px;
+}
+.fold .foldBody > :last-child {
+  margin-bottom: 0;
+}
+
+/* GPU-only scroll reveals */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Crisp editorial toast notification system */
+.toastStack {
+  position: fixed;
+  right: 52px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  width: min(352px, calc(100vw - 72px));
+}
+.toast {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 14px 13px;
+  border-radius: 15px;
+  background: rgba(255, 254, 251, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.38;
+  border: 1px solid rgba(64, 25, 6, 0.12);
+  box-shadow: 0 14px 36px rgba(48, 22, 6, 0.14), 0 2px 6px rgba(48, 22, 6, 0.06);
+  animation: toastIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toast.out {
+  animation: toastOut 190ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.toastBadge {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #fff4dd;
+  color: #9d6704;
+}
+.toast.ok .toastBadge {
+  background: #e8f7ee;
+  color: #16794b;
+}
+.toast.warn .toastBadge {
+  background: #fef3c7;
+  color: #b45309;
+}
+.toast.error .toastBadge {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.toastBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.toastTitle {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.toastMsg {
+  font-weight: 600;
+  color: #4f311c;
+}
+.toastAction {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: var(--pill);
+  border: 1px solid var(--sage-line);
+  background: var(--sage);
+  color: var(--forest-deep);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.toastAction:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .toastAction:hover {
+    background: var(--sage-strong);
+    border-color: var(--forest);
+  }
+}
+.toastClose {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #8c7059;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.toastClose:hover {
+  background: rgba(64, 25, 6, 0.07);
+  color: var(--ink);
+}
+.toastProgress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  transform-origin: left center;
+  background: var(--gold);
+  opacity: 0.72;
+  animation: toastTimer var(--toast-ms, 3600ms) linear forwards;
+}
+.toast.ok .toastProgress {
+  background: #22a06b;
+}
+.toast.warn .toastProgress {
+  background: #d97706;
+}
+.toast.error .toastProgress {
+  background: #dc2626;
+}
+.toast.paused .toastProgress {
+  animation-play-state: paused;
+}
+@keyframes toastTimer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translate3d(14px, 4px, 0) scale(0.96);
+  }
+}
+
+/* ---------- 1b. Persistent Back-to-Top Floating Arrow ---------- */
+.backToTop {
+  position: fixed;
+  right: 4px;
+  bottom: 18px;
+  z-index: 45;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.92);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    visibility 200ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+.backToTop.show {
+  opacity: 0.9;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.backToTop svg {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 2px rgba(255, 254, 250, 0.95)) drop-shadow(0 2px 6px rgba(48, 22, 6, 0.2));
+  transition: transform 180ms var(--ease-out);
+}
+.backToTop .tapRipple {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .backToTop:hover {
+    opacity: 1;
+    color: #956300;
+    transform: translateY(-3px);
+  }
+  .backToTop:hover svg {
+    transform: translateY(-2px);
+  }
+}
+
+/* ---------- 1c. Icons8 Color Editorial Icon Sizing & Immunity ---------- */
+.i8 {
+  width: 22px;
+  height: 22px;
+  display: inline-block !important;
+  object-fit: contain !important;
+  flex: none !important;
+  vertical-align: middle;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  transition: none !important;
+  pointer-events: none;
+  user-select: none;
+}
+.finder > div > .i8 {
+  width: 28px;
+  height: 28px;
+}
+.benefits .i8 {
+  width: 34px;
+  height: 34px;
+}
+.promiseItem .i8 {
+  width: 30px;
+  height: 30px;
+  margin-top: 1px !important;
+}
+.copy small .i8,
+.cardStops .i8,
+.dayMeta .i8,
+.statCard small .i8,
+.facts .i8 {
+  width: 17px;
+  height: 17px;
+}
+.highlightsBox h3 .i8,
+.incCard h3 .i8,
+.logCard h4 .i8,
+.noteBox h4 .i8,
+.tierCard b .i8,
+.rowlink .i8 {
+  width: 24px;
+  height: 24px;
+}
+.seasonNote .i8 {
+  width: 32px;
+  height: 32px;
+}
+.noticeStrip .i8 {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- 2. Catalogue Promise Bar, Style Pills & Rich Trip Cards ---------- */
+.promiseBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0 26px;
+}
+.promiseItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.promiseItem svg {
+  color: #8b5b00;
+  margin-top: 2px;
+  flex: none;
+}
+.promiseItem b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.promiseItem small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* /safaris Africa Video Hero */
+.banner.safarisHero {
+  width: min(97%, 1540px);
+  margin: 8px auto 0;
+  min-height: clamp(232px, 32svh, 360px);
+  padding: 34px 5.5%;
+  border-radius: 30px;
+  clip-path: inset(0 round 30px);
+  background: #251308;
+}
+.banner.safarisHero h1 {
+  font-size: clamp(38px, 4.4vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin: 0 0 14px;
+}
+.safarisHero > .photo {
+  object-position: center 71%;
+}
+.banner.safarisHero p {
+  max-width: 600px;
+  font-size: 16.5px;
+  line-height: 1.56;
+  margin: 0;
+  color: rgba(255, 250, 240, 0.94);
+}
+.banner.safarisHero:has(video):after {
+  background:
+    linear-gradient(90deg, rgba(22, 11, 3, 0.88) 0%, rgba(34, 19, 7, 0.62) 48%, rgba(24, 9, 0, 0.18) 100%),
+    linear-gradient(0deg, rgba(22, 11, 3, 0.35), transparent 42%);
+}
+.countryPills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 2px 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.countryPills::-webkit-scrollbar,
+.stylePills::-webkit-scrollbar {
+  display: none;
+}
+.countryPills .pill {
+  flex: none;
+  white-space: nowrap;
+  padding: 8px 14px 8px 11px;
+}
+.countryPills .flag {
+  width: 19px;
+  height: 13px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(64, 25, 6, 0.12);
+}
+.countryPills .pill.on .flag {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.stylePills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 2px 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.stylePills .pill {
+  flex: none;
+  white-space: nowrap;
+  padding: 6px 10px;
+  font-size: 12.25px;
+  gap: 5px;
+}
+.stylePills .pill span {
+  font-size: 11px;
+}
+.stylePills[hidden] {
+  display: none;
+}
+form.filters.filtersRich.isConceptOnly label:has(select[name='park']) {
+  display: none;
+}
+form.filters.filtersRich.isConceptOnly {
+  grid-template-columns: 2fr 1fr 1.15fr auto;
+}
+.regionalDivider {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 56px 0 6px;
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
+}
+.regionalDivider h2 {
+  font-size: clamp(26px, 2.8vw, 34px);
+  margin: 0 0 6px;
+}
+.regionalDivider p {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+}
+.conceptTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.conceptFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.conceptFlag .flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(64, 25, 6, 0.14);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: white;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.pill span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.pill.on {
+  background: var(--sage-strong);
+  color: var(--forest-deep);
+  border-color: var(--forest);
+}
+.pill.on span {
+  color: inherit;
+}
+
+form.filters.filtersRich {
+  grid-template-columns: 1.8fr 1.15fr 0.9fr 1.1fr auto;
+  gap: 16px;
+  padding: 22px 24px;
+  margin-bottom: 30px;
+}
+
+.resultsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.resultsBar .resultsCompare {
+  margin-left: auto;
+}
+.resultsBar b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.resultsBar small {
+  color: var(--text);
+  margin-left: 8px;
+  font-weight: 600;
+}
+
+/* Upgraded Trip Card */
+.trip {
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+/* Prominent card price footer (Emil design-eng: clean photo, crisp hierarchy, tabular-nums) */
+.cardFooter {
+  margin-top: auto;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cardPrice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: min-content;
+}
+.cardPrice small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7c624e;
+  line-height: 1;
+}
+.cardPrice > div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.cardPrice b {
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cardPrice b.onReq {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.cardPrice span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7c624e;
+}
+.cardCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--clay);
+  white-space: nowrap;
+  padding-bottom: 2px;
+}
+.cardCta svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 180ms var(--ease-out);
+}
+.trip .quoteLink {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.trip .quoteLink:active {
+  transform: scale(0.975);
+}
+@media (hover: hover) and (pointer: fine) {
+  .trip:hover .cardCta {
+    color: var(--ink);
+  }
+  .trip:hover .cardCta svg {
+    transform: translate(2px, -2px);
+  }
+}
+.copy h3 {
+  font-size: 21px;
+  line-height: 1.24;
+  margin: 10px 0 12px;
+  flex: 0;
+}
+.cardStops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7c5218;
+  margin-bottom: 12px;
+}
+.cardStops svg {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+}
+.cardBullets {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.cardBullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--text);
+}
+.cardBullets svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--lichen);
+  flex: none;
+}
+
+/* ---------- 3. Informational Itinerary Detail Page ---------- */
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.crumbs a {
+  color: var(--ink);
+}
+.crumbs svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.55;
+}
+
+.priceFact {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--mist);
+  border: 1px solid var(--mist-line);
+  color: var(--lake-deep);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.priceFact small {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--lake-deep);
+}
+
+/* Sticky In-Page Section Jump Nav */
+.subnavWrap {
+  position: sticky;
+  top: 78px;
+  z-index: 8;
+  background: rgba(255, 254, 250, 0.94);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 28px 0 0;
+}
+.subnav {
+  width: var(--content, 93%);
+  max-width: 1280px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+.subnav a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: var(--pill);
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--text);
+  white-space: nowrap;
+}
+.subnav a.active {
+  background: var(--sage-strong);
+  color: var(--forest-deep);
+}
+.subnav .subnavCta {
+  flex: none;
+  margin-left: auto;
+  background: var(--camel);
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: var(--pill);
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Sections inside package detail */
+.pkgSection {
+  padding-top: 44px;
+  margin-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.pkgSection:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+.pkgSection h2 {
+  font-size: clamp(26px, 2.3vw, 34px);
+  margin-bottom: 12px;
+}
+
+/* Route Stops Chain */
+.stopsTrack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border-radius: 20px;
+  background: transparent;
+  border: none;
+  margin: 20px 0 26px;
+}
+.stopPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.stopNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  color: var(--clay-dark);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.stopsTrack > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--lake);
+}
+
+/* Tour Highlights 2-col card */
+.highlightsBox {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  margin: 24px 0;
+}
+.highlightsBox h3 {
+  color: var(--lake-deep);
+  font-size: 19px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.highlightsBox h3 svg {
+  color: var(--gold);
+}
+.highlightsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 22px;
+}
+.highlightsList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.highlightsList svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  color: var(--lake);
+  flex: none;
+}
+
+/* Best Time Callout */
+.seasonNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 10px;
+  background: var(--mist);
+  border: none;
+  margin: 22px 0 0;
+}
+.seasonNote svg {
+  color: var(--lake-deep);
+  margin-top: 3px;
+  flex: none;
+}
+.seasonNote b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.seasonNote p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #533e2d;
+}
+
+/* Day-by-Day Table of Contents & Expand Controls */
+.itineraryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.itineraryBar h2 {
+  margin: 0;
+}
+.dayToc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.dayChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: white;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lake-deep);
+}
+.dayChip b {
+  color: #865700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Day meta chips inside each accordion */
+.dayMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.dayMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.dayMeta svg {
+  width: 15px;
+  height: 15px;
+  color: #8b5a00;
+}
+
+/* Seasonal Rates & Supporting Tables */
+.noticeStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #f8f2e8;
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+  margin: 12px 0 18px;
+}
+.noticeStrip svg {
+  width: 18px;
+  height: 18px;
+  color: #8b5a00;
+  margin-top: 1px;
+  flex: none;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+  margin: 16px 0 22px;
+}
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dataTable th {
+  text-align: left;
+  padding: 13px 16px;
+  background: var(--mist);
+  color: var(--lake-deep);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dataTable td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #efe8dd;
+  color: var(--text);
+  vertical-align: top;
+}
+.dataTable tr:last-child td {
+  border-bottom: 0;
+}
+.dataTable td:first-child {
+  font-weight: 750;
+  color: var(--ink);
+}
+.dataTable .priceCell {
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Accommodation Tiers Reference */
+.tierGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 0;
+}
+.tierCard {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #fffdf9;
+}
+.tierCard b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.tierCard b svg {
+  width: 17px;
+  height: 17px;
+  color: #8b5a00;
+}
+.tierCard p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* Included vs Excluded Two-Column Comparison */
+.incGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 18px 0 22px;
+}
+.incCard {
+  padding: 22px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.incCard.yes {
+  background: var(--linen);
+  border-color: var(--sage-line);
+}
+.incCard.no {
+  background: var(--clay-soft);
+  border-color: #eed4c8;
+}
+.incCard h3 {
+  font-size: 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.incCard.yes h3 {
+  color: var(--lichen);
+}
+.incCard.no h3 {
+  color: var(--clay);
+}
+.incCard ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.incCard li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.incCard li svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex: none;
+}
+.incCard.yes li svg {
+  color: var(--lichen);
+}
+.incCard.no li svg {
+  color: var(--clay);
+}
+
+/* Important Notes & Tipping */
+.notesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.noteBox {
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: none;
+}
+.noteBox h4 {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.noteBox h4 svg {
+  width: 17px;
+  height: 17px;
+  color: #8b5a00;
+}
+.noteBox ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Travel Logistics 2x2 Grid */
+.logisticsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.logCard {
+  padding: 20px 22px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.logCard h4 {
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+}
+.logCard h4 svg {
+  width: 18px;
+  height: 18px;
+  color: #8b5a00;
+}
+.logCard p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+}
+
+/* Sticky Right-Hand Specialist Rail */
+.stickyRail {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  position: sticky;
+  top: 146px;
+}
+.railPrice {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0;
+  border-radius: 16px;
+  background: transparent;
+  border: none;
+  margin-bottom: 16px;
+}
+.railPrice strong {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.railPrice span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.railFacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.railFacts div {
+  padding: 4px 0;
+  border-radius: 14px;
+  background: transparent;
+  border: none;
+}
+.railFacts small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lake-deep);
+}
+.railFacts b {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.railActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.railActions .btn {
+  width: 100%;
+  padding-inline: 10px;
+  gap: 8px;
+  white-space: normal;
+}
+
+/* ---------- 4. Country Dossiers & Cross-Border Planning Concepts ---------- */
+.countryStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 38px;
+}
+.statCard {
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--mist);
+  border: none;
+}
+.statCard small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--lake-deep);
+  margin-bottom: 7px;
+}
+.statCard small svg {
+  width: 15px;
+  height: 15px;
+}
+.statCard b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--lake-deep);
+}
+
+.parkGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+.parkCard {
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.parkCard .badge {
+  margin-bottom: 10px;
+}
+.parkCard h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.parkCard p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+}
+
+.conceptGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+.conceptCard {
+  padding: 26px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-card);
+}
+.conceptCard .badge {
+  background: var(--gold-soft);
+  color: #774e00;
+}
+.conceptCard h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.conceptCard p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+}
+.conceptCard ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+.conceptCard li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.conceptCard li svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  color: var(--lichen);
+  flex: none;
+}
+.conceptFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- 5. Tactile Tap & Click Effects (Buttons + Nav Controls) ---------- */
+.btn,
+.pill,
+.dayChip,
+.quoteLink,
+.quick,
+.slide button,
+.filmToggle,
+.close,
+.choice,
+.navSearch,
+.navMenu,
+.lang,
+header .saved,
+nav summary,
+nav details > div a,
+.benefits > a,
+.benefits > button,
+.csBtn,
+.csOpt,
+.subnavCta,
+.backToTop {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backToTop {
+  position: fixed;
+  overflow: visible;
+}
+
+.heart {
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active,
+.btn.tapped,
+.pill:active,
+.pill.tapped,
+.dayChip:active,
+.dayChip.tapped,
+.quoteLink:active,
+.quoteLink.tapped,
+.quick:active,
+.quick.tapped,
+.slide button:active,
+.slide button.tapped,
+.filmToggle:active,
+.filmToggle.tapped,
+.heart:active,
+.heart.tapped,
+.close:active,
+.close.tapped,
+.choice:active,
+.choice.tapped,
+.navSearch:active,
+.navSearch.tapped,
+.navMenu:active,
+.navMenu.tapped,
+.lang:active,
+.lang.tapped,
+header .saved:active,
+header .saved.tapped,
+nav summary:active,
+nav summary.tapped,
+.subnavCta:active,
+.subnavCta.tapped,
+.backToTop:active,
+.backToTop.tapped {
+  transform: scale(0.945) !important;
+  transition-duration: 75ms !important;
+}
+
+.csBtn:active,
+.csBtn.tapped,
+.csOpt:active,
+.csOpt.tapped,
+nav details > div a:active,
+nav details > div a.tapped,
+.benefits > a:active,
+.benefits > a.tapped,
+.benefits > button:active,
+.benefits > button.tapped {
+  transform: scale(0.98) !important;
+  transition-duration: 75ms !important;
+}
+
+.navMenu,
+.lang,
+header .saved {
+  padding: 0 10px;
+  border-radius: 999px;
+}
+
+header .saved {
+  overflow: visible;
+}
+header .saved sup {
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--canvas);
+}
+
+.benefits > a,
+.benefits > button {
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.tapRipple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(64, 25, 6, 0.18);
+  transform: scale(0);
+  opacity: 0.95;
+  animation: tapRippleOut 420ms var(--ease-out) forwards;
+}
+
+.btn:not(.outline):not(.gold) .tapRipple,
+.pill.on .tapRipple,
+.slide button .tapRipple,
+.filmToggle .tapRipple,
+.backToTop .tapRipple {
+  background: rgba(255, 224, 140, 0.42);
+}
+
+.btn.gold .tapRipple,
+.subnavCta .tapRipple {
+  background: rgba(64, 25, 6, 0.22);
+}
+
+@keyframes tapRippleOut {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- 6. Polished Header Nav Dropdowns ---------- */
+nav summary {
+  padding: 6px 12px;
+  border-radius: 999px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+nav summary svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+nav details[open] summary {
+  background: rgba(251, 246, 237, 0.92);
+  color: var(--ink);
+}
+
+nav details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+nav details > div {
+  top: calc(100% + 10px);
+  left: -10px;
+  width: 248px;
+  padding: 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(64, 25, 6, 0.09);
+  background: rgba(255, 254, 250, 0.96);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    0 18px 44px rgba(42, 20, 6, 0.16),
+    0 2px 6px rgba(42, 20, 6, 0.06);
+}
+
+nav details > div a {
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ink);
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  nav summary:hover,
+  .navMenu:hover,
+  .lang:hover,
+  header .saved:hover,
+  .benefits > a:hover,
+  .benefits > button:hover {
+    background: rgba(251, 246, 237, 0.9);
+    color: var(--ink);
+  }
+  nav details > div a:hover {
+    background: var(--paper);
+    color: #8b5600;
+  }
+}
+
+/* ---------- 7. Custom Branded Select Dropdowns ---------- */
+.srSelect {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+.finder {
+  z-index: 6;
+}
+
+.csWrap {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.csWrap.open {
+  z-index: 40;
+}
+
+.csBtn,
+.filters .csBtn {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid #d7cab9;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(64, 25, 6, 0.04);
+}
+
+.csBtn:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(149, 96, 53, 0.24);
+}
+
+.csWrap.open .csBtn {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(149, 96, 53, 0.18);
+}
+
+.csLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csChev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a6432;
+  transition: transform 200ms var(--ease-out), color 150ms var(--ease-out);
+  flex: none;
+}
+
+.csChev svg {
+  width: 17px;
+  height: 17px;
+}
+
+.csWrap.open .csChev {
+  transform: rotate(180deg);
+  color: var(--ink);
+}
+
+/* Seamless inline finder bar variant */
+.csWrap.csFinder {
+  margin-top: 3px;
+}
+
+.finder .csFinder .csBtn {
+  min-height: 34px;
+  padding: 4px 10px 4px 8px;
+  margin-left: -8px;
+  width: calc(100% + 8px);
+  border-color: transparent;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  gap: 8px;
+}
+
+.finder .csFinder.open .csBtn,
+.finder .csFinder .csBtn:focus-visible {
+  background: var(--paper);
+  border-color: rgba(149, 96, 53, 0.48);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(149, 96, 53, 0.16);
+}
+
+/* Dropdown Popover Menu */
+.csMenu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: max(100%, 220px);
+  max-width: min(320px, calc(100vw - 32px));
+  max-height: 296px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 18px;
+  border: 1px solid rgba(64, 25, 6, 0.11);
+  background: var(--canvas);
+  box-shadow:
+    0 20px 48px rgba(42, 20, 6, 0.18),
+    0 3px 10px rgba(42, 20, 6, 0.07);
+  z-index: 45;
+  transform-origin: top left;
+  scrollbar-width: thin;
+  scrollbar-color: #d8cab6 transparent;
+}
+
+.csWrap.csFinder .csMenu {
+  left: -8px;
+  min-width: max(calc(100% + 16px), 232px);
+}
+
+.csWrap.open .csMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: csMenuIn 180ms var(--ease-out);
+}
+
+.csWrap.csUp .csMenu {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: bottom left;
+}
+
+.csWrap.csRight .csMenu {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.csWrap.csUp.csRight .csMenu {
+  transform-origin: bottom right;
+}
+
+@keyframes csMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.csOpt,
+.finder .csFinder .csOpt,
+.filters .csOpt {
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.csOpt svg {
+  width: 16px;
+  height: 16px;
+  color: #956300;
+  flex: none;
+}
+
+.csOpt.selected {
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .csBtn:hover {
+    border-color: #bfa889;
+    background: #fffdf9;
+  }
+  .finder .csFinder .csBtn:hover {
+    background: var(--paper);
+    border-color: rgba(149, 96, 53, 0.25);
+    color: var(--ink);
+  }
+  .csOpt:hover:not(.selected) {
+    background: var(--paper);
+  }
+}
+
+/* ---------- 8. Responsive Overrides ---------- */
+@media (max-width: 1120px) {
+  .promiseBar,
+  .countryStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  form.filters.filtersRich {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .parkGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .stickyRail {
+    position: static;
+  }
+  .subnavWrap {
+    top: 75px;
+  }
+  .highlightsList,
+  .incGrid,
+  .logisticsGrid,
+  .tierGrid,
+  .conceptGrid {
+    grid-template-columns: 1fr;
+  }
+  .priceFact {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --hero-radius: 20px;
+    --hero-width: calc(100% - 12px);
+  }
+  .navMenu {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  .banner {
+    clip-path: inset(0 round 23px);
+  }
+  .banner.safarisHero {
+    width: var(--hero-width);
+    margin: 2px auto 0;
+    border-radius: var(--hero-radius);
+    clip-path: inset(0 round var(--hero-radius));
+  }
+  .banner.hero {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    clip-path: none;
+    align-items: flex-end;
+    padding: 20px 20px 28px;
+  }
+  .banner.hero > div {
+    width: 100%;
+    max-width: 100%;
+  }
+  .banner.hero .tag {
+    display: none;
+  }
+  .banner.hero h1 {
+    font-size: clamp(34px, 9.6vw, 46px);
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    text-shadow: 0 2px 18px rgba(12, 6, 2, 0.42);
+  }
+  .banner.hero p {
+    font-size: 15px;
+    line-height: 1.45;
+    margin: 10px 0 18px;
+    max-width: 315px;
+    color: rgba(255, 252, 245, 0.94);
+    text-shadow: 0 1px 12px rgba(12, 6, 2, 0.44);
+  }
+  .banner.hero .opener,
+  .banner.hero > .photo,
+  .banner.hero video,
+  .banner.hero video[src*='cats-mobile'] {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+  }
+  .banner.hero:after,
+  .banner.hero:has(video):after,
+  .banner.hero:has(.opener):after,
+  .banner.hero:has(video[src*='cats-mobile']):after {
+    background: linear-gradient(
+      180deg,
+      rgba(16, 10, 4, 0.05) 0%,
+      rgba(16, 10, 4, 0.0) 46%,
+      rgba(16, 10, 4, 0.28) 74%,
+      rgba(16, 10, 4, 0.62) 100%
+    );
+  }
+  .banner.hero .slide {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+    left: auto;
+    gap: 7px;
+  }
+  .banner.hero .slide .filmToggle {
+    margin-right: 0;
+  }
+  .banner.hero .slide button {
+    width: 36px;
+    height: 36px;
+    background: rgba(22, 13, 6, 0.36);
+    border-color: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .banner.hero .btn.gold {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+  .banner.hero .storylink {
+    margin-left: 14px;
+    font-size: 14px;
+    text-shadow: 0 1px 10px rgba(12, 6, 2, 0.48);
+  }
+  .banner.safarisHero {
+    min-height: 224px;
+    padding: 28px 22px;
+  }
+  .banner.safarisHero h1 {
+    max-width: calc(100% - 44px);
+    font-size: clamp(30px, 8.5vw, 38px);
+  }
+  .banner.safarisHero p {
+    font-size: 15px;
+  }
+  .resultsBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .resultsBar .resultsCompare {
+    margin-left: 0;
+  }
+  .resultsBar .link {
+    font-size: 14px;
+  }
+  form.filters.filtersRich.isConceptOnly {
+    grid-template-columns: 1fr;
+  }
+  .promiseBar,
+  .countryStats,
+  .parkGrid,
+  form.filters.filtersRich {
+    grid-template-columns: 1fr;
+  }
+  .subnavWrap {
+    top: 65px;
+  }
+  .toastStack {
+    left: 14px;
+    right: 14px;
+    bottom: 16px;
+    width: auto;
+    max-width: none;
+  }
+  .backToTop {
+    right: 4px;
+    bottom: 16px;
+    width: 36px;
+    height: 40px;
+  }
+  .benefits .i8 {
+    width: 30px;
+    height: 30px;
+  }
+  .finder > div > .i8 {
+    width: 24px;
+    height: 24px;
+  }
+  .csWrap.csFinder .csMenu {
+    left: 0;
+    min-width: 100%;
+  }
+}
+
+/* ---------- 9. Reduced Motion Compliance ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .tapRipple {
+    display: none !important;
+  }
+}
+
+/* Keep tracks in the margins and the space between the invitation and its action. */
+body {
+  background-color: var(--canvas);
+  background-image: url('assets/animal-prints.svg'), url('assets/animal-prints.svg');
+  background-repeat: repeat-y;
+  background-position: left 120px, right 385px;
+  background-size: min(3.4vw, 60px) auto;
+}
+@media (min-width: 900px) {
+  .invite::after {
+    content: '';
+    flex: 1;
+    height: 54px;
+    background: url('assets/animal-prints-dark.svg') center / contain no-repeat;
+  }
+  .invite .btn {
+    order: 1;
+  }
+}
+
+/* Keep sticky chrome, cards & forms crisp and elevated above the track canvas */
+.finder,
+.trip,
+.parkCard,
+.conceptCard,
+.statCard,
+.tierCard,
+.logCard,
+.tableWrap,
+.highlightsBox,
+.promiseItem,
+.noteBox,
+.step,
+.directory a,
+dialog {
+  background-clip: padding-box;
+}
+.finder {
+  background-color: var(--canvas);
+}
+header {
+  background-image: none;
+}
+.subnavWrap {
+  background-image: none;
+}
+.admin,
+.admin main,
+.admin aside {
+  background-image: none;
+}
+
+/* ---------- 1d. Hidden Scrollbars (keeps smooth wheel/touch scrolling) ---------- */
+html,
+body,
+dialog {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+dialog::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* Start here */
+dialog.startDialog {
+  width: calc(100% - 28px);
+  max-width: 500px;
+  max-height: calc(100dvh - 28px);
+  padding: clamp(18px, 4.8vw, 28px);
+  padding-bottom: 18px;
+  background: var(--canvas);
+  border-radius: 26px;
+  box-shadow: 0 22px 72px #27160542;
+  overscroll-behavior: contain;
+}
+dialog.startDialog .split { align-items: center; margin: 0; }
+dialog.startDialog .split h3 {
+  font-size: clamp(26px, 7vw, 32px);
+  letter-spacing: -.045em;
+  margin: 0;
+}
+dialog.startDialog .close { background: var(--linen); }
+.startIntro {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 43%;
+  align-items: center;
+  margin: -3px 0 -1px;
+  padding-right: 6px;
+}
+.startIntro p {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 8px 0 18px;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+.startWildlife {
+  position: relative;
+  align-self: end;
+  aspect-ratio: 200/92;
+  overflow: hidden;
+  pointer-events: none;
+}
+.startWildlife svg { position: absolute; bottom: 0; height: auto; }
+.startPlains { width: 100%; left: 0; }
+.startAnimal { width: 28%; transform-origin: 50% 100%; }
+.startAnimal.elephant { left: 19%; --tilt: -8deg; }
+.startAnimal.lion { left: 44%; width: 27%; --tilt: 6deg; }
+.startAnimal.giraffe { left: 68%; width: 32%; --tilt: -5deg; }
+.startHero, .startTile, .startLink, .startArrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.startHero {
+  position: relative;
+  justify-content: space-between;
+  padding: 18px;
+  background: var(--forest-deep);
+  color: var(--canvas);
+  border-radius: 16px;
+}
+.startHero b { font-size: 18px; letter-spacing: -.02em; }
+.startHero small, .startTile small { display: block; margin-top: 2px; }
+.startHero small { color: #f0efd9; font-size: 13px; text-wrap: balance; }
+.startArrow {
+  background: var(--sage);
+  color: var(--forest-deep);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  justify-content: center;
+  flex: none;
+}
+.startContact, .startLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.startTile {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--paper);
+}
+.startTile b { font-size: 14px; }
+.startTile small { font-size: 12px; overflow-wrap: anywhere; }
+.startTile > :first-child, .startLink > :first-child {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  color: var(--clay);
+}
+.startLinks {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  row-gap: 2px;
+}
+.startLink {
+  padding: 10px;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 750;
+}
+.startLink > :first-child { width: 18px; height: 18px; }
+.startTile > svg:last-child, .startLink > svg:last-child {
+  margin-left: auto;
+  color: var(--forest);
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .startHero:hover { background: #474f2d; }
+  .startTile:hover { border-color: var(--sage-line); }
+  .startLink:hover, dialog.startDialog .close:hover { background: var(--sage); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .startHero, .startTile, .startLink, .startArrow {
+    transition: transform 170ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  }
+  .startDialog :is(.startHero,.startTile,.startLink):active { transform: scale(.98); }
+  dialog[open] .startAnimal { animation: animalPeek 440ms 110ms var(--ease-out) both; }
+  dialog[open] .startAnimal.lion { animation-delay: 185ms; }
+  dialog[open] .startAnimal.giraffe { animation-delay: 265ms; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .startHero:hover .startArrow { transform: translateX(3px); }
+}
+@keyframes animalPeek {
+  from { transform: translateY(110%) rotate(var(--tilt)); }
+  72% { transform: translateY(-5%) rotate(var(--tilt)); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.startDialog[open], dialog.startDialog[open]::backdrop { animation: none; }
+}
+@media (max-width: 450px) {
+  .startHero { padding: 14px; gap: 6px; }
+  .startHero b { font-size: 17px; }
+  .startHero small { font-size: 12px; }
+  .startIntro p { font-size: 14px; }
+  .startTile { padding: 10px; gap: 7px; }
+  .startTile > svg:last-child { display: none; }
+  .startLink { font-size: 13px; padding: 6px; gap: 7px; }
+}
+@media (max-width: 389px) {
+  .startLink > svg:last-child { display: none; }
+  .startLink { padding-inline: 2px; gap: 6px; }
+  .startLink > :first-child { width: 16px; height: 16px; }
+}
+@media (max-width: 374px) {
+  .startIntro p { font-size: 13px; }
+  .startTile { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .startTile small { font-size: 11px; }
+  .startHero small { max-width: 18ch; }
+}
+
+/* ---------- 11. Centered Nav Logo Hover & Tactile Tap Effect ---------- */
+header .logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: center center;
+  transition:
+    width 180ms var(--ease-out),
+    height 180ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+header .logo img {
+  transition:
+    transform 240ms var(--ease-out),
+    filter 240ms var(--ease-out);
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  header .logo:hover {
+    transform: translateY(-1.5px) scale(1.045);
+  }
+  header .logo:hover img {
+    filter: drop-shadow(0 7px 14px rgba(149, 99, 0, 0.24));
+  }
+}
+header .logo:active,
+header .logo.tapped {
+  transform: translateY(0) scale(0.935) !important;
+  transition-duration: 75ms !important;
+}
+header .logo:active img,
+header .logo.tapped img {
+  filter: drop-shadow(0 2px 5px rgba(64, 25, 6, 0.14));
+}
+
+/* ---------- 12. Saved Trips Shortlist (Emil Design-Eng Craft) ---------- */
+.savedShell {
+  margin-top: 30px;
+}
+.savedHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 24px;
+  padding-bottom: 22px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.savedTitle h1 {
+  font-size: clamp(30px, 3.2vw, 44px);
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  margin: 0 0 8px;
+}
+.savedStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.savedStats span + span {
+  position: relative;
+  padding-left: 14px;
+}
+.savedStats span + span::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--clay);
+  font-weight: 800;
+}
+.savedActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.savedActBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+  gap: 8px;
+}
+.savedClearBtn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.savedClearBtn:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .savedClearBtn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+.savedCardsGrid article.trip {
+  animation: savedCardIn 240ms var(--ease-out) backwards;
+  transition:
+    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+.savedCardsGrid article.trip:nth-child(1) { animation-delay: 0ms; }
+.savedCardsGrid article.trip:nth-child(2) { animation-delay: 40ms; }
+.savedCardsGrid article.trip:nth-child(3) { animation-delay: 80ms; }
+.savedCardsGrid article.trip:nth-child(4) { animation-delay: 120ms; }
+.savedCardsGrid article.trip:nth-child(5) { animation-delay: 160ms; }
+.savedCardsGrid article.trip:nth-child(n + 6) { animation-delay: 200ms; }
+.savedCardsGrid article.trip.isLeaving {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+@keyframes savedCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.savedFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--text);
+}
+.savedEmpty {
+  max-width: 560px;
+  margin: 18px auto 10px;
+  padding: 44px 32px;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: savedCardIn 240ms var(--ease-out) backwards;
+}
+.savedEmptyMark {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--sage);
+  border: 1px solid var(--sage-line);
+  color: var(--forest-deep);
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+.savedEmptyMark svg {
+  width: 26px;
+  height: 26px;
+}
+.savedEmpty h1 {
+  font-size: clamp(26px, 2.8vw, 34px);
+  letter-spacing: -0.035em;
+  margin: 0 0 10px;
+}
+.savedEmpty p {
+  max-width: 420px;
+  margin: 0 0 24px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.savedEmptyBtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.savedPicks {
+  margin-top: 38px;
+}
+@media (max-width: 620px) {
+  .savedHeader {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+  }
+  .savedActions {
+    width: 100%;
+  }
+  .savedActBtn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .savedEmpty {
+    padding: 32px 20px;
+    border-radius: 20px;
+  }
+  .savedEmptyBtns {
+    width: 100%;
+  }
+  .savedEmptyBtns > a {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .savedCardsGrid article.trip,
+  .savedEmpty {
+    animation: none;
+  }
+}

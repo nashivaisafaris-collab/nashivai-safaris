@@ -1,0 +1,296 @@
+@media (max-width: 620px) {
+  :root {
+    --r: 20px;
+  }
+  header {
+    height: 80px;
+    width: 92%;
+    gap: 5px;
+  }
+  .logo {
+    width: 124px;
+    height: 60px;
+  }
+  header .btn {
+    display: none;
+  }
+  header .row {
+    gap: 6px;
+  }
+  .lang {
+    font-size: 13px;
+  }
+  .lang .flag {
+    width: 21px;
+  }
+  .saved {
+    min-width: 34px;
+  }
+  .mobile {
+    min-width: 36px;
+  }
+  .wrap,
+  section.wrap {
+    width: 90%;
+  }
+  .banner {
+    width: 95%;
+    padding: 36px 22px;
+    min-height: 370px;
+    border-radius: 23px;
+  }
+  .banner p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .hero {
+    height: 545px;
+    padding: 42px 22px 147px;
+    align-items: flex-start;
+  }
+  .hero h1 {
+    font-size: clamp(37px, 10.8vw, 58px);
+    letter-spacing: -0.05em;
+  }
+  .hero p {
+    font-size: 16px;
+    margin: 18px 0 22px;
+  }
+  .hero .photo {
+    object-position: 58% center;
+  }
+  .hero:after {
+    background: linear-gradient(110deg, #160b04dc, #2410035c), linear-gradient(0deg, #24100377, transparent 60%);
+  }
+  .tag {
+    font-size: 10px;
+    gap: 8px;
+    letter-spacing: 0.11em;
+  }
+  .btn {
+    font-size: 14px;
+    padding: 0 18px;
+    min-height: 48px;
+    gap: 10px;
+  }
+  .storylink {
+    margin-left: 15px;
+    font-size: 14px;
+  }
+  .slide {
+    left: 22px;
+    right: 22px;
+    bottom: 115px;
+    gap: 6px;
+  }
+  .slide > a {
+    margin-right: auto;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .slide button {
+    width: 42px;
+    height: 42px;
+  }
+  .finder {
+    margin-top: -90px;
+    width: 86%;
+    padding: 16px 18px;
+    gap: 14px 10px;
+    border-radius: 20px;
+  }
+  .finder:not(.fpBar) > div:first-child,
+  .finder:not(.fpBar) button {
+    grid-column: span 2;
+  }
+  .finder:not(.fpBar) > div:first-child {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .finder:not(.fpBar) > div {
+    gap: 6px;
+  }
+  .finder:not(.fpBar) label {
+    font-size: 12px;
+  }
+  .finder:not(.fpBar) select {
+    font-size: 13px;
+    height: 22px;
+    padding: 0;
+  }
+  .finder:not(.fpBar) > div > svg {
+    width: 18px;
+  }
+  .finder:not(.fpBar) button {
+    min-height: 48px;
+  }
+  .benefits {
+    padding: 36px 0 28px;
+    gap: 19px 12px;
+  }
+  .benefits > div {
+    gap: 9px;
+    align-items: start;
+  }
+  .benefits svg {
+    width: 23px;
+    height: 23px;
+  }
+  .benefits b {
+    font-size: 13px;
+  }
+  .benefits small {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .block {
+    margin: 44px auto;
+  }
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .feature {
+    min-height: 255px;
+  }
+  .copy {
+    padding: 20px;
+  }
+  .story img {
+    height: 250px;
+  }
+  .story {
+    gap: 22px;
+  }
+  .fold summary {
+    font-size: 17px;
+  }
+  .fold b {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .fold img {
+    height: 200px;
+  }
+  .invite {
+    padding: 30px 24px;
+    margin: 44px auto;
+  }
+  .invite h2 {
+    font-size: 28px;
+  }
+  .footgrid {
+    gap: 16px 10px;
+  }
+  .directory > div {
+    gap: 9px;
+  }
+  .directory a {
+    padding: 13px;
+    align-items: start;
+    gap: 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .directory b {
+    font-size: 15px;
+  }
+  .directory svg {
+    width: 15px;
+    height: 15px;
+  }
+  .legal {
+    gap: 14px;
+    font-size: 12px;
+  }
+  .pagehead {
+    margin: 26px auto;
+  }
+  .pagehead p {
+    font-size: 16px;
+  }
+  .cols {
+    gap: 26px;
+  }
+  .mosaic {
+    height: clamp(212px, 36svh, 300px);
+    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 2fr 1fr;
+  }
+  .mosaic img:first-child {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  .mosaic img {
+    border-radius: 14px;
+  }
+  .package h1,
+  .reading h1,
+  .planning h1 {
+    font-size: 33px;
+  }
+  .facts {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .facts svg {
+    margin-left: 2px;
+    width: 15px;
+  }
+  .facts .badge {
+    padding: 4px 9px;
+  }
+  .planning > div > img {
+    height: 185px;
+  }
+  .progress {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .choices {
+    gap: 10px;
+  }
+  .choices label {
+    font-size: 13px;
+  }
+  .choices img {
+    height: 88px;
+  }
+  aside,
+  .filters,
+  .route {
+    padding: 22px;
+  }
+  form.filters {
+    gap: 14px;
+  }
+  .filters label:first-child,
+  .filters button {
+    grid-column: span 2;
+  }
+  .compare {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .compare img {
+    height: 124px;
+    border-radius: 14px;
+  }
+  .compare select {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .admin .rowlink {
+    font-size: 13px;
+  }
+  .admin h1 {
+    font-size: 32px;
+  }
+}

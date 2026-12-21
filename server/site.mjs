@@ -1,0 +1,251 @@
+import { randomBytes } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { extname, resolve } from 'node:path'
+import { brotliCompressSync, constants as zc, gzipSync } from 'node:zlib'
+import express from 'express'
+import { contentRoutes, settingsData } from './content.mjs'
+import { adminCatalogue, catalogue, db, getCatalogueCache, invalidateCatalogue, setCatalogueCache } from './db.mjs'
+import { guideRoutes } from './guides.mjs'
+import { opsRoutes } from './ops.mjs'
+import { photographRoutes } from './photographs.mjs'
+
+const app = express()
+const port = 5173
+const hosts = new Set(['localhost:' + port, '127.0.0.1:' + port])
+
+app.disable('x-powered-by')
+
+// Lightweight zero-dependency gzip/brotli compression for API JSON and static text responses
+function sendCompressed(req, res, payload, contentType) {
+  const buf = Buffer.isBuffer(payload) ? payload : Buffer.from(payload)
+  if (contentType) res.type(contentType)
+  res.setHeader('Vary', 'Accept-Encoding')
+  const ae = String(req.headers['accept-encoding'] || '')
+  if (buf.length >= 1024 && ae.includes('br')) {
+    res.setHeader('Content-Encoding', 'br')
+    return res.send(brotliCompressSync(buf, { params: { [zc.BROTLI_PARAM_QUALITY]: 4 } }))
+  }
+  if (buf.length >= 1024 && ae.includes('gzip')) {
+    res.setHeader('Content-Encoding', 'gzip')
+    return res.send(gzipSync(buf, { level: 6 }))
+  }
+  return res.send(buf)
+}
+
+app.use((req, res, next) => {
+  if (!hosts.has(req.headers.host)) return res.sendStatus(403)
+  if (['POST', 'PATCH', 'DELETE'].includes(req.method)) {
+    const sameOrigin = req.headers.origin === 'http://' + req.headers.host
+    const jsonOk = req.method === 'DELETE' || req.is('application/json') || req.headers['content-length'] === '0'
+    if (!sameOrigin || !jsonOk) return res.sendStatus(403)
+  }
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Content-Security-Policy':
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  })
+  next()
+})
+
+photographRoutes(app)
+app.use(
+  ['/api/admin/package-content', '/api/admin/packages', '/api/admin/settings/faq', '/api/admin/settings/articles', '/api/admin/settings/policies', '/api/admin/itinerary'],
+  express.json({ limit: '96kb' }),
+)
+app.use(express.json({ limit: '16kb' }))
+guideRoutes(app)
+contentRoutes(app)
+opsRoutes(app)
+
+app.get('/api/health', async (req, res) => {
+  await db.query('select 1 from nashivai.packages limit 1')
+  res.json({ status: 'ok' })
+})
+
+app.get('/api/catalogue', async (req, res) => {
+  const { version, payload } = getCatalogueCache()
+  const etag = `"cat-${version}"`
+  res.set('Cache-Control', 'no-cache')
+  res.set('ETag', etag)
+  if (req.headers['if-none-match'] === etag && payload) return res.sendStatus(304)
+  let json = payload
+  if (!json) {
+    const [data, content] = await Promise.all([catalogue(), settingsData()])
+    json = JSON.stringify({ ...data, ...content })
+    setCatalogueCache(version, json)
+  }
+  sendCompressed(req, res, json, 'application/json')
+})
+
+app.get('/api/admin/data', async (req, res) => {
+  res.set('Cache-Control', 'no-store')
+  const [data, content, enquiriesRes, newsletterRes] = await Promise.all([
+    adminCatalogue(),
+    settingsData(),
+    db.query(
+      `select id, ref_code as "refCode", submitted_at, kind, package_code, name, reply, message,
+              preferences, status, is_read as "isRead", admin_notes as "adminNotes", updated_at as "updatedAt"
+       from nashivai.enquiries order by submitted_at desc limit 150`,
+    ),
+    db.query(
+      `select email, name, requested_at, is_read as "isRead"
+       from nashivai.newsletter order by requested_at desc limit 150`,
+    ),
+  ])
+  const json = JSON.stringify({
+    ...data,
+    ...content,
+    enquiries: enquiriesRes.rows,
+    newsletter: newsletterRes.rows,
+  })
+  sendCompressed(req, res, json, 'application/json')
+})
+
+app.patch('/api/admin/packages/:code', async (req, res) => {
+  const code = String(req.params.code || '').toUpperCase()
+  const status = req.body?.status
+  if (!/^[A-Z]\d{2}$/.test(code) || !['draft', 'published', 'retired'].includes(status)) {
+    return res.sendStatus(400)
+  }
+  const result = await db.query('update nashivai.packages set status=$1 where code=$2 returning code, status', [
+    status,
+    code,
+  ])
+  if (!result.rowCount) return res.sendStatus(404)
+  invalidateCatalogue()
+  res.json(result.rows[0])
+})
+
+const valid = (s, min, max) =>
+  typeof s === 'string' && s.trim().length >= min && s.length <= max && !s.includes('\0')
+
+app.post('/api/newsletter', async (req, res) => {
+  const { email, name } = req.body || {}
+  if (!valid(name, 1, 120) || !valid(email, 5, 254) || !/^\S+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return res.sendStatus(400)
+  }
+  await db.query(
+    'insert into nashivai.newsletter (email, name, is_read) values ($1, $2, false) on conflict (email) do update set name = excluded.name',
+    [email.trim().toLowerCase(), name.trim()],
+  )
+  res.status(200).json({ ok: true })
+})
+
+app.post('/api/enquiries', async (req, res) => {
+  const { name, reply, note = '', kind, trip = '', places = [], style, month, group, duration, budget } = req.body || {}
+  if (
+    !['contact', 'planner'].includes(kind) ||
+    !valid(name, 1, 120) ||
+    !valid(reply, 3, 200) ||
+    !valid(note, 0, 3000)
+  )
+    return res.sendStatus(400)
+  let preferences = {}
+  let code = null
+  if (kind === 'planner') {
+    const { countries = [], adults, children, dateMode, startDate, endDate } = req.body
+    if (
+      !Array.isArray(places) || places.length > 100 ||
+      !Array.isArray(countries) || countries.length > 20 ||
+      ![...countries, ...places, style, month, group, duration, budget].every((s) => valid(s, 1, 180)) ||
+      (adults !== undefined && (!Number.isInteger(adults) || adults < 1 || adults > 12)) ||
+      (children !== undefined && (!Number.isInteger(children) || children < 0 || children > 8)) ||
+      !valid(trip, 0, 8)
+    )
+      return res.sendStatus(400)
+    preferences = { countries, places, style, month, group, adults, children, duration, budget }
+    if (dateMode === 'exact') {
+      const isoDate = (value) => valid(value, 10, 10) && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      if (!isoDate(startDate) || (endDate && (!isoDate(endDate) || endDate < startDate))) return res.sendStatus(400)
+      preferences.arrival = startDate
+      if (endDate) preferences.departure = endDate
+    }
+    code = trip || null
+  }
+  const refCode = 'NSH-' + randomBytes(3).toString('hex').toUpperCase()
+  const { rows } = await db.query(
+    `insert into nashivai.enquiries(ref_code, kind, name, reply, message, package_code, preferences, status, is_read)
+     values ($1,$2,$3,$4,$5,$6,$7,'new',false) returning id, ref_code as "refCode"`,
+    [refCode, kind, name.trim(), reply.trim(), note.trim(), code, preferences],
+  )
+  res.status(201).json(rows[0])
+})
+
+// Serve pre-compressed .br / .gz static assets automatically for JS, CSS, JSON
+const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' }
+const publicRoot = resolve('public')
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+  const ext = extname(req.path)
+  if (!MIME[ext]) return next()
+  const safePath = resolve(publicRoot, '.' + req.path)
+  if (!safePath.startsWith(publicRoot)) return next()
+  const ae = String(req.headers['accept-encoding'] || '')
+  const enc = ae.includes('br') && existsSync(safePath + '.br')
+    ? 'br'
+    : ae.includes('gzip') && existsSync(safePath + '.gz')
+      ? 'gzip'
+      : ''
+  if (!enc) return next()
+  res.setHeader('Content-Encoding', enc)
+  res.setHeader('Vary', 'Accept-Encoding')
+  res.setHeader('Content-Type', MIME[ext])
+  const p = req.path
+  if (p.startsWith('/dist/') || p.startsWith('/admin-app/assets/')) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+  } else {
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
+  }
+  res.sendFile(safePath + '.' + enc)
+})
+
+// Static assets with long-lived caching
+app.use(
+  express.static('public', {
+    index: false,
+    redirect: false,
+    setHeaders(res, filePath) {
+      const p = filePath.replace(/\\/g, '/')
+      if (p.includes('/dist/') || p.includes('/admin-app/assets/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+      } else if (p.includes('/assets/') || p.includes('/media/')) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000')
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=3600')
+      }
+    },
+  }),
+)
+
+// Redirect legacy admin routes cleanly to the streamlined Studio sections
+const LEGACY_ADMIN_MAP = {
+  itineraries: 'packages',
+  lodging: 'hubs',
+  activities: 'hubs',
+  feedback: 'website',
+  files: 'website',
+  translations: 'website',
+  seo: 'website',
+}
+app.get(/^\/admin\/?$/, (req, res) => res.redirect(302, '/admin/dashboard'))
+app.get(/^\/admin\/([a-zA-Z0-9-]+)$/, (req, res) => {
+  const seg = req.params[0]
+  if (LEGACY_ADMIN_MAP[seg]) return res.redirect(302, '/admin/' + LEGACY_ADMIN_MAP[seg])
+  res.setHeader('Cache-Control', 'no-cache')
+  res.sendFile(resolve('public/admin-app/index.html'))
+})
+
+app.get(/^(?:\/|\/[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)?)$/, (req, res) => {
+  if (req.path.startsWith('/api/')) return res.sendStatus(404)
+  res.setHeader('Cache-Control', 'no-cache')
+  res.sendFile(resolve('public/index.html'))
+})
+
+app.use((err, req, res, next) => {
+  console.error(err.code || err.name)
+  res.sendStatus(err.status || (err.code === '23503' ? 400 : 500))
+})
+
+await db.query('select 1 from nashivai.packages limit 1')
+app.listen(port, process.env.NASHIVAI_BIND || '127.0.0.1', () => console.log('Nashivai · http://localhost:' + port))
