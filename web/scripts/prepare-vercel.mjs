@@ -24,6 +24,19 @@ const adminDist = resolve(repoRoot, 'public/admin-app')
 if (!existsSync(adminDist)) {
   throw new Error('Missing public/admin-app. Build admin/ first (npm --prefix ../admin run build).')
 }
-cpSync(adminDist, resolve(targetPublic, 'admin'), { recursive: true, filter: filterStatic })
 
-console.log('Synced public/assets, public/media, favicon.ico, and public/admin-app -> web/public/')
+const adminNextSrc = resolve(adminDist, '_next')
+if (!existsSync(adminNextSrc)) {
+  throw new Error(`Missing ${adminNextSrc}. Rebuild admin/ before preparing Vercel assets.`)
+}
+
+cpSync(adminNextSrc, resolve(targetPublic, 'admin-static', '_next'), {
+  recursive: true,
+  filter: filterStatic,
+})
+cpSync(adminDist, resolve(targetPublic, 'admin-site'), {
+  recursive: true,
+  filter: (src) => filterStatic(src) && src !== adminNextSrc && !src.startsWith(adminNextSrc + '\\') && !src.startsWith(adminNextSrc + '/'),
+})
+
+console.log('Synced public/assets, public/media, favicon.ico, and admin-site + admin-static -> web/public/')

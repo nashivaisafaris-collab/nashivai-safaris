@@ -1,6 +1,6 @@
 'use client'
 
-import { photoUrl } from '@/lib/adminApi'
+import { photoUrl, storefrontUrl } from '@/lib/adminApi'
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -203,7 +203,7 @@ export function GuidesView({ data, onSaved, onInspectTrip }: {
     </div>
     {mode === 'map' ? <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        {places.length - missing} of {places.length} places are on the public <a className="underline" href="/map" target="_blank" rel="noreferrer">safari map</a>.
+        {places.length - missing} of {places.length} places are on the public <a className="underline" href={storefrontUrl('/map')} target="_blank" rel="noreferrer">safari map</a>.
         {missing > 0 && ` ${missing} need a point: open them from Places and click the map.`} Click a point to edit it.
       </p>
       <LocationPicker points={places} onPick={id => setDraft(places.find(g => g.id === id) || null)} className="h-[min(640px,70vh)]" />

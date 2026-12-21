@@ -3,6 +3,10 @@ import type { NextConfig } from 'next'
 
 const apiOrigin = process.env.NASHIVAI_API_ORIGIN
 const isDockerProxy = Boolean(apiOrigin)
+const adminHostName = (process.env.NEXT_PUBLIC_ADMIN_HOST || 'admin.nashivaisafaris.com').trim()
+const storefrontOrigin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://nashivaisafaris.com').replace(/\/$/, '')
+const adminOrigin = `https://${adminHostName}`
+const adminHost = { type: 'host' as const, value: adminHostName }
 
 const nextConfig: NextConfig = {
   ...(isDockerProxy
@@ -20,14 +24,36 @@ const nextConfig: NextConfig = {
   async redirects() {
     if (isDockerProxy) return []
     return [
-      { source: '/admin', destination: '/admin/dashboard', permanent: false },
-      { source: '/admin/itineraries', destination: '/admin/packages', permanent: false },
-      { source: '/admin/lodging', destination: '/admin/hubs', permanent: false },
-      { source: '/admin/activities', destination: '/admin/hubs', permanent: false },
-      { source: '/admin/feedback', destination: '/admin/website', permanent: false },
-      { source: '/admin/files', destination: '/admin/website', permanent: false },
-      { source: '/admin/translations', destination: '/admin/website', permanent: false },
-      { source: '/admin/seo', destination: '/admin/website', permanent: false },
+      // Redirect /admin and internal /admin-site paths on public hosts to the dedicated admin subdomain
+      { source: '/admin', missing: [adminHost], destination: `${adminOrigin}/dashboard`, permanent: false },
+      { source: '/admin/:path*', missing: [adminHost], destination: `${adminOrigin}/:path*`, permanent: false },
+      { source: '/admin-site', missing: [adminHost], destination: `${adminOrigin}/dashboard`, permanent: false },
+      { source: '/admin-site/:path*', missing: [adminHost], destination: `${adminOrigin}/dashboard`, permanent: false },
+
+      // Normalize legacy /admin/* and old section paths on the admin subdomain itself
+      { source: '/admin', has: [adminHost], destination: '/dashboard', permanent: false },
+      { source: '/admin/:path*', has: [adminHost], destination: '/:path*', permanent: false },
+      { source: '/itineraries', has: [adminHost], destination: '/packages', permanent: false },
+      { source: '/lodging', has: [adminHost], destination: '/hubs', permanent: false },
+      { source: '/activities', has: [adminHost], destination: '/hubs', permanent: false },
+      { source: '/feedback', has: [adminHost], destination: '/website', permanent: false },
+      { source: '/files', has: [adminHost], destination: '/website', permanent: false },
+      { source: '/translations', has: [adminHost], destination: '/website', permanent: false },
+      { source: '/seo', has: [adminHost], destination: '/website', permanent: false },
+
+      // Keep public storefront paths canonical on the main domain
+      {
+        source: '/:section(safaris|destinations|experiences|guide|journal|map|reviews|plan|contact|saved)',
+        has: [adminHost],
+        destination: `${storefrontOrigin}/:section`,
+        permanent: false,
+      },
+      {
+        source: '/:section(safaris|destinations|experiences|journal)/:rest*',
+        has: [adminHost],
+        destination: `${storefrontOrigin}/:section/:rest*`,
+        permanent: false,
+      },
     ]
   },
   async rewrites() {
@@ -44,9 +70,17 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: '/assets/:id(\\d{5,9}).webp', destination: '/api/photographs/:id' },
+        { source: '/', has: [adminHost], destination: '/admin-site/index.html' },
+        { source: '/index.txt', has: [adminHost], destination: '/admin-site/index.txt' },
         {
-          source: '/admin/:section(dashboard|inbox|packages|parks|hubs|media|website)',
-          destination: '/admin/:section.html',
+          source: '/:section(dashboard|inbox|packages|parks|hubs|media|website)',
+          has: [adminHost],
+          destination: '/admin-site/:section.html',
+        },
+        {
+          source: '/:section(dashboard|inbox|packages|parks|hubs|media|website).txt',
+          has: [adminHost],
+          destination: '/admin-site/:section.txt',
         },
       ],
     }
@@ -79,17 +113,18 @@ const nextConfig: NextConfig = {
     return [
       storefrontHeaders,
       {
-        source: '/admin/:path*',
+        source: '/:path*',
+        has: [adminHost],
         headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
-          {
-            key: 'Content-Security-Policy',
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-          },
         ],
+      },
+      {
+        source: '/admin-static/_next/static/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       ...assetHeaders,
     ]

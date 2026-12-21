@@ -23,7 +23,7 @@ import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { fieldClass } from '@/lib/adminApi'
+import { fieldClass, storefrontUrl } from '@/lib/adminApi'
 import type { EnquiryRecord, EnquiryStatus, NewsletterRecord } from '@/types/admin'
 
 interface InboxViewProps {
@@ -398,7 +398,7 @@ export function InboxView({
                     {selected.package_code && (
                       <Badge variant="outline" className="font-mono text-[11px]">
                         <a
-                          href={`/safaris/${selected.package_code.toLowerCase()}`}
+                          href={storefrontUrl(`/safaris/${selected.package_code.toLowerCase()}`)}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 hover:underline"

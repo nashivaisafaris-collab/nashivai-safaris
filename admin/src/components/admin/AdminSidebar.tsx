@@ -26,6 +26,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { storefrontUrl } from '@/lib/adminApi'
 import type { AdminSectionId } from '@/types/admin'
 
 interface AdminSidebarProps {
@@ -177,7 +178,7 @@ export function AdminSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="View Live Website" className="studio-press">
-              <a href="/" className="text-muted-foreground hover:text-foreground">
+              <a href={storefrontUrl('/')} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
                 <Globe className="size-4" />
                 <span className="group-data-[collapsible=icon]:hidden">View Live Website</span>
                 <ExternalLink className="ml-auto size-3.5 opacity-60 group-data-[collapsible=icon]:hidden" />

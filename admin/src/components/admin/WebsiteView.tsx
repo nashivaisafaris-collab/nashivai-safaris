@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { storefrontUrl } from '@/lib/adminApi'
 import type { AdminApiPayload } from '@/types/admin'
 import { ContactSettingsForm, FaqEditor } from './ContentEditors'
 import { ReviewsEditor } from './ReviewsEditor'
@@ -100,7 +101,7 @@ export function WebsiteView({ data, onSaved }: { data: AdminApiPayload; onSaved:
                             Edit
                           </Button>
                           <Button variant="ghost" size="sm" asChild>
-                            <a href={`/journal/${id.toLowerCase()}`} target="_blank" rel="noopener noreferrer">
+                            <a href={storefrontUrl(`/journal/${id.toLowerCase()}`)} target="_blank" rel="noopener noreferrer">
                               Read <ExternalLink className="size-3.5" />
                             </a>
                           </Button>

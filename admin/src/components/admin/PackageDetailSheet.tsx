@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { countryInfo } from '@/data/studioData'
-import { fieldClass } from '@/lib/adminApi'
+import { fieldClass, storefrontUrl } from '@/lib/adminApi'
 import type { PackageStatus, Trip } from '@/types/admin'
 import { JourneyEditor } from './GuidesView'
 import { PackageEditor } from './PackageEditor'
@@ -139,7 +139,7 @@ export function PackageDetailSheet({
           </div>
           {trip.status === 'published' && (
             <Button variant="outline" size="sm" className="studio-press" asChild>
-              <a href={`/safaris/${trip.id.toLowerCase()}`} target="_blank" rel="noopener noreferrer">
+              <a href={storefrontUrl(`/safaris/${trip.id.toLowerCase()}`)} target="_blank" rel="noopener noreferrer">
                 View live page
                 <ExternalLink className="size-3.5" />
               </a>

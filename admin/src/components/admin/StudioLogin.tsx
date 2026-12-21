@@ -5,6 +5,7 @@ import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { storefrontUrl } from '@/lib/adminApi'
 
 interface StudioLoginProps {
   passwordConfigured: boolean
@@ -123,7 +124,7 @@ export function StudioLogin({ passwordConfigured, onSuccess }: StudioLoginProps)
 
         <div className="text-center">
           <a
-            href="/"
+            href={storefrontUrl('/')}
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-3.5" />

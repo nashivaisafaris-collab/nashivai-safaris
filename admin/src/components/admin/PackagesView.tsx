@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { COUNTRIES, countryInfo } from '@/data/studioData'
-import { fieldClass } from '@/lib/adminApi'
+import { fieldClass, storefrontUrl } from '@/lib/adminApi'
 import type { PackageStatus, Trip } from '@/types/admin'
 import { PhotoField } from './GuidesView'
 
@@ -297,7 +297,7 @@ export function PackagesView({
                           </Button>
                           {trip.status === 'published' && (
                             <Button variant="ghost" size="icon" asChild className="size-8">
-                              <a href={`/safaris/${trip.id.toLowerCase()}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${trip.id}`}>
+                              <a href={storefrontUrl(`/safaris/${trip.id.toLowerCase()}`)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${trip.id}`}>
                                 <ExternalLink className="size-3.5" />
                               </a>
                             </Button>

@@ -1,6 +1,6 @@
 'use client'
 
-import { photoUrl } from '@/lib/adminApi'
+import { photoUrl, storefrontUrl } from '@/lib/adminApi'
 import { useMemo, useState } from 'react'
 import { ExternalLink, Globe, Search } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -153,7 +153,7 @@ export function DirectoryView({
               <CardFooter className="border-t pt-3">
                 {onEdit && <Button size="sm" variant="outline" onClick={() => onEdit(item.id)}>Edit guide</Button>}
                 <Button variant="ghost" size="sm" asChild className="ml-auto h-8 text-xs">
-                  <a href={item.publicPath} target="_blank" rel="noopener noreferrer">
+                  <a href={storefrontUrl(item.publicPath)} target="_blank" rel="noopener noreferrer">
                     View public page
                     <ExternalLink className="size-3.5" />
                   </a>

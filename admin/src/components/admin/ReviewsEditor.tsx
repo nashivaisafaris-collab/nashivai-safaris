@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { fieldClass } from '@/lib/adminApi'
+import { fieldClass, storefrontUrl } from '@/lib/adminApi'
 import type { ReviewRecord } from '@/types/admin'
 
 interface ReviewsEditorProps {
@@ -103,7 +103,7 @@ export function ReviewsEditor({ reviews, onSaved }: ReviewsEditorProps) {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="studio-press" asChild>
-              <a href="/reviews" target="_blank" rel="noreferrer">
+              <a href={storefrontUrl('/reviews')} target="_blank" rel="noreferrer">
                 View live page <ExternalLink className="size-3.5" />
               </a>
             </Button>

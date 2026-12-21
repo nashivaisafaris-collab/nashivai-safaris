@@ -23,6 +23,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/s
 import { Skeleton } from '@/components/ui/skeleton'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SECTION_META } from '@/data/studioData'
+import { storefrontUrl } from '@/lib/adminApi'
 import type { AdminApiPayload, AdminSectionId, PackageStatus, Trip } from '@/types/admin'
 
 const VALID_SECTIONS = new Set<AdminSectionId>(Object.keys(SECTION_META) as AdminSectionId[])
@@ -306,7 +307,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
                   {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
                 </Button>
                 <Button variant="outline" size="sm" asChild className="studio-press h-8 text-xs">
-                  <a href="/">
+                  <a href={storefrontUrl('/')} target="_blank" rel="noopener noreferrer">
                     Live site
                     <ExternalLink className="size-3.5" />
                   </a>

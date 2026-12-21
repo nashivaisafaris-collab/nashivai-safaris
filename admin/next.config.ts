@@ -1,9 +1,22 @@
 import type { NextConfig } from 'next'
 
 const isExport = process.env.NEXT_EXPORT === '1' || process.env.NODE_ENV === 'production'
+const isSubdomainBuild = process.env.ADMIN_SUBDOMAIN === '1' || process.env.VERCEL === '1'
+const storefrontOrigin =
+  process.env.NEXT_PUBLIC_STOREFRONT_ORIGIN ||
+  (isSubdomainBuild ? 'https://nashivaisafaris.com' : '')
 
 const nextConfig: NextConfig = {
-  basePath: '/admin',
+  ...(isSubdomainBuild
+    ? {
+        assetPrefix: '/admin-static',
+      }
+    : {
+        basePath: '/admin',
+      }),
+  env: {
+    NEXT_PUBLIC_STOREFRONT_ORIGIN: storefrontOrigin,
+  },
   outputFileTracingRoot: process.cwd(),
   images: { unoptimized: true },
   ...(isExport

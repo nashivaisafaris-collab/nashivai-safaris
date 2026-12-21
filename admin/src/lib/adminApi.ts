@@ -1,5 +1,12 @@
 import { useState } from 'react'
 
+const STOREFRONT_ORIGIN = (process.env.NEXT_PUBLIC_STOREFRONT_ORIGIN || '').replace(/\/$/, '')
+
+export function storefrontUrl(path = '/') {
+  const normalized = path.startsWith('/') ? path : '/' + path
+  return STOREFRONT_ORIGIN ? STOREFRONT_ORIGIN + normalized : normalized
+}
+
 export function photoUrl(id: number | string) {
   const version = [267, 274, 278, 284].includes(Number(id)) ? '?v=2' : ''
   return '/assets/' + id + '.webp' + version
