@@ -90,6 +90,7 @@ function render(scroll = true) {
   setupSubnavSpy()
   if (current === 'safaris') setupCountrySlider()
   if (current === 'map' && typeof setupSafariMap === 'function') setupSafariMap()
+  if (current === 'team') setupTeamGallery()
   if (dialog?.open) dialog.close()
 }
 function showMenu(lang) {

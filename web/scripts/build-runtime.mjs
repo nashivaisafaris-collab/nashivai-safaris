@@ -5,7 +5,7 @@ import { Script } from 'node:vm'
 
 const JS_FILES = [
   'icons', 'content', 'travel-data', 'experience-data', 'photography', 'guides', 'travel-guide',
-  'shared', 'components', 'experiences', 'countries', 'destinations', 'itineraries', 'views',
+  'shared', 'components', 'experiences', 'countries', 'destinations', 'itineraries', 'team', 'views',
   'planner', 'planner-submit', 'motion', 'footer-leaves', 'hero-trail', 'testing', 'navigation',
   'finder', 'route-data', 'journeys', 'seasonal', 'map-core', 'safari-map', 'safari-map-view',
   'review',

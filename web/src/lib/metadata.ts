@@ -29,7 +29,7 @@ export const STATIC_SLUGS: Record<string, [string, string]> = {
   compare: ['Compare Itineraries', 'Compare two African safari routes side by side.'],
   faq: ['Frequently Asked Questions', 'Answers on booking safaris, Kilimanjaro treks, Zanzibar beaches, and travel logistics.'],
   about: ['Our Story', 'Founded in Arusha in 2019 — private tailor-made safaris across six African countries.'],
-  team: ['Meet the Team', 'Meet the Arusha safari specialists and driver-guides behind your journey.'],
+  team: ['Meet the Team', 'Meet the founder, safari specialists and guides behind Nashivai Safaris. See how the team plans your route and leads your days in the bush.'],
   responsible: ['Responsible Travel', 'Community-led visits, conservation care, and respectful safari travel.'],
   groups: ['Group Departures', 'Join a small shared-group safari or trek departing from Arusha.'],
   booking: ['Booking & Cancellation Policy', 'Clear booking, deposit, and cancellation terms for Nashivai Safaris trips.'],

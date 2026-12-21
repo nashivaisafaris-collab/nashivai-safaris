@@ -113,7 +113,7 @@
   border-color: var(--forest);
   color: var(--forest-deep);
 }
-.routeCaption, .monthExplorer > small, .nightStay small, .fieldShots figcaption {
+.routeCaption, .monthExplorer > small, .nightStay small {
   font-size: 13px;
   line-height: 1.45;
   color: var(--text);
@@ -230,22 +230,6 @@
 .seasonMatch a.link {
   border-color: var(--sage-line);
 }
-.fieldShots {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 18px;
-}
-.fieldShots figure {
-  margin: 0;
-}
-.fieldShots .photo {
-  aspect-ratio: 1.16;
-  height: auto;
-  display: block;
-  margin-bottom: 8px;
-  border-radius: var(--r);
-}
 @media (max-width: 1150px) {
   .routeExplorer {
     grid-template-columns: 1fr;
@@ -256,7 +240,7 @@
   }
 }
 @media (max-width: 740px) {
-  .fieldShots, .wildlifeGuide {
+  .wildlifeGuide {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }

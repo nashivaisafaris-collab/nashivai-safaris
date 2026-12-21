@@ -135,33 +135,7 @@ function general(k) {
         ) +
         invite()
       )
-    case 'team':
-      return (
-        story(
-          206,
-          'Based in Arusha',
-          'Meet the Nashivai team',
-          'Our specialists help you decide how long to spend in each park and where to stay across East and Southern Africa. Share your interests and the pace you enjoy.',
-          'contact',
-          'Talk to our team',
-        )
-          .replace('<h2>', '<h1>')
-          .replace('</h2>', '</h1>') +
-        story(
-          228,
-          'On the road',
-          'Your driver-guide',
-          'A private guide can linger by a river, look for birds or pause for photographs. Talk through the next day together before you leave camp.',
-          'safaris',
-          'Explore trips',
-          true,
-        ) +
-        block('<h2>On the road with Nashivai</h2><div class="fieldShots">' +
-          map([[232, 'The team and the safari vehicle'], [14, 'Guests on safari'], [202, 'A view from the open roof']],
-            ([id, caption]) => '<figure>' + photo(id) + '<figcaption>' + caption + '</figcaption></figure>') +
-          '</div>') +
-        invite()
-      )
+    case 'team': return teamPage()
     case 'responsible':
       return (
         banner(
