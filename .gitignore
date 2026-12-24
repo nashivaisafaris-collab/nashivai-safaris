@@ -1,20 +1,12 @@
 node_modules/
+web/node_modules/
+web/.next/
+web/.data/
+web/next-env.d.ts
 .local/
 .env
 .env.*
 Nashivai Library/
 Design/
-public/admin-app/
-public/dist/
-public/**/*.br
-public/**/*.gz
-admin/.next/
-admin/out/
-admin/next-env.d.ts
-web/.next/
-web/public/
-web/database/
-web/src/generated/
-web/next-env.d.ts
 *.tsbuildinfo
 *.log

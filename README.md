@@ -1,45 +1,40 @@
 # Nashivai Safaris
 
-Private tailor-made safari platform and Studio CMS for **Nashivai Safaris** (Arusha, Tanzania) covering Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.
+Private African safaris platform and Specialist Studio, built with Next.js 15, React 19, and Tailwind CSS v4.
 
-## Architecture
+## Project Layout
 
-- **Public Storefront (`web/`)**: Next.js 15 App Router (SSR + React 19 + TypeScript, `output: 'standalone'`) with PostgreSQL-backed dynamic `<title>`, `<meta>`, and OpenGraph metadata per safari, park, experience, stay, guide, and journal article, plus instant client-side transitions and zero-waterfall hydration.
-- **Studio Admin (`admin/`)**: Next.js 15 App Router + React 19 + TypeScript + Tailwind v4 / shadcn Studio CMS exported to `public/admin-app/` with 7 sections (Overview, Enquiries & Notifications, Packages & Itineraries, Destinations & Africa Map, Experiences & Stays, Photo Library, Site & Content).
-- **API & Media Server (`server/`)**: Node 22 + Express 5 + PostgreSQL 17 (`api` container on internal port `5174`) with ETag-cached `/api/catalogue`, automatic cache invalidation on Admin edits, Brotli/Gzip response compression, local WebP photography + faststart MP4 films (`public/assets/`, `public/media/`), and parameterized SQL queries.
-- **Database (`database/`)**: PostgreSQL 17 with ordered SQL migrations (`001_local.sql` through `005_production_ops.sql`) and seed manifests (`archive.json`, `destinations.json`, `hubs.json`, `faq.json`, `photography.json`).
+- `web/` — Main Next.js application serving the public storefront (`nashivaisafaris.com`) and Specialist Studio (`/studio`, routed to `admin.nashivaisafaris.com` on Vercel).
+- `Dockerfile` & `compose.yaml` — Standalone Docker setup with persistent studio data storage on port `5173`.
 
-## Quick Start (Docker Compose)
-
-1. Generate the database secret once (kept in `.local/password`, gitignored):
-   ```bash
-   node server/init.mjs
-   ```
-2. Build and start all three services (`web` Next.js storefront, `api` Express + Admin Studio, and `db` PostgreSQL 17):
-   ```bash
-   docker compose up -d --build --wait
-   ```
-3. Open:
-   - Storefront (Next.js 15 SSR): `http://localhost:5173/`
-   - Safari Map: `http://localhost:5173/map`
-   - Trip Planner: `http://localhost:5173/plan`
-   - Nashivai Studio (Next.js 15 Admin): `http://localhost:5173/admin/dashboard`
-
-## Native Development
+## Local Development
 
 ```bash
-npm ci
-npm --prefix admin ci
-npm --prefix web ci
-npm run build:admin && npm run build:static
-npm run dev:api   # Terminal 1: starts PostgreSQL + Express API on :5174
-npm run dev:web   # Terminal 2: starts Next.js storefront dev server on :5173
+npm --prefix web install
+npm run dev
 ```
 
-## Scripts
+- Storefront: `http://localhost:3001`
+- Specialist Studio: `http://localhost:3001/studio`
 
-- `npm run up` — Initialize DB secret and build + start the full Docker stack (`db`, `api`, `web`).
-- `npm run build` — Build Admin Studio (`admin/`), pre-compress static assets, and build Storefront (`web/`).
-- `npm run build:web` — Compile storefront runtime and build Next.js 15 storefront (`web/`).
-- `npm run build:admin` — Typecheck and export Next.js 15 Admin Studio (`admin/`).
-- `npm run db:up` — Ensure `.local/password`, start PostgreSQL, and run migrations.
+## Production Build & Docker
+
+```bash
+npm run build
+npm run start
+```
+
+Or via Docker Compose:
+
+```bash
+npm run up
+```
+
+## Vercel Deployment
+
+- **Root Directory:** `web`
+- **Recommended Environment Variables:**
+  - `ADMIN_PASSWORD` — Required in Vercel to enable Studio sign-in on `admin.nashivaisafaris.com`
+  - `ADMIN_SESSION_SECRET` — Optional random 32+ character signing key for Studio session cookies
+  - `NEXT_PUBLIC_SITE_URL` — `https://nashivaisafaris.com`
+  - `NEXT_PUBLIC_ADMIN_HOST` — `admin.nashivaisafaris.com`

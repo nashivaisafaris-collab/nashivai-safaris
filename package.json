@@ -1,27 +1,17 @@
 {
- "name": "nashivai-safaris",
- "version": "1.0.0",
- "private": true,
- "type": "module",
- "scripts": {
-  "db:up": "node server/init.mjs && docker compose up -d --wait db && node server/migrate.mjs",
-  "build:admin": "npm --prefix admin run build",
-  "build:web": "npm --prefix web run build",
-  "build:static": "node server/compress-static.mjs",
-  "build": "npm run build:admin && npm run build:static && npm run build:web",
-  "start:api": "node server/site.mjs",
-  "start:web": "npm --prefix web run start",
-  "dev:api": "npm run db:up && npm run start:api",
-  "dev:web": "npm --prefix web run dev",
-  "up": "node server/init.mjs && docker compose up -d --build --wait",
-  "down": "docker compose down",
-  "db:stop": "docker compose stop db"
- },
- "engines": {
-  "node": ">=22"
- },
- "dependencies": {
-  "express": "^5.3.0",
-  "pg": "^8.23.1"
- }
+  "name": "nashivai-safaris",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix web run start",
+    "typecheck": "npm --prefix web run typecheck",
+    "up": "docker compose up -d --build --wait",
+    "down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

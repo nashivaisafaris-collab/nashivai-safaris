@@ -1,14 +1,20 @@
-import type { Metadata } from 'next'
-import { StorefrontPage } from '@/components/StorefrontPage'
-import { buildMeta } from '@/lib/metadata'
+import { Suspense } from 'react'
+import { AfricaAtlasClient } from '@/components/AfricaAtlasClient'
+import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = buildMeta(
-  'Safari Map',
-  'Interactive map of Africa showing every national park, crater, reserve, mountain, and island served by Nashivai Safaris.',
-)
-
-export default function SafariMapPage() {
-  return <StorefrontPage />
+export default function MapPage() {
+  const { parks, trips } = getCatalogue()
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-[calc(100dvh-76px)] items-center justify-center bg-[#EAE4DA] text-[14px] font-light text-[#867E74]">
+          Loading Safari Map…
+        </div>
+      }
+    >
+      <AfricaAtlasClient parks={parks} trips={trips} />
+    </Suspense>
+  )
 }

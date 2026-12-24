@@ -1,23 +1,59 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { StorefrontPage } from '@/components/StorefrontPage'
-import { GUIDE_TITLES, buildMeta } from '@/lib/metadata'
+import { TravelGuideTopicClient } from '@/components/TravelGuideTopicClient'
+import { getCatalogue } from '@/lib/store'
+import {
+  GUIDE_INTROS,
+  GUIDE_PAGES,
+  isGuideSlug,
+  isStandardGuideSlug,
+} from '@/lib/travelGuide'
 
 export const dynamic = 'force-dynamic'
 
-interface Props {
+export async function generateMetadata({
+  params,
+}: {
   params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const normalized = slug.toLowerCase()
+  if (!isGuideSlug(normalized)) {
+    return { title: 'Travel Guide · Nashivai Safaris' }
+  }
+
+  const meta = isStandardGuideSlug(normalized)
+    ? GUIDE_PAGES[normalized]
+    : GUIDE_INTROS[normalized]
+
+  return {
+    title: `${meta.title} · Travel Guide · Nashivai Safaris`,
+    description: meta.intro,
+  }
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export default async function GuideTopicPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = await params
-  const info = GUIDE_TITLES[slug.toLowerCase()]
-  if (!info) return buildMeta('Guide Not Found')
-  return buildMeta(info[0], info[1])
-}
+  const normalized = slug.toLowerCase()
+  if (!isGuideSlug(normalized)) {
+    notFound()
+  }
 
-export default async function GuideDetailPage({ params }: Props) {
-  const { slug } = await params
-  if (!Object.hasOwn(GUIDE_TITLES, slug.toLowerCase())) notFound()
-  return <StorefrontPage />
+  const { countries, trips, faq, contact } = getCatalogue()
+  const tanzania = countries.find((c) => c.id === 'tanzania')
+
+  return (
+    <TravelGuideTopicClient
+      key={normalized}
+      slug={normalized}
+      tanzaniaMonths={tanzania?.months || []}
+      trips={trips}
+      faq={faq}
+      contact={contact}
+    />
+  )
 }

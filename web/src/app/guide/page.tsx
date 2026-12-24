@@ -1,14 +1,12 @@
 import type { Metadata } from 'next'
-import { StorefrontPage } from '@/components/StorefrontPage'
-import { buildMeta } from '@/lib/metadata'
+import { TravelGuideIndex } from '@/components/TravelGuideIndex'
+import { GUIDE_INTROS } from '@/lib/travelGuide'
 
-export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = buildMeta(
-  'Travel Guide',
-  'Practical safari advice on seasons, flights, visas, packing lists, mountain equipment, and essentials from our Arusha team.',
-)
+export const metadata: Metadata = {
+  title: 'Travel Guide · Nashivai Safaris',
+  description: GUIDE_INTROS.guide.intro,
+}
 
 export default function GuidePage() {
-  return <StorefrontPage />
+  return <TravelGuideIndex />
 }

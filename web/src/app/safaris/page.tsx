@@ -1,14 +1,20 @@
-import type { Metadata } from 'next'
-import { StorefrontPage } from '@/components/StorefrontPage'
-import { buildMeta } from '@/lib/metadata'
+import { Suspense } from 'react'
+import { JourneysExplorer } from '@/components/JourneysExplorer'
+import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = buildMeta(
-  'Safari Packages',
-  'Browse private wildlife safaris, Great Migration routes, Kilimanjaro climbs, and Zanzibar beach holidays across East and Southern Africa.',
-)
-
 export default function SafarisPage() {
-  return <StorefrontPage />
+  const { trips } = getCatalogue()
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1320px] px-5 py-16 text-[14px] font-light text-[#867E74] sm:px-8 lg:px-10">
+          Loading {trips.length} safaris…
+        </div>
+      }
+    >
+      <JourneysExplorer trips={trips} />
+    </Suspense>
+  )
 }

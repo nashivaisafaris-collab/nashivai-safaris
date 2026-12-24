@@ -1,27 +1,274 @@
-@import '../styles/style.css';
-@import '../styles/hero.css';
-@import '../styles/components.css';
-@import '../styles/pages.css';
-@import '../styles/responsive.css';
-@import '../styles/phone.css';
-@import '../styles/compact.css';
-@import '../styles/local.css';
-@import '../styles/directory.css';
-@import '../styles/navigation.css';
-@import '../styles/panorama.css';
-@import '../styles/enhance.css';
-@import '../styles/finder.css';
-@import '../styles/journeys.css';
-@import '../styles/destinations.css';
-@import '../styles/safari-map.css';
-@import '../styles/hero-trail.css';
-@import '../styles/contact.css';
-@import '../styles/travel-guide.css';
-@import '../styles/experiences.css';
-@import '../styles/team.css';
-@import '../styles/responsible.css';
-@import '../styles/safari-map-mobile.css';
-@import '../styles/mobile-scale.css';
-@import '../styles/mobile-menu.css';
-@import '../styles/search-modal.css';
-@import '../styles/languages.css';
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+
+  --color-plaster: #F4F1EC;
+  --color-linen: #EAE4DA;
+  --color-paper: #FCFBF8;
+  --color-dusk: #1D1C19;
+  --color-dusk-elevated: #272521;
+  --color-ink: #262421;
+  --color-ink-secondary: #5E5850;
+  --color-ink-muted: #867E74;
+  --color-clay: #B87352;
+  --color-clay-hover: #9F5F41;
+  --color-olive: #6B7A5E;
+  --color-danger: #B84A39;
+}
+
+:root {
+  color-scheme: light;
+  --bg-plaster: #F4F1EC;
+  --bg-linen: #EAE4DA;
+  --bg-paper: #FCFBF8;
+  --bg-dusk: #1D1C19;
+
+  --hairline: rgba(43, 41, 38, 0.12);
+  --hairline-hover: rgba(43, 41, 38, 0.26);
+  --hairline-dusk: rgba(244, 241, 236, 0.14);
+
+  --ink-primary: #262421;
+  --ink-secondary: #5E5850;
+  --ink-muted: #867E74;
+
+  --clay: #B87352;
+  --clay-hover: #9F5F41;
+  --clay-tint: rgba(184, 115, 82, 0.1);
+  --olive: #6B7A5E;
+  --danger: #B84A39;
+
+  /* Emil Kowalski Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  background-color: var(--bg-plaster);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Press Feedback (Emil Kowalski Discipline) */
+.tactile {
+  transition: transform 160ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Pointer-fine hover enhancements only (never sticky hover on touch) */
+.editorial-img {
+  transition: transform 520ms var(--ease-out);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorial-card:hover .editorial-img {
+    transform: scale(1.03);
+  }
+
+  .hover-hairline:hover {
+    border-color: var(--hairline-hover);
+  }
+
+  .editorial-link:hover {
+    color: var(--clay);
+  }
+}
+
+/* Editorial clip-path image reveal (subtle, never blanks out large sections) */
+.clip-reveal {
+  opacity: 0.01;
+  clip-path: inset(0 0 14% 0);
+  transform: translateY(10px);
+  transition: clip-path 560ms var(--ease-out), opacity 420ms var(--ease-out), transform 560ms var(--ease-out);
+}
+
+.clip-reveal[data-visible="true"] {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translateY(0);
+}
+
+/* Interruptible Drawer & Overlay Transitions (CSS transitions, RTL-safe) */
+.sanctuary-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out), visibility 0s linear 220ms;
+}
+
+.sanctuary-backdrop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 220ms var(--ease-out), visibility 0s linear 0s;
+}
+
+.sanctuary-drawer-right {
+  transform: translateX(100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 320ms var(--ease-drawer), opacity 200ms ease, visibility 0s linear 320ms;
+  will-change: transform;
+}
+
+[dir="rtl"] .sanctuary-drawer-right {
+  transform: translateX(-100%);
+}
+
+.sanctuary-drawer-right[data-open="true"] {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 320ms var(--ease-drawer), opacity 200ms ease, visibility 0s linear 0s;
+}
+
+.sanctuary-sheet-top {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.985);
+  transform-origin: top center;
+  transition: transform 220ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s linear 220ms;
+  will-change: transform, opacity;
+}
+
+.sanctuary-sheet-top[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition: transform 220ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s linear 0s;
+}
+
+.sanctuary-modal {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.96);
+  transform-origin: center center;
+  transition: transform 220ms var(--ease-out), opacity 190ms var(--ease-out), visibility 0s linear 220ms;
+  will-change: transform, opacity;
+}
+
+.sanctuary-modal[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+  transition: transform 220ms var(--ease-out), opacity 190ms var(--ease-out), visibility 0s linear 0s;
+}
+
+/* Smooth interruptible accordion */
+.accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms var(--ease-out), opacity 190ms ease;
+}
+
+.accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Interruptible Toast Transition */
+.sanctuary-toast {
+  transition: transform 260ms var(--ease-out), opacity 220ms ease;
+}
+
+/* Subtle warm stone scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(43, 41, 38, 0.18);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(43, 41, 38, 0.32);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tactile,
+  .editorial-img,
+  .clip-reveal,
+  .sanctuary-backdrop,
+  .sanctuary-drawer-right,
+  .sanctuary-sheet-top,
+  .sanctuary-modal,
+  .accordion-content,
+  .sanctuary-toast {
+    transition-duration: 1ms !important;
+  }
+
+  .clip-reveal {
+    clip-path: inset(0 0 0 0) !important;
+  }
+
+  .tactile:active:not(:disabled) {
+    transform: none !important;
+  }
+}
