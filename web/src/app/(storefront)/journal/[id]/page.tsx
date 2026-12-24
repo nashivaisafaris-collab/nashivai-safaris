@@ -2,20 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react/dist/ssr'
 import { TripCard } from '@/components/TripCard'
-import { assetPath } from '@/lib/format'
 import { getCatalogue } from '@/lib/store'
+import { getJournalCoverSrc } from '@/lib/travelGuide'
 import type { Article, Trip } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
-const ARTICLE_PHOTO_OVERRIDES: Record<string, string> = {
-  A04: '/assets/travel/packing.webp',
-  A08: '/assets/travel/entry.webp',
-  A10: '/assets/travel/photographer.webp',
-}
-
 function getArticleHeroImage(article: Pick<Article, 'id' | 'pic'>): string {
-  return ARTICLE_PHOTO_OVERRIDES[article.id.toUpperCase()] ?? assetPath(article.pic)
+  return getJournalCoverSrc(article.id, article.pic)
 }
 
 function pickRelatedTrips(article: Article, trips: Trip[]): Trip[] {

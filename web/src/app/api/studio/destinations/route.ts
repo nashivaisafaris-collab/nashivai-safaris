@@ -1,6 +1,18 @@
 import { NextResponse } from 'next/server'
 import { createDestination } from '@/lib/store'
+import { isSafeMediaUrl } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
+import type { PicRef } from '@/lib/types'
+
+function parsePic(value: unknown): PicRef | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (/^\d+$/.test(trimmed)) return Number(trimmed)
+    if (isSafeMediaUrl(trimmed)) return trimmed
+  }
+  return undefined
+}
 
 export async function POST(req: Request) {
   const denied = await requireStudioApiAuth()
@@ -25,6 +37,7 @@ export async function POST(req: Request) {
       notes: typeof body?.notes === 'string' ? body.notes : '',
       lat,
       lng,
+      pic: parsePic(body?.pic),
     })
     return NextResponse.json(created, { status: 201 })
   } catch {

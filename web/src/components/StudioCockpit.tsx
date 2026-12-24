@@ -9,6 +9,7 @@ import {
   Checks,
   Compass,
   EnvelopeSimple,
+  FilmStrip,
   Globe,
   Images,
   List,
@@ -21,11 +22,26 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { formatDateShort } from '@/lib/format'
-import type { ContactInfo, Destination, Enquiry, Review, StudioPayload, Trip } from '@/lib/types'
+import type {
+  Article,
+  ContactInfo,
+  Destination,
+  Enquiry,
+  FaqItem,
+  HeroSlide,
+  HomeContent,
+  HubItem,
+  MediaAssetItem,
+  NewsletterSignup,
+  Review,
+  StudioPayload,
+  Trip,
+} from '@/lib/types'
 import { StudioAtlasEditor } from './studio/StudioAtlasEditor'
 import { StudioEnquiries } from './studio/StudioEnquiries'
+import { StudioHomepage } from './studio/StudioHomepage'
 import { StudioHubs } from './studio/StudioHubs'
-import { collectUniquePhotos, StudioMedia } from './studio/StudioMedia'
+import { buildPhotoChoices, collectUniquePhotos, StudioMedia } from './studio/StudioMedia'
 import { StudioOverview, type StudioSectionId } from './studio/StudioOverview'
 import { StudioPackages } from './studio/StudioPackages'
 import { StudioWebsiteContent, type WebsiteTabId } from './studio/StudioWebsiteContent'
@@ -37,7 +53,7 @@ const SECTION_META: Record<
 > = {
   dashboard: {
     title: 'Overview',
-    subtitle: 'Enquiries, packages, and live safari metrics.',
+    subtitle: 'Enquiries, packages, homepage videos, and live safari metrics.',
     group: 'Operations',
   },
   inbox: {
@@ -47,22 +63,27 @@ const SECTION_META: Record<
   },
   packages: {
     title: 'Packages',
-    subtitle: 'Safaris, rates, route maps, and live publishing status.',
+    subtitle: 'Create, edit, publish, or remove safaris, rates, photos, and route maps.',
     group: 'Catalogue',
   },
   parks: {
     title: 'Destinations',
-    subtitle: 'National parks, reserves, and interactive map pins.',
+    subtitle: 'National parks, map pins, and 12-month country seasonal guides.',
     group: 'Catalogue',
   },
   hubs: {
     title: 'Experiences & Stays',
-    subtitle: 'Safari activities, camps, and stay styles.',
+    subtitle: 'Create and edit safari activities, camps, and stay styles.',
     group: 'Catalogue',
   },
+  homepage: {
+    title: 'Homepage & Videos',
+    subtitle: 'Manage hero cinema videos, headline, featured safaris, brand story, and footer slider.',
+    group: 'Site',
+  },
   media: {
-    title: 'Photos',
-    subtitle: 'Browse and inspect photography used across the site.',
+    title: 'Videos & Photos',
+    subtitle: 'Upload MP4/WebM reels or images and inspect every asset used on the site.',
     group: 'Site',
   },
   website: {
@@ -94,7 +115,8 @@ const NAV_GROUPS: {
   {
     label: 'Site',
     items: [
-      { id: 'media', title: 'Photos', icon: Images },
+      { id: 'homepage', title: 'Homepage & Videos', icon: FilmStrip },
+      { id: 'media', title: 'Videos & Photos', icon: Images },
       { id: 'website', title: 'Site & Content', icon: Globe },
     ],
   },
@@ -158,9 +180,9 @@ export function StudioCockpit({
       if (!res.ok) throw new Error('Refresh failed')
       const fresh = (await res.json()) as StudioPayload
       setData(fresh)
-      toast({ title: 'Studio synced with live store', tone: 'info' })
+      toast({ title: 'Admin synced with live store', tone: 'info' })
     } catch {
-      toast({ title: 'Could not refresh studio data', tone: 'error' })
+      toast({ title: 'Could not refresh admin data', tone: 'error' })
     } finally {
       setRefreshing(false)
     }
@@ -177,6 +199,11 @@ export function StudioCockpit({
   const unreadCount = unreadEnquiries.length + unreadNewsletter.length
   const totalInboxCount = data.enquiries.length + data.newsletter.length
   const uniquePhotoCount = useMemo(() => collectUniquePhotos(data).length, [data])
+  const photoChoices = useMemo(() => buildPhotoChoices(data), [data])
+  const videoCount = useMemo(
+    () => data.mediaLibrary.filter((m) => m.kind === 'video').length,
+    [data.mediaLibrary],
+  )
 
   const notificationItems = useMemo(() => {
     const enquiryNotifs = unreadEnquiries.map((e) => ({
@@ -243,7 +270,7 @@ export function StudioCockpit({
   }, [])
 
   const markAllEnquiriesRead = async () => {
-    if (unreadEnquiries.length === 0 || markingAllRead) return
+    if (unreadCount === 0 || markingAllRead) return
     setMarkingAllRead(true)
     try {
       const updated = await Promise.all(
@@ -256,12 +283,22 @@ export function StudioCockpit({
           return res.ok ? ((await res.json()) as Enquiry) : enq
         }),
       )
+      let nextNews = data.newsletter
+      if (unreadNewsletter.length > 0) {
+        const res = await fetch('/api/studio/newsletter', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        })
+        if (res.ok) nextNews = (await res.json()) as NewsletterSignup[]
+      }
       const byId = new Map(updated.map((u) => [u.id, u]))
       setData((prev) => ({
         ...prev,
         enquiries: prev.enquiries.map((e) => byId.get(e.id) || e),
+        newsletter: nextNews,
       }))
-      toast({ title: 'All unread enquiries marked read', tone: 'success' })
+      toast({ title: 'All unread notifications marked read', tone: 'success' })
     } catch {
       toast({ title: 'Could not update read status', tone: 'error' })
     } finally {
@@ -269,69 +306,161 @@ export function StudioCockpit({
     }
   }
 
-  const handleEnquiryUpdated = (updated: Enquiry) => {
+  /* State handlers */
+  const handleEnquiryUpdated = (updated: Enquiry) =>
     setData((prev) => ({
       ...prev,
       enquiries: prev.enquiries.map((e) => (e.id === updated.id ? updated : e)),
     }))
-  }
 
-  const handleEnquiryDeleted = (id: string) => {
+  const handleEnquiryDeleted = (id: string) =>
+    setData((prev) => ({ ...prev, enquiries: prev.enquiries.filter((e) => e.id !== id) }))
+
+  const handleNewsletterUpdated = (list: NewsletterSignup[]) =>
+    setData((prev) => ({ ...prev, newsletter: list }))
+
+  const handleNewsletterDeleted = (email: string) =>
     setData((prev) => ({
       ...prev,
-      enquiries: prev.enquiries.filter((e) => e.id !== id),
+      newsletter: prev.newsletter.filter((n) => n.email !== email),
     }))
-  }
 
-  const handleTripUpdated = (updated: Trip) => {
+  const handleTripCreated = (created: Trip) =>
+    setData((prev) => {
+      const allTrips = [created, ...prev.allTrips]
+      return { ...prev, allTrips, trips: allTrips.filter((t) => t.status === 'published') }
+    })
+
+  const handleTripUpdated = (updated: Trip) =>
     setData((prev) => {
       const allTrips = prev.allTrips.map((t) => (t.id === updated.id ? updated : t))
-      return {
-        ...prev,
-        allTrips,
-        trips: allTrips.filter((t) => t.status === 'published'),
-      }
+      return { ...prev, allTrips, trips: allTrips.filter((t) => t.status === 'published') }
     })
-  }
 
-  const handleParkUpdated = (updated: Destination) => {
+  const handleTripDeleted = (code: string) =>
+    setData((prev) => {
+      const allTrips = prev.allTrips.filter((t) => t.id.toUpperCase() !== code.toUpperCase())
+      return { ...prev, allTrips, trips: allTrips.filter((t) => t.status === 'published') }
+    })
+
+  const handleDestinationUpdated = (updated: Destination) =>
+    setData((prev) => {
+      const isCountry = Array.isArray(updated.months) && updated.months.length > 0
+      return isCountry
+        ? { ...prev, countries: prev.countries.map((c) => (c.id === updated.id ? updated : c)) }
+        : { ...prev, parks: prev.parks.map((p) => (p.id === updated.id ? updated : p)) }
+    })
+
+  const handleParkCreated = (created: Destination) =>
+    setData((prev) => ({ ...prev, parks: [...prev.parks, created] }))
+
+  const handleParkDeleted = (id: string) =>
+    setData((prev) => ({ ...prev, parks: prev.parks.filter((p) => p.id !== id) }))
+
+  const handleHubCreated = (kind: 'experiences' | 'stays', item: HubItem) =>
+    setData((prev) => ({ ...prev, [kind]: [...prev[kind], item] }))
+
+  const handleHubUpdated = (kind: 'experiences' | 'stays', item: HubItem) =>
     setData((prev) => ({
       ...prev,
-      parks: prev.parks.map((p) => (p.id === updated.id ? updated : p)),
+      [kind]: prev[kind].map((x) => (x.id === item.id ? item : x)),
     }))
-  }
 
-  const handleParkCreated = (created: Destination) => {
+  const handleHubDeleted = (kind: 'experiences' | 'stays', id: string) =>
+    setData((prev) => ({ ...prev, [kind]: prev[kind].filter((x) => x.id !== id) }))
+
+  const handleHomeUpdated = (res: {
+    homeContent: HomeContent
+    heroSlides: HeroSlide[]
+    allHeroSlides: HeroSlide[]
+  }) =>
     setData((prev) => ({
       ...prev,
-      parks: [...prev.parks, created],
+      homeContent: res.homeContent,
+      heroSlides: res.heroSlides,
+      allHeroSlides: res.allHeroSlides,
     }))
+
+  const handleMediaCreated = (asset: MediaAssetItem) =>
+    setData((prev) => ({ ...prev, mediaLibrary: [asset, ...prev.mediaLibrary] }))
+
+  const handleMediaDeleted = (id: string) =>
+    setData((prev) => ({
+      ...prev,
+      mediaLibrary: prev.mediaLibrary.filter((m) => m.id !== id),
+    }))
+
+  const handleAddVideoToHero = async (video: MediaAssetItem) => {
+    const nextSlide: HeroSlide = {
+      id: `slide-${Date.now()}`,
+      label: video.label.split('(')[0].trim() || 'New Scene',
+      location: video.label.split('(')[0].trim() || 'East Africa',
+      coords: '',
+      video: video.url,
+      videoMobile: video.mobileUrl || '',
+      poster: video.poster || '/assets/72.webp',
+      pic: 72,
+      kicker: 'Private African safaris',
+      headline: '',
+      description: '',
+      enabled: true,
+    }
+    const nextSlides = [...data.allHeroSlides, nextSlide]
+    try {
+      const res = await fetch('/api/studio/home', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ heroSlides: nextSlides }),
+      })
+      if (!res.ok) throw new Error('Failed')
+      const json = await res.json()
+      handleHomeUpdated(json)
+      setSection('homepage')
+      toast({
+        title: `Added "${nextSlide.label}" to Homepage Hero`,
+        description: 'Reorder or edit labels in Homepage & Videos.',
+        tone: 'success',
+      })
+    } catch {
+      toast({ title: 'Could not add video to hero', tone: 'error' })
+    }
   }
 
-  const handleReviewCreated = (created: Review) => {
+  const handleArticleCreated = (created: Article) =>
+    setData((prev) => ({ ...prev, articles: [created, ...prev.articles] }))
+
+  const handleArticleUpdated = (updated: Article) =>
+    setData((prev) => ({
+      ...prev,
+      articles: prev.articles.map((a) => (a.id === updated.id ? updated : a)),
+    }))
+
+  const handleArticleDeleted = (id: string) =>
+    setData((prev) => ({ ...prev, articles: prev.articles.filter((a) => a.id !== id) }))
+
+  const handleFaqsUpdated = (faqs: FaqItem[]) =>
+    setData((prev) => ({ ...prev, faq: faqs }))
+
+  const handleReviewCreated = (created: Review) =>
     setData((prev) => {
       const allReviews = [created, ...prev.allReviews]
       return { ...prev, allReviews, reviews: allReviews.filter((r) => r.published) }
     })
-  }
 
-  const handleReviewUpdated = (updated: Review) => {
+  const handleReviewUpdated = (updated: Review) =>
     setData((prev) => {
       const allReviews = prev.allReviews.map((r) => (r.id === updated.id ? updated : r))
       return { ...prev, allReviews, reviews: allReviews.filter((r) => r.published) }
     })
-  }
 
-  const handleReviewDeleted = (id: string) => {
+  const handleReviewDeleted = (id: string) =>
     setData((prev) => {
       const allReviews = prev.allReviews.filter((r) => r.id !== id)
       return { ...prev, allReviews, reviews: allReviews.filter((r) => r.published) }
     })
-  }
 
-  const handleContactUpdated = (contact: ContactInfo) => {
+  const handleContactUpdated = (contact: ContactInfo) =>
     setData((prev) => ({ ...prev, contact }))
-  }
 
   function badgeFor(id: StudioSectionId): { label: string; highlight: boolean } | null {
     if (id === 'inbox') {
@@ -341,7 +470,8 @@ export function StudioCockpit({
     }
     if (id === 'packages') return { label: String(data.allTrips.length), highlight: false }
     if (id === 'parks') return { label: String(data.parks.length), highlight: false }
-    if (id === 'media') return { label: String(uniquePhotoCount), highlight: false }
+    if (id === 'homepage') return { label: `${data.heroSlides.length} reels`, highlight: false }
+    if (id === 'media') return { label: String(videoCount + uniquePhotoCount), highlight: false }
     return null
   }
 
@@ -349,7 +479,6 @@ export function StudioCockpit({
 
   const renderSidebarBody = (collapsed: boolean) => (
     <>
-      {/* Brand Crest Header */}
       <div
         className={`flex h-14 shrink-0 items-center border-b border-[rgba(43,41,38,0.12)] ${
           collapsed ? 'justify-center px-2' : 'px-4'
@@ -358,7 +487,7 @@ export function StudioCockpit({
         <button
           type="button"
           onClick={() => navigateSection('dashboard')}
-          title="Nashivai Studio"
+          title="Nashivai Admin"
           className={`tactile flex items-center rounded-[4px] text-left hover:bg-[#EAE4DA]/55 ${
             collapsed ? 'h-10 w-10 justify-center' : 'w-full gap-2.5 px-1.5 py-1'
           }`}
@@ -373,19 +502,18 @@ export function StudioCockpit({
           {!collapsed && (
             <span className="min-w-0 flex-1 leading-tight">
               <span className="block truncate font-editorial text-[19px] font-normal tracking-[0.01em] text-[#262421]">
-                Nashivai Studio
+                Nashivai Admin
               </span>
               <span className="block truncate text-[11px] font-light text-[#867E74]">
-                Arusha, Tanzania
+                Arusha, Tanzania · CMS
               </span>
             </span>
           )}
         </button>
       </div>
 
-      {/* Grouped Navigation */}
       <nav
-        aria-label="Studio sections"
+        aria-label="Admin sections"
         className={`flex-1 overflow-y-auto py-3 ${collapsed ? 'px-2' : 'px-3'}`}
       >
         {NAV_GROUPS.map((group, groupIdx) => (
@@ -416,13 +544,7 @@ export function StudioCockpit({
                       type="button"
                       onClick={() => navigateSection(item.id)}
                       aria-current={active ? 'page' : undefined}
-                      title={
-                        collapsed
-                          ? item.id === 'inbox' && unreadCount > 0
-                            ? `${item.title} (${unreadCount} unread)`
-                            : item.title
-                          : undefined
-                      }
+                      title={collapsed ? item.title : undefined}
                       className={`tactile relative flex w-full items-center rounded-[4px] text-[13px] transition-colors duration-150 ${
                         collapsed
                           ? 'h-10 justify-center px-0'
@@ -475,7 +597,6 @@ export function StudioCockpit({
         ))}
       </nav>
 
-      {/* Pinned Footer */}
       <div
         className={`mt-auto shrink-0 border-t border-[rgba(43,41,38,0.12)] py-3 ${
           collapsed ? 'px-2' : 'px-3'
@@ -483,6 +604,8 @@ export function StudioCockpit({
       >
         <a
           href={storefrontHref}
+          target="_blank"
+          rel="noopener noreferrer"
           title={collapsed ? 'View live site' : undefined}
           className={`tactile flex items-center rounded-[4px] text-[13px] font-light text-[#5E5850] hover:bg-[#F4F1EC] hover:text-[#262421] ${
             collapsed ? 'h-10 justify-center px-0' : 'gap-2.5 px-2.5 py-2'
@@ -502,9 +625,8 @@ export function StudioCockpit({
 
   return (
     <div className="flex min-h-dvh bg-[#F4F1EC] text-[#262421]">
-      {/* Desktop Collapsible Left Sidebar */}
       <aside
-        aria-label="Studio sidebar"
+        aria-label="Admin sidebar"
         className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] transition-[width] duration-220 ease-[cubic-bezier(0.23,1,0.32,1)] lg:flex ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
@@ -512,12 +634,11 @@ export function StudioCockpit({
         {renderSidebarBody(sidebarCollapsed)}
       </aside>
 
-      {/* Mobile Slide-Over Sidebar Drawer */}
       <div
         role="dialog"
         aria-modal={mobileNavOpen}
         aria-hidden={!mobileNavOpen}
-        aria-label="Studio mobile navigation"
+        aria-label="Admin mobile navigation"
         className={`fixed inset-0 z-[70] flex lg:hidden ${
           mobileNavOpen ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
@@ -544,22 +665,17 @@ export function StudioCockpit({
         </aside>
       </div>
 
-      {/* Main Studio Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sticky Studio Top Header */}
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2.5 border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]/92 px-4 backdrop-blur-md lg:px-6">
-          {/* Desktop collapse toggle */}
           <button
             type="button"
             onClick={() => setSidebarCollapsed((prev) => !prev)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="tactile hidden h-8 w-8 items-center justify-center rounded-[3px] text-[#5E5850] hover:bg-[#EAE4DA]/75 hover:text-[#262421] lg:inline-flex"
           >
             <SidebarSimple size={17} weight="light" />
           </button>
 
-          {/* Mobile menu button */}
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
@@ -571,31 +687,26 @@ export function StudioCockpit({
 
           <span aria-hidden="true" className="h-4 w-px bg-[rgba(43,41,38,0.14)]" />
 
-          {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
             <button
               type="button"
               onClick={() => navigateSection('dashboard')}
               className="hidden font-light text-[#867E74] hover:text-[#262421] sm:inline"
             >
-              Studio
+              Admin
             </button>
             <CaretRight size={11} className="hidden shrink-0 text-[#867E74] sm:inline" />
             <span className="truncate font-medium text-[#262421]">{meta.title}</span>
           </nav>
 
-          {/* Right Controls: Notifications + Sync + Live Site */}
           <div className="ml-auto flex items-center gap-1.5">
-            {/* Notifications Bell Popover */}
             <div ref={notifRef} className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((prev) => !prev)}
                 aria-expanded={notifOpen}
                 aria-haspopup="dialog"
-                aria-label={
-                  unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'
-                }
+                aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
                 className="tactile relative flex h-8 w-8 items-center justify-center rounded-[3px] text-[#5E5850] hover:bg-[#EAE4DA]/75 hover:text-[#262421]"
               >
                 <Bell size={17} weight={notifOpen ? 'regular' : 'light'} />
@@ -608,7 +719,7 @@ export function StudioCockpit({
 
               <div
                 role="dialog"
-                aria-label="Studio notifications"
+                aria-label="Admin notifications"
                 className={`absolute top-[calc(100%+8px)] right-0 z-50 w-[min(340px,calc(100vw-24px))] origin-top-right rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] shadow-[0_18px_44px_rgba(29,28,25,0.16)] transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   notifOpen
                     ? 'visible scale-100 opacity-100'
@@ -619,7 +730,7 @@ export function StudioCockpit({
                   <span className="text-[12px] font-medium text-[#262421]">
                     Notifications {unreadCount > 0 ? `(${unreadCount})` : ''}
                   </span>
-                  {unreadEnquiries.length > 0 && (
+                  {unreadCount > 0 && (
                     <button
                       type="button"
                       disabled={markingAllRead}
@@ -648,7 +759,7 @@ export function StudioCockpit({
                             item.type === 'newsletter' ? 'newsletter' : 'enquiries',
                           )
                         }
-                        className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left transition-colors duration-150 hover:bg-[#F4F1EC]"
+                        className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[#F4F1EC]"
                       >
                         <span
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] ${
@@ -693,21 +804,21 @@ export function StudioCockpit({
               </div>
             </div>
 
-            {/* Sync / Refresh Button */}
             <button
               type="button"
               onClick={refreshAll}
               disabled={refreshing}
-              aria-label="Sync studio data"
+              aria-label="Sync admin data"
               title="Sync with live store"
               className="tactile flex h-8 w-8 items-center justify-center rounded-[3px] text-[#5E5850] hover:bg-[#EAE4DA]/75 hover:text-[#262421] disabled:opacity-50"
             >
               <ArrowCounterClockwise size={16} className={refreshing ? 'animate-spin' : ''} />
             </button>
 
-            {/* Live Site Button */}
             <a
               href={storefrontHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className="tactile inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 text-[12px] font-normal text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
             >
               <span>Live site</span>
@@ -718,8 +829,8 @@ export function StudioCockpit({
               <button
                 type="button"
                 onClick={onSignOut}
-                title="Sign out of Studio"
-                aria-label="Sign out of Studio"
+                title="Sign out of Admin"
+                aria-label="Sign out of Admin"
                 className="tactile flex h-8 w-8 items-center justify-center rounded-[3px] text-[#5E5850] hover:bg-[#EAE4DA]/75 hover:text-[#B84A39]"
               >
                 <SignOut size={16} />
@@ -728,9 +839,7 @@ export function StudioCockpit({
           </div>
         </header>
 
-        {/* Workspace Main Body */}
         <main className="mx-auto flex w-full max-w-[1360px] min-w-0 flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-          {/* Section Header */}
           <div className="border-b border-[rgba(43,41,38,0.1)] pb-4">
             <h1 className="font-editorial text-[32px] font-light leading-tight text-[#262421]">
               {meta.title}
@@ -738,31 +847,44 @@ export function StudioCockpit({
             <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">{meta.subtitle}</p>
           </div>
 
-          {/* Active Section Workspace */}
           {section === 'dashboard' && (
-            <StudioOverview
-              data={data}
-              onNavigate={navigateSection}
-              onOpenInbox={openInbox}
-            />
+            <StudioOverview data={data} onNavigate={navigateSection} onOpenInbox={openInbox} />
           )}
 
           {section === 'inbox' && (
             <StudioEnquiries
               enquiries={data.enquiries}
               newsletter={data.newsletter}
+              storefrontHref={storefrontHref}
               initialEnquiryId={pendingEnquiryId}
               initialTab={pendingInboxTab}
               onClearInitial={clearPendingInbox}
               onUpdated={handleEnquiryUpdated}
               onDeleted={handleEnquiryDeleted}
+              onNewsletterUpdated={handleNewsletterUpdated}
+              onNewsletterDeleted={handleNewsletterDeleted}
+            />
+          )}
+
+          {section === 'homepage' && (
+            <StudioHomepage
+              data={data}
+              photoChoices={photoChoices}
+              storefrontHref={storefrontHref}
+              onHomeUpdated={handleHomeUpdated}
+              onMediaCreated={handleMediaCreated}
             />
           )}
 
           {section === 'packages' && (
             <StudioPackages
               trips={data.allTrips}
+              photoChoices={photoChoices}
+              storefrontHref={storefrontHref}
+              onCreated={handleTripCreated}
               onUpdated={handleTripUpdated}
+              onDeleted={handleTripDeleted}
+              onMediaCreated={handleMediaCreated}
               initialEditCode={pendingPackageCode}
               onClearInitialEdit={clearPendingPackage}
             />
@@ -771,8 +893,13 @@ export function StudioCockpit({
           {section === 'parks' && (
             <StudioAtlasEditor
               parks={data.parks}
-              onUpdated={handleParkUpdated}
+              countries={data.countries}
+              photoChoices={photoChoices}
+              storefrontHref={storefrontHref}
+              onUpdated={handleDestinationUpdated}
               onCreated={handleParkCreated}
+              onDeleted={handleParkDeleted}
+              onMediaCreated={handleMediaCreated}
             />
           )}
 
@@ -781,23 +908,43 @@ export function StudioCockpit({
               experiences={data.experiences}
               stays={data.stays}
               trips={data.allTrips}
+              photoChoices={photoChoices}
+              storefrontHref={storefrontHref}
               onInspectPackage={inspectPackage}
+              onCreated={handleHubCreated}
+              onUpdated={handleHubUpdated}
+              onDeleted={handleHubDeleted}
+              onMediaCreated={handleMediaCreated}
             />
           )}
 
           {section === 'media' && (
-            <StudioMedia data={data} onInspectPackage={inspectPackage} />
+            <StudioMedia
+              data={data}
+              storefrontHref={storefrontHref}
+              onInspectPackage={inspectPackage}
+              onMediaCreated={handleMediaCreated}
+              onMediaDeleted={handleMediaDeleted}
+              onAddVideoToHero={handleAddVideoToHero}
+            />
           )}
 
           {section === 'website' && (
             <StudioWebsiteContent
               data={data}
+              photoChoices={photoChoices}
+              storefrontHref={storefrontHref}
               initialTab={websiteTab}
               onTabChange={setWebsiteTab}
               onContactUpdated={handleContactUpdated}
               onReviewCreated={handleReviewCreated}
               onReviewUpdated={handleReviewUpdated}
               onReviewDeleted={handleReviewDeleted}
+              onArticleCreated={handleArticleCreated}
+              onArticleUpdated={handleArticleUpdated}
+              onArticleDeleted={handleArticleDeleted}
+              onFaqsUpdated={handleFaqsUpdated}
+              onMediaCreated={handleMediaCreated}
             />
           )}
         </main>

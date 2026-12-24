@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 import {
   ArrowUpRight,
   Check,
@@ -21,15 +20,19 @@ import { COUNTRY_NAMES } from '@/lib/africaMap'
 import { formatDateShort } from '@/lib/format'
 import type { Enquiry, EnquiryStatus, NewsletterSignup } from '@/lib/types'
 import { useToast } from '../ToastProvider'
+import { liveSiteUrl } from './studioHelpers'
 
 interface StudioEnquiriesProps {
   enquiries: Enquiry[]
   newsletter: NewsletterSignup[]
+  storefrontHref: string
   initialEnquiryId?: string | null
   initialTab?: 'enquiries' | 'newsletter'
   onClearInitial?: () => void
   onUpdated: (enq: Enquiry) => void
   onDeleted: (id: string) => void
+  onNewsletterUpdated?: (list: NewsletterSignup[]) => void
+  onNewsletterDeleted?: (email: string) => void
 }
 
 const STATUS_FILTERS: { id: 'all' | EnquiryStatus; label: string }[] = [
@@ -77,11 +80,14 @@ function downloadCsv(filename: string, rows: string[][]) {
 export function StudioEnquiries({
   enquiries,
   newsletter,
+  storefrontHref,
   initialEnquiryId,
   initialTab = 'enquiries',
   onClearInitial,
   onUpdated,
   onDeleted,
+  onNewsletterUpdated,
+  onNewsletterDeleted,
 }: StudioEnquiriesProps) {
   const { toast } = useToast()
   const [subTab, setSubTab] = useState<'enquiries' | 'newsletter'>(initialTab)
@@ -168,6 +174,35 @@ export function StudioEnquiries({
       toast({ title: 'Could not delete enquiry', tone: 'error' })
     } finally {
       setSaving(false)
+    }
+  }
+
+  const markSubscriberRead = async (email?: string) => {
+    try {
+      const res = await fetch('/api/studio/newsletter', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(email ? { email } : {}),
+      })
+      if (!res.ok) throw new Error('Failed')
+      const updated = (await res.json()) as NewsletterSignup[]
+      onNewsletterUpdated?.(updated)
+      toast({ title: email ? 'Marked read' : 'All signups marked read', tone: 'success' })
+    } catch {
+      toast({ title: 'Could not update newsletter state', tone: 'error' })
+    }
+  }
+
+  const removeSubscriber = async (email: string) => {
+    try {
+      const res = await fetch(`/api/studio/newsletter?email=${encodeURIComponent(email)}`, {
+        method: 'DELETE',
+      })
+      if (!res.ok) throw new Error('Failed')
+      onNewsletterDeleted?.(email)
+      toast({ title: 'Subscriber removed', tone: 'info' })
+    } catch {
+      toast({ title: 'Could not remove subscriber', tone: 'error' })
     }
   }
 
@@ -483,15 +518,15 @@ export function StudioEnquiries({
                           </>
                         )}
                         {selected.packageCode && (
-                          <Link
-                            href={`/safaris/${selected.packageCode}`}
+                          <a
+                            href={liveSiteUrl(storefrontHref, `/safaris/${selected.packageCode}`)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="tactile inline-flex items-center gap-1 rounded-[3px] border border-[#B87352]/30 bg-[#B87352]/10 px-3 py-1.5 font-mono text-[12px] text-[#8C4E31] hover:border-[#B87352]"
                           >
                             <span>View {selected.packageCode}</span>
                             <ArrowUpRight size={12} />
-                          </Link>
+                          </a>
                         )}
                       </div>
                     )}
@@ -694,6 +729,23 @@ export function StudioEnquiries({
                           <EnvelopeSimple size={13} />
                           <span>Email</span>
                         </a>
+                        {!sub.isRead && (
+                          <button
+                            type="button"
+                            onClick={() => markSubscriberRead(sub.email)}
+                            className="tactile rounded-[3px] border border-[rgba(43,41,38,0.14)] bg-[#F4F1EC] px-2 py-1 text-[11.5px] text-[#4B5841] hover:border-[#6B7A5E]"
+                          >
+                            Mark read
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeSubscriber(sub.email)}
+                          aria-label={`Remove ${sub.email}`}
+                          className="tactile rounded-[3px] border border-[rgba(43,41,38,0.14)] p-1 text-[#867E74] hover:border-[#B84A39]/40 hover:text-[#B84A39]"
+                        >
+                          <Trash size={12} />
+                        </button>
                       </div>
                     </td>
                   </tr>

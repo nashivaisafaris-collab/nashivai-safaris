@@ -1,4 +1,4 @@
-import type { Trip } from './types'
+import type { PicRef, Trip } from './types'
 
 export const MONTH_SHORT = [
   'Jan',
@@ -30,8 +30,18 @@ export const MONTH_FULL = [
   'December',
 ] as const
 
-export function assetPath(pic: number): string {
-  return `/assets/${pic}.webp`
+export function assetPath(pic: PicRef | undefined | null): string {
+  if (typeof pic === 'string') {
+    const trimmed = pic.trim()
+    if (!trimmed) return '/assets/72.webp'
+    if (/^(https?:\/\/|\/|data:)/i.test(trimmed)) return trimmed
+    if (/^\d+$/.test(trimmed)) return `/assets/${trimmed}.webp`
+    return trimmed
+  }
+  if (typeof pic === 'number' && Number.isFinite(pic) && pic > 0) {
+    return `/assets/${pic}.webp`
+  }
+  return '/assets/72.webp'
 }
 
 export function flagPath(flag?: string): string | null {

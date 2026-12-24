@@ -1,3 +1,4 @@
+import type { PicRef } from './types'
 import { assetPath } from './format'
 
 export const GUIDE_SLUGS = [
@@ -519,7 +520,10 @@ const JOURNAL_COVER_OVERRIDES: Record<string, string> = {
   A10: '/assets/travel/photographer.webp',
 }
 
-export function getJournalCoverSrc(articleId: string, pic: number): string {
+export function getJournalCoverSrc(articleId: string, pic: PicRef): string {
+  if (typeof pic === 'string' && pic.trim()) {
+    return assetPath(pic)
+  }
   const override = JOURNAL_COVER_OVERRIDES[articleId.toUpperCase()]
   return override || assetPath(pic)
 }

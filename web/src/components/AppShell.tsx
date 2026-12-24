@@ -24,6 +24,7 @@ import { CompareDock, CompareModal } from './CompareModal'
 import { EditorialSearch } from './EditorialSearch'
 import { FooterLeaves } from './FooterLeaves'
 import { FooterNewsletterForm } from './FooterNewsletterForm'
+import { FooterResourcesSlider } from './FooterResourcesSlider'
 import { GuideNavSheet } from './GuideNavSheet'
 import { QuickPeekDrawer } from './QuickPeekDrawer'
 import { ShortlistDrawer } from './ShortlistDrawer'
@@ -60,51 +61,6 @@ const MENU_PRIMARY_LINKS_AFTER_GUIDE = [
 ]
 
 const COUNTRY_SLUGS = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa']
-
-const CONSERVATION_RESOURCES = [
-  {
-    abbr: 'TANAPA',
-    name: 'Tanzania National Parks',
-    href: 'https://www.tanzaniaparks.go.tz/',
-    icon: '/assets/orgs/tanapa.webp',
-  },
-  {
-    abbr: 'NCAA',
-    name: 'Ngorongoro Conservation Area Authority',
-    href: 'https://www.ncaa.go.tz/',
-    icon: '/assets/orgs/ncaa.webp',
-  },
-  {
-    abbr: 'TAWA',
-    name: 'Tanzania Wildlife Management Authority',
-    href: 'https://www.tawa.go.tz/',
-    icon: '/assets/orgs/tawa.webp',
-  },
-  {
-    abbr: 'TTB',
-    name: 'Tanzania Tourist Board',
-    href: 'https://www.tanzaniatourism.go.tz/',
-    icon: '/assets/orgs/ttb.webp',
-  },
-  {
-    abbr: 'ZCT',
-    name: 'Zanzibar Commission for Tourism',
-    href: 'https://www.zanzibartourism.go.tz/',
-    icon: '/assets/orgs/zct.webp',
-  },
-  {
-    abbr: 'MNRT',
-    name: 'Ministry of Natural Resources and Tourism',
-    href: 'https://www.maliasili.go.tz/',
-    icon: '/assets/orgs/mnrt.webp',
-  },
-  {
-    abbr: 'Immigration',
-    name: 'Tanzania Immigration Services',
-    href: 'https://www.immigration.go.tz/',
-    icon: '/assets/orgs/immigration.webp',
-  },
-]
 
 function isLinkActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/'
@@ -162,7 +118,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isHome = pathname === '/'
   const isMap = pathname === '/map'
-  const isStudio = pathname.startsWith('/studio')
   const isGuideActive = pathname === '/guide' || pathname.startsWith('/guide/') || pathname === '/journal' || pathname.startsWith('/journal/')
 
   useEffect(() => {
@@ -190,10 +145,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [pathname, setMenuOpen])
 
   const transparentHeroHeader = isHome && !scrolled && !guideOpen
-
-  if (isStudio) {
-    return <>{children}</>
-  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F4F1EC] text-[#262421]">
@@ -547,48 +498,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            {/* Middle Band: Tourism, Conservation & Travel Resources (7 official organizations, TATO excluded) */}
-            <div className="mt-12 border-t border-white/12 pt-9">
-              <h3 className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#C8C1B6]">
-                Tourism, conservation &amp; travel resources
-              </h3>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {CONSERVATION_RESOURCES.map((org) => (
-                  <a
-                    key={org.abbr}
-                    href={org.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tactile group flex items-center gap-3 rounded-[4px] border border-white/10 bg-white/[0.03] px-3 py-2.5 hover:border-[#B87352]/55 hover:bg-white/[0.06]"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-[#FCFBF8] p-1">
-                      <img
-                        src={org.icon}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        className="h-full w-full object-contain"
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-medium text-[#F4F1EC] group-hover:text-[#E3A98A]">
-                        {org.abbr}
-                      </span>
-                      <span className="block truncate text-[11.5px] font-light text-[#968E83]">
-                        {org.name}
-                      </span>
-                    </span>
-                    <ArrowUpRight
-                      size={14}
-                      className="shrink-0 text-[#968E83] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#E3A98A]"
-                    />
-                  </a>
-                ))}
-              </div>
-              <p className="mt-5 text-[12px] font-light text-[#968E83]">
-                Independent resources for planning your visit. These links do not imply endorsement or membership.
-              </p>
-            </div>
+            {/* Middle Band: Tourism, Conservation & Travel Resources Slider */}
+            <FooterResourcesSlider
+              heading={catalogue.homeContent.footerResourcesHeading}
+              note={catalogue.homeContent.footerResourcesNote}
+              resources={catalogue.homeContent.footerResources}
+            />
 
             {/* Bottom Bar */}
             <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6 text-[12.5px] font-light text-[#968E83]">
@@ -605,9 +520,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
                 <Link href="/guide" className="hover:text-[#F4F1EC]">
                   All pages
-                </Link>
-                <Link href="/studio" className="text-[#968E83]/85 hover:text-[#E3A98A]">
-                  Specialist Studio
                 </Link>
                 <button
                   type="button"

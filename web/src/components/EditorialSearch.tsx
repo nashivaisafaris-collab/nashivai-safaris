@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { COUNTRY_NAMES } from '@/lib/africaMap'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
+import type { PicRef } from '@/lib/types'
 import { useWorkspace } from './WorkspaceContext'
 
 interface SearchItem {
@@ -13,7 +14,7 @@ interface SearchItem {
   title: string
   subtitle: string
   meta?: string
-  pic?: number
+  pic?: PicRef
   imgSrc?: string
   href: string
 }

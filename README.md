@@ -1,11 +1,11 @@
 # Nashivai Safaris
 
-Private African safaris platform and Specialist Studio, built with Next.js 15, React 19, and Tailwind CSS v4.
+Private African safaris platform and Admin CMS, built with Next.js 15, React 19, and Tailwind CSS v4.
 
 ## Project Layout
 
-- `web/` — Main Next.js application serving the public storefront (`nashivaisafaris.com`) and Specialist Studio (`/studio`, routed to `admin.nashivaisafaris.com` on Vercel).
-- `Dockerfile` & `compose.yaml` — Standalone Docker setup with persistent studio data storage on port `5173`.
+- `web/` — Main Next.js application serving the public storefront (`nashivaisafaris.com`) and isolated Nashivai Admin CMS (`/admin`, routed to `admin.nashivaisafaris.com` on Vercel).
+- `Dockerfile` & `compose.yaml` — Standalone Docker setup with persistent admin data and media upload storage on port `5173`.
 
 ## Local Development
 
@@ -15,7 +15,7 @@ npm run dev
 ```
 
 - Storefront: `http://localhost:3001`
-- Specialist Studio: `http://localhost:3001/studio`
+- Nashivai Admin: `http://localhost:3001/admin`
 
 ## Production Build & Docker
 

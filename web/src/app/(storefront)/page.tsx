@@ -11,17 +11,21 @@ import { HomeSeasonalDusk } from '@/components/HomeSeasonalDusk'
 import { TripCard } from '@/components/TripCard'
 import { assetPath } from '@/lib/format'
 import { getCatalogue } from '@/lib/store'
+import { getJournalCoverSrc } from '@/lib/travelGuide'
 
 export const dynamic = 'force-dynamic'
 
 export default function HomePage() {
   const catalogue = getCatalogue()
-  const { trips, countries, parks, heroSlides, reviews, articles } = catalogue
+  const { trips, countries, parks, heroSlides, homeContent, reviews, articles } = catalogue
 
-  const preferredCodes = ['T22', 'T02', 'B01', 'R01']
-  const byCode = new Map(trips.map((t) => [t.id, t]))
+  const preferredCodes =
+    homeContent.featuredTripCodes.length > 0
+      ? homeContent.featuredTripCodes
+      : ['T22', 'T02', 'B01', 'R01']
+  const byCode = new Map(trips.map((t) => [t.id.toUpperCase(), t]))
   const signature = preferredCodes
-    .map((c) => byCode.get(c))
+    .map((c) => byCode.get(c.toUpperCase()))
     .filter((t): t is (typeof trips)[number] => Boolean(t))
   const fallbackPool = trips.filter((t) => !signature.some((s) => s.id === t.id))
   while (signature.length < 4 && fallbackPool.length > 0) {
@@ -33,8 +37,12 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* 1. Full-Bleed 100dvh Wildlife Cinema Hero (Untouched) */}
-      <HomeHero slides={heroSlides} />
+      {/* 1. Full-Bleed 100dvh Wildlife Cinema Hero */}
+      <HomeHero
+        slides={heroSlides}
+        headline={homeContent.heroHeadline}
+        subheadline={homeContent.heroSubheadline}
+      />
 
       {/* 2. Architectural Warm-Paper Route Finder Strip */}
       <HomeRouteFinderStrip countries={countries} trips={trips} />
@@ -97,14 +105,16 @@ export default function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="min-w-0 lg:col-span-5">
               <h2 className="font-editorial text-[36px] font-light leading-[1.08] text-[#262421] sm:text-[46px] lg:text-[50px]">
-                Unhurried safaris guided by Nashivai
+                {homeContent.promiseHeading}
               </h2>
               <p className="mt-5 max-w-[52ch] text-[15.5px] font-light leading-[1.76] text-[#5E5850]">
-                From our home base in northern Tanzania, Nashivai Safaris designs private safaris across East and Southern Africa, from the quiet dawn floor of the Ngorongoro Crater to Rwanda’s bamboo peaks and Botswana’s sunlit waterways.
+                {homeContent.promiseBody1}
               </p>
-              <p className="mt-4 max-w-[52ch] text-[15.5px] font-light leading-[1.76] text-[#5E5850]">
-                Every route is shaped around your pace and the seasonal pulse of wildlife, with private guides who know when to linger by a river crossing and when to take the quiet track back to camp.
-              </p>
+              {homeContent.promiseBody2 && (
+                <p className="mt-4 max-w-[52ch] text-[15.5px] font-light leading-[1.76] text-[#5E5850]">
+                  {homeContent.promiseBody2}
+                </p>
+              )}
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/plan"
@@ -127,7 +137,7 @@ export default function HomePage() {
               <EditorialReveal>
                 <div className="overflow-hidden rounded-[3px] bg-[#EAE4DA]">
                   <img
-                    src="/assets/130.webp"
+                    src={assetPath(homeContent.promiseImage)}
                     alt="Morning light across the East African savanna"
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
@@ -171,7 +181,7 @@ export default function HomePage() {
                 >
                   <div className="aspect-[4/5] w-full overflow-hidden rounded-[3px] bg-[#EAE4DA]">
                     <img
-                      src={assetPath(story.pic)}
+                      src={getJournalCoverSrc(story.id, story.pic)}
                       alt={story.title}
                       loading="lazy"
                       className="editorial-img h-full w-full object-cover"
@@ -195,17 +205,17 @@ export default function HomePage() {
           <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-7 sm:flex-row sm:items-center sm:p-10">
             <div className="max-w-[580px]">
               <h2 className="font-editorial text-[30px] font-light leading-[1.15] text-[#262421] sm:text-[36px]">
-                Ready to shape a route around your dates?
+                {homeContent.closingHeading}
               </h2>
               <p className="mt-2 text-[14.5px] font-light leading-relaxed text-[#5E5850]">
-                Choose your countries, target months, and travel rhythm in four quick steps. Our Nashivai specialists reply personally within 24 hours.
+                {homeContent.closingBody}
               </p>
             </div>
             <Link
               href="/plan"
               className="tactile inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[3px] bg-[#B87352] px-6 py-3 text-[13.5px] font-normal text-white hover:bg-[#9F5F41]"
             >
-              <span>Start your trip brief</span>
+              <span>{homeContent.closingCtaLabel}</span>
               <ArrowRight size={14} />
             </Link>
           </div>

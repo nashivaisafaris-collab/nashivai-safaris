@@ -3,6 +3,7 @@
 import {
   ArrowRight,
   Compass,
+  FilmStrip,
   Globe,
   Images,
   MapPin,
@@ -18,6 +19,7 @@ import type { WebsiteTabId } from './StudioWebsiteContent'
 export type StudioSectionId =
   | 'dashboard'
   | 'inbox'
+  | 'homepage'
   | 'packages'
   | 'parks'
   | 'hubs'
@@ -41,6 +43,7 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
   ).length
   const publishedReviews = data.allReviews.filter((r) => r.published).length
   const uniquePhotosCount = collectUniquePhotos(data).length
+  const videosCount = data.mediaLibrary.filter((m) => m.kind === 'video').length
 
   const recentEnquiries = [...data.enquiries]
     .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
@@ -119,28 +122,27 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
 
         <button
           type="button"
-          onClick={() => onNavigate('website', 'reviews')}
+          onClick={() => onNavigate('homepage')}
           className="tactile hover-hairline rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 text-left"
         >
           <div className="flex items-center justify-between text-[#867E74]">
-            <span className="text-[12.5px] font-light">Published Reviews</span>
-            <Star size={17} weight="light" className="text-[#B87352]" />
+            <span className="text-[12.5px] font-light">Hero Videos &amp; Reviews</span>
+            <FilmStrip size={17} weight="light" className="text-[#B87352]" />
           </div>
           <div className="mt-2.5 tabular-nums font-editorial text-[36px] font-light leading-none text-[#262421]">
-            {publishedReviews}
+            {data.heroSlides.length}
             <span className="ml-1.5 font-sans text-[13px] font-light text-[#867E74]">
-              / {data.allReviews.length}
+              active reels
             </span>
           </div>
           <div className="mt-2 text-[12px] font-light text-[#5E5850]">
-            {data.articles.length} stories · {data.faq.length} FAQs
+            {publishedReviews} reviews · {data.articles.length} stories · {data.faq.length} FAQs
           </div>
         </button>
       </div>
 
-      {/* Main Split: Recent Enquiries Quick-Triage + Quick Navigation */}
+      {/* Main Split */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Recent Enquiries */}
         <section className="min-w-0 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-6 lg:col-span-7">
           <div className="flex items-baseline justify-between gap-2 border-b border-[rgba(43,41,38,0.1)] pb-3.5">
             <div>
@@ -172,10 +174,10 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                   key={enq.id}
                   type="button"
                   onClick={() => onOpenInbox(enq.id, 'enquiries')}
-                  className={`tactile flex w-full items-start justify-between gap-3 rounded-[4px] border p-3.5 text-left transition-colors duration-150 ${
+                  className={`tactile flex w-full items-start justify-between gap-3 rounded-[4px] border p-3.5 text-left ${
                     !enq.isRead
                       ? 'border-[#B87352]/25 bg-[#F4F1EC]/75 hover:border-[#B87352]/50'
-                      : 'border-[rgba(43,41,38,0.08)] bg-transparent hover:border-[rgba(43,41,38,0.2)] hover:bg-[#F4F1EC]/50'
+                      : 'border-[rgba(43,41,38,0.08)] bg-transparent hover:bg-[#F4F1EC]/50'
                   }`}
                 >
                   <div className="flex min-w-0 items-start gap-2.5">
@@ -218,17 +220,37 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
           )}
         </section>
 
-        {/* Quick Navigation Cards */}
         <section className="min-w-0 space-y-3 lg:col-span-5">
           <div className="rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5">
             <h2 className="font-editorial text-[25px] font-light leading-tight text-[#262421]">
               Quick Navigation
             </h2>
             <p className="mt-0.5 text-[12.5px] font-light text-[#867E74]">
-              Jump directly into catalogue and site workspaces.
+              Control every video, safari, destination, and section on the site.
             </p>
 
             <div className="mt-4 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => onNavigate('homepage')}
+                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[4px] border border-[#B87352]/30 bg-[#B87352]/[0.07] p-3.5 text-left hover:bg-[#B87352]/[0.12]"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[#B87352]/25 bg-[#FCFBF8] text-[#B87352]">
+                    <FilmStrip size={17} weight="light" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13.5px] font-medium text-[#262421]">
+                      Homepage &amp; Videos ({data.heroSlides.length} active)
+                    </div>
+                    <div className="truncate text-[12px] font-light text-[#5E5850]">
+                      Swap hero films, copy, featured safaris &amp; footer slider
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight size={14} className="shrink-0 text-[#B87352]" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => onNavigate('packages')}
@@ -243,7 +265,7 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                       Packages ({data.allTrips.length})
                     </div>
                     <div className="truncate text-[12px] font-light text-[#5E5850]">
-                      Edit pricing, status, and detail route maps
+                      Create &amp; edit itineraries, pricing, photos, and route maps
                     </div>
                   </div>
                 </div>
@@ -261,10 +283,10 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                   </span>
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-medium text-[#262421]">
-                      Map Pins ({data.parks.length})
+                      Destinations &amp; Seasons ({data.parks.length})
                     </div>
                     <div className="truncate text-[12px] font-light text-[#5E5850]">
-                      Reposition reserves or publish new map locations
+                      Edit reserves, map pins, countries &amp; 12-month seasons
                     </div>
                   </div>
                 </div>
@@ -285,7 +307,7 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                       Site &amp; Content
                     </div>
                     <div className="truncate text-[12px] font-light text-[#5E5850]">
-                      Contact info, {data.articles.length} stories, reviews, and {data.faq.length} FAQs
+                      Contact, {data.articles.length} stories, {publishedReviews} reviews, {data.faq.length} FAQs
                     </div>
                   </div>
                 </div>
@@ -317,16 +339,28 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                   <Images size={16} weight="light" className="shrink-0 text-[#B87352]" />
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-medium text-[#262421]">
-                      Photos
+                      Media Library
                     </div>
                     <div className="tabular-nums text-[11px] font-light text-[#867E74]">
-                      {uniquePhotosCount} assets
+                      {videosCount} videos · {uniquePhotosCount} photos
                     </div>
                   </div>
                 </button>
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('website', 'reviews')}
+            className="tactile hover-hairline flex w-full items-center justify-between rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] px-4 py-3 text-left"
+          >
+            <span className="inline-flex items-center gap-2 text-[13px] font-light text-[#5E5850]">
+              <Star size={15} className="text-[#B87352]" />
+              Manage verified guest reviews ({publishedReviews} published)
+            </span>
+            <ArrowRight size={13} className="text-[#867E74]" />
+          </button>
         </section>
       </div>
     </div>

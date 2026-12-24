@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
-import { AppShell } from '@/components/AppShell'
 import { ToastProvider } from '@/components/ToastProvider'
-import { WorkspaceProvider } from '@/components/WorkspaceContext'
-import { getCatalogue } from '@/lib/store'
 import './globals.css'
 
 const cormorant = localFont({
@@ -57,16 +54,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const catalogue = getCatalogue()
-
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
       <body className="min-h-dvh bg-[#F4F1EC] text-[#262421] antialiased selection:bg-[#B87352]/20 selection:text-[#262421]">
-        <ToastProvider>
-          <WorkspaceProvider catalogue={catalogue}>
-            <AppShell>{children}</AppShell>
-          </WorkspaceProvider>
-        </ToastProvider>
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   )

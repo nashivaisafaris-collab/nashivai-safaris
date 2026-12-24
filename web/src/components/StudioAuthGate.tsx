@@ -30,7 +30,7 @@ export function StudioAuthGate({
     e.preventDefault()
     setError('')
     if (!password.trim()) {
-      setError('Enter your Studio password.')
+      setError('Enter your Admin password.')
       return
     }
     setSubmitting(true)
@@ -47,7 +47,7 @@ export function StudioAuthGate({
       }
       const dataRes = await fetch('/api/studio/data', { cache: 'no-store' })
       if (!dataRes.ok) {
-        setError('Signed in, but could not load Studio data.')
+        setError('Signed in, but could not load Admin data.')
         return
       }
       const payload = (await dataRes.json()) as StudioPayload
@@ -92,10 +92,10 @@ export function StudioAuthGate({
           />
           <div>
             <div className="font-editorial text-[24px] font-normal leading-none text-[#262421]">
-              Nashivai Studio
+              Nashivai Admin
             </div>
             <div className="mt-1 text-[12px] font-light text-[#867E74]">
-              Specialist operations · Arusha, Tanzania
+              Operations &amp; CMS · Arusha, Tanzania
             </div>
           </div>
         </div>
@@ -103,25 +103,25 @@ export function StudioAuthGate({
         <div className="mt-6 border-t border-[rgba(43,41,38,0.1)] pt-5">
           <h1 className="flex items-center gap-2 font-editorial text-[26px] font-light text-[#262421]">
             <LockSimple size={20} weight="light" className="text-[#B87352]" />
-            <span>Sign in to Studio</span>
+            <span>Sign in to Admin</span>
           </h1>
           <p className="mt-1.5 text-[13.5px] font-light leading-relaxed text-[#5E5850]">
             {passwordConfigured
-              ? 'Enter the Nashivai specialist password to manage enquiries, safaris, and map pins.'
-              : 'Set the ADMIN_PASSWORD environment variable in Vercel to enable Studio sign-in.'}
+              ? 'Enter the Nashivai admin password to manage homepage videos, safaris, destinations, and enquiries.'
+              : 'Set the ADMIN_PASSWORD environment variable in Vercel to enable Admin sign-in.'}
           </p>
         </div>
 
         <form onSubmit={handleLogin} className="mt-5 space-y-4">
           <div>
             <label
-              htmlFor="studio-password"
+              htmlFor="admin-password"
               className="mb-1.5 block text-[12.5px] font-medium text-[#262421]"
             >
-              Studio password
+              Admin password
             </label>
             <input
-              id="studio-password"
+              id="admin-password"
               type="password"
               autoComplete="current-password"
               disabled={!passwordConfigured || submitting}
@@ -139,7 +139,7 @@ export function StudioAuthGate({
             disabled={!passwordConfigured || submitting}
             className="tactile inline-flex h-11 w-full items-center justify-center gap-2 rounded-[3px] bg-[#B87352] px-5 text-[13.5px] font-normal text-white hover:bg-[#9F5F41] disabled:opacity-55"
           >
-            <span>{submitting ? 'Signing in…' : 'Open Studio'}</span>
+            <span>{submitting ? 'Signing in…' : 'Open Admin'}</span>
             <ArrowRight size={14} />
           </button>
         </form>

@@ -1,5 +1,6 @@
 export type PackageStatus = 'published' | 'draft' | 'retired'
 export type EnquiryStatus = 'new' | 'in_progress' | 'replied' | 'archived'
+export type PicRef = number | string
 
 export interface RateTable {
   headers: string[]
@@ -28,7 +29,7 @@ export interface Trip {
   title: string
   type: string
   days: number
-  pic: number
+  pic: PicRef
   intro: string
   route: [string, string[]][]
   includes: string[]
@@ -64,7 +65,7 @@ export interface Destination {
   id: string
   country: string
   name: string
-  pic: number
+  pic: PicRef
   region: string
   summary: string
   notes: string
@@ -80,7 +81,7 @@ export interface Destination {
 export interface HubItem {
   id: string
   name: string
-  pic: number
+  pic: PicRef
   region: string
   summary: string
   notes: string
@@ -88,26 +89,55 @@ export interface HubItem {
 }
 
 export interface HeroSlide {
-  pic: number
+  id: string
+  label: string
+  pic: PicRef
   kicker: string
   headline: string
   description: string
   video: string
   videoMobile: string
+  poster?: string
   coords: string
   location: string
+  enabled?: boolean
+}
+
+export interface FooterResource {
+  id: string
+  abbr: string
+  name: string
+  href: string
+  icon: string
+}
+
+export interface HomeContent {
+  heroHeadline: string
+  heroSubheadline: string
+  featuredTripCodes: string[]
+  promiseHeading: string
+  promiseBody1: string
+  promiseBody2: string
+  promiseImage: string
+  closingHeading: string
+  closingBody: string
+  closingCtaLabel: string
+  footerResourcesHeading: string
+  footerResourcesNote: string
+  footerResources: FooterResource[]
 }
 
 export interface Article {
   id: string
   title: string
   body: string
-  pic: number
+  pic: PicRef
   readMinutes: number
   category: string
 }
 
 export interface FaqItem {
+  id?: string
   q: string
   a: string
 }
@@ -175,6 +205,19 @@ export interface NewsletterSignup {
   isRead: boolean
 }
 
+export interface MediaAssetItem {
+  id: string
+  kind: 'video' | 'image'
+  label: string
+  url: string
+  mobileUrl?: string
+  poster?: string
+  filename?: string
+  sizeBytes?: number
+  source: 'builtin' | 'upload' | 'external'
+  createdAt?: string
+}
+
 export interface CataloguePayload {
   trips: Trip[]
   countries: Destination[]
@@ -184,6 +227,7 @@ export interface CataloguePayload {
   articles: Article[]
   faq: FaqItem[]
   heroSlides: HeroSlide[]
+  homeContent: HomeContent
   reviews: Review[]
   contact: ContactInfo
 }
@@ -191,6 +235,8 @@ export interface CataloguePayload {
 export interface StudioPayload extends CataloguePayload {
   allTrips: Trip[]
   allReviews: Review[]
+  allHeroSlides: HeroSlide[]
   enquiries: Enquiry[]
   newsletter: NewsletterSignup[]
+  mediaLibrary: MediaAssetItem[]
 }

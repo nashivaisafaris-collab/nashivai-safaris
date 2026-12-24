@@ -6,25 +6,33 @@ import type { HeroSlide } from '@/lib/types'
 
 interface HomeHeroProps {
   slides: HeroSlide[]
+  headline?: string
+  subheadline?: string
 }
 
-const CHAPTER_LABELS = ['Serengeti', 'Tarangire', 'Mara River', 'Zanzibar']
 const FALLBACK_ADVANCE_MS = 9000
 
 function videoPosterPath(videoPath: string): string {
+  if (!videoPath.startsWith('/media/')) return ''
   const file = videoPath.split('/').pop() || ''
   const base = file.replace(/\.mp4$/i, '')
   return base ? `/media/posters/${base}.webp` : ''
 }
 
-export function HomeHero({ slides }: HomeHeroProps) {
+export function HomeHero({
+  slides,
+  headline = 'Where the wild slows you down.',
+  subheadline = 'Private safaris guided by Nashivai',
+}: HomeHeroProps) {
   const [activeIdx, setActiveIdx] = useState(0)
   const [isMobile, setIsMobile] = useState(false)
   const [videoFailed, setVideoFailed] = useState<Record<string, boolean>>({})
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
 
-  const chapters = slides.slice(0, 4)
-  const activeSlide = chapters[activeIdx] || chapters[0]
+  const chapters = slides.filter((s) => s.enabled !== false)
+  const effectiveChapters = chapters.length > 0 ? chapters : slides
+  const safeIdx = effectiveChapters.length > 0 ? activeIdx % effectiveChapters.length : 0
+  const activeSlide = effectiveChapters[safeIdx] || effectiveChapters[0]
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -36,15 +44,14 @@ export function HomeHero({ slides }: HomeHeroProps) {
   }, [])
 
   const advanceNext = useCallback(() => {
-    if (chapters.length < 2) return
-    setActiveIdx((prev) => (prev + 1) % chapters.length)
-  }, [chapters.length])
+    if (effectiveChapters.length < 2) return
+    setActiveIdx((prev) => (prev + 1) % effectiveChapters.length)
+  }, [effectiveChapters.length])
 
-  // Restart and play the newly active video cleanly from frame 0; pause inactive ones
   useEffect(() => {
     videoRefs.current.forEach((vid, idx) => {
       if (!vid) return
-      if (idx === activeIdx) {
+      if (idx === safeIdx) {
         try {
           vid.currentTime = 0
         } catch {
@@ -58,30 +65,30 @@ export function HomeHero({ slides }: HomeHeroProps) {
         vid.pause()
       }
     })
-  }, [activeIdx, isMobile])
+  }, [safeIdx, isMobile, effectiveChapters.length])
 
-  // Fallback timer ONLY if the active video fails to load (image poster fallback)
   useEffect(() => {
-    if (!activeSlide || chapters.length < 2) return
-    const activeSrc = isMobile && activeSlide.videoMobile ? activeSlide.videoMobile : activeSlide.video
+    if (!activeSlide || effectiveChapters.length < 2) return
+    const activeSrc =
+      isMobile && activeSlide.videoMobile ? activeSlide.videoMobile : activeSlide.video
     if (!videoFailed[activeSrc]) return
     const timer = window.setTimeout(advanceNext, FALLBACK_ADVANCE_MS)
     return () => window.clearTimeout(timer)
-  }, [activeSlide, isMobile, videoFailed, chapters.length, advanceNext])
+  }, [activeSlide, isMobile, videoFailed, effectiveChapters.length, advanceNext])
 
   return (
     <section className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#1D1C19] text-white">
       {/* Full-bleed crossfading HD wildlife film layers */}
       <div className="absolute inset-0">
-        {chapters.map((slide, idx) => {
-          const isActive = idx === activeIdx
+        {effectiveChapters.map((slide, idx) => {
+          const isActive = idx === safeIdx
           const src = isMobile && slide.videoMobile ? slide.videoMobile : slide.video
-          const poster = videoPosterPath(src) || assetPath(slide.pic)
+          const poster = slide.poster || videoPosterPath(src) || assetPath(slide.pic)
           const failed = videoFailed[src]
-          const nextIdx = (activeIdx + 1) % Math.max(1, chapters.length)
+          const nextIdx = (safeIdx + 1) % Math.max(1, effectiveChapters.length)
           return (
             <div
-              key={`${slide.video}-${idx}`}
+              key={`${slide.id}-${idx}`}
               aria-hidden={!isActive}
               style={{
                 opacity: isActive ? 1 : 0,
@@ -95,20 +102,19 @@ export function HomeHero({ slides }: HomeHeroProps) {
                   ref={(el) => {
                     videoRefs.current[idx] = el
                   }}
+                  src={src}
                   autoPlay={isActive}
                   muted
-                  loop={chapters.length <= 1}
+                  loop={effectiveChapters.length <= 1}
                   playsInline
                   preload={isActive || idx === nextIdx ? 'auto' : 'metadata'}
                   poster={poster}
                   onEnded={() => {
-                    if (idx === activeIdx) advanceNext()
+                    if (idx === safeIdx) advanceNext()
                   }}
                   onError={() => setVideoFailed((prev) => ({ ...prev, [src]: true }))}
                   className="h-full w-full object-cover"
-                >
-                  <source src={src} type="video/mp4" />
-                </video>
+                />
               ) : (
                 <img
                   src={poster}
@@ -132,45 +138,47 @@ export function HomeHero({ slides }: HomeHeroProps) {
       {/* Centered poetic editorial headline */}
       <div className="relative z-10 mx-auto flex max-w-[820px] flex-1 flex-col items-center justify-center px-6 text-center">
         <h1 className="pb-1 font-editorial text-[34px] font-light leading-[1.08] tracking-[-0.01em] text-white drop-shadow-[0_2px_20px_rgba(29,28,25,0.3)] sm:text-[46px] lg:text-[58px]">
-          Where the wild slows you down.
+          {headline}
         </h1>
       </div>
 
       {/* Quiet bottom whisper & minimal scene chapter selector */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-center gap-5 px-5 pb-9 text-center sm:px-8 sm:pb-11">
         <p className="text-[13.5px] font-light tracking-[0.04em] text-white/92 sm:text-[14.5px]">
-          Private safaris guided by Nashivai
+          {subheadline}
         </p>
 
-        <div
-          role="tablist"
-          aria-label="Wildlife film scenes"
-          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-8"
-        >
-          {chapters.map((slide, idx) => {
-            const active = idx === activeIdx
-            const label = CHAPTER_LABELS[idx] || slide.location
-            return (
-              <button
-                key={slide.video}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveIdx(idx)}
-                className={`tactile group flex flex-col items-center gap-1.5 py-1 text-[12.5px] font-light tracking-[0.03em] ${
-                  active ? 'text-white' : 'text-white/65 hover:text-white/95'
-                }`}
-              >
-                <span>{label}</span>
-                <span
-                  className={`h-[1.5px] rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                    active ? 'w-7 bg-[#E3A98A]' : 'w-2 bg-white/35 group-hover:w-4'
+        {effectiveChapters.length > 1 && (
+          <div
+            role="tablist"
+            aria-label="Wildlife film scenes"
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-8"
+          >
+            {effectiveChapters.map((slide, idx) => {
+              const active = idx === safeIdx
+              const label = slide.label || slide.location
+              return (
+                <button
+                  key={`${slide.id}-${idx}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveIdx(idx)}
+                  className={`tactile group flex flex-col items-center gap-1.5 py-1 text-[12.5px] font-light tracking-[0.03em] ${
+                    active ? 'text-white' : 'text-white/65 hover:text-white/95'
                   }`}
-                />
-              </button>
-            )
-          })}
-        </div>
+                >
+                  <span>{label}</span>
+                  <span
+                    className={`h-[1.5px] rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                      active ? 'w-7 bg-[#E3A98A]' : 'w-2 bg-white/35 group-hover:w-4'
+                    }`}
+                  />
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         <span className="sr-only">{activeSlide?.location}</span>
       </div>

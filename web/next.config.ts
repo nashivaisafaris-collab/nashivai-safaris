@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
       { source: '/studio', missing: [adminHost], destination: adminOrigin, permanent: false },
       { source: '/studio/:path*', missing: [adminHost], destination: adminOrigin, permanent: false },
 
+      // Keep admin subdomain URL clean at root
+      { source: '/admin', has: [adminHost], destination: '/', permanent: false },
+      { source: '/admin/:path*', has: [adminHost], destination: '/', permanent: false },
+      { source: '/studio', has: [adminHost], destination: '/', permanent: false },
+      { source: '/studio/:path*', has: [adminHost], destination: '/', permanent: false },
+
       // Keep public storefront routes canonical on the main domain
       {
         source: '/:section(safaris|destinations|experiences|guide|journal|map|plan|contact)',
@@ -43,11 +49,11 @@ const nextConfig: NextConfig = {
     if (!enableSubdomain) return { beforeFiles: [] }
     return {
       beforeFiles: [
-        { source: '/', has: [adminHost], destination: '/studio' },
+        { source: '/', has: [adminHost], destination: '/admin' },
         {
-          source: '/:section(dashboard|inbox|packages|parks|hubs|media|website|admin)',
+          source: '/:section(dashboard|inbox|homepage|packages|parks|hubs|media|website)',
           has: [adminHost],
-          destination: '/studio',
+          destination: '/admin',
         },
       ],
     }
@@ -71,6 +77,14 @@ const nextConfig: NextConfig = {
             value: 'public, max-age=604800, stale-while-revalidate=2592000',
           },
         ],
+      },
+      {
+        source: '/admin/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/admin',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       {
         source: '/:path((?!api|assets|media|_next).*)',

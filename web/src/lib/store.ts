@@ -1,6 +1,21 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import {
+  articleCategory,
+  CONTACT_DEFAULTS,
+  HERO_MEDIA_DEFAULTS,
+  HOME_CONTENT_DEFAULTS,
+  listBuiltinVideos,
+} from './storeDefaults'
+import {
+  readState,
+  removeUploadedMediaFile,
+  ROOT_DIR,
+  saveUploadedMediaFile,
+  SEED_DIR,
+  writeState,
+} from './storePersistence'
 import type {
   Article,
   CataloguePayload,
@@ -11,111 +26,22 @@ import type {
   EnquiryStatus,
   FaqItem,
   HeroSlide,
+  HomeContent,
   HubItem,
+  MediaAssetItem,
   NewsletterSignup,
   PackageStatus,
+  PicRef,
   Review,
   StudioPayload,
   Trip,
 } from './types'
 
-interface PersistedState {
-  tripOverrides: Record<string, Partial<Trip>>
-  destinationOverrides: Record<string, Partial<Destination>>
-  customDestinations: Destination[]
-  contactOverride: Partial<ContactInfo>
-  enquiries: Enquiry[]
-  newsletter: NewsletterSignup[]
-  reviews: Review[]
-}
-
-const ROOT = process.cwd()
-const SEED_DIR = resolve(ROOT, 'data', 'seed')
-const DATA_DIR =
-  process.env.NASHIVAI_DATA_DIR?.trim() ||
-  (process.env.VERCEL === '1' ? resolve('/tmp', 'nashivai-studio-data') : resolve(ROOT, '.data'))
-const STORE_PATH = resolve(DATA_DIR, 'store.json')
-
-const CONTACT_DEFAULTS: ContactInfo = {
-  phone: '+255 766 531 943',
-  officePhone: '+255 747 746 327',
-  whatsapp: '255766531943',
-  email: 'info@nashivaisafaris.com',
-  address: 'AICC, East Africa Road, Arusha, Tanzania',
-  usOffice: 'Puyallup, Washington',
-  usPhone: '+1 (253) 651-2946',
-  instagram: 'https://www.instagram.com/nashivaisafaris',
-  linkedin: 'https://www.linkedin.com/company/nashivaisafaris/',
-  tripadvisor:
-    'https://www.tripadvisor.com/Attraction_Review-g297913-d33863728-Reviews-Nashivai_Safaris-Arusha_Arusha_Region.html',
-}
-
-const HERO_MEDIA = [
-  { video: '/media/hero-serengeti.mp4', videoMobile: '/media/hero-serengeti-mobile.mp4', coords: '2.33°S, 34.83°E', location: 'Serengeti Plains' },
-  { video: '/media/hero-tarangire.mp4', videoMobile: '/media/hero-tarangire-mobile.mp4', coords: '3.83°S, 36.00°E', location: 'Tarangire Basin' },
-  { video: '/media/hero-mara.mp4', videoMobile: '/media/hero-mara-mobile.mp4', coords: '1.52°S, 34.90°E', location: 'Mara River Crossing' },
-  { video: '/media/hero-zanzibar.mp4', videoMobile: '/media/hero-zanzibar-mobile.mp4', coords: '6.16°S, 39.20°E', location: 'Zanzibar Archipelago' },
-]
-
-const SEED_REVIEWS: Review[] = [
-  {
-    id: 'rev-seed-01',
-    guestName: 'Hannah & Thomas Becker',
-    country: 'Germany',
-    rating: 5,
-    tripTitle: '7 Days Great Migration Safari',
-    travelDate: 'August 2026',
-    quote: 'Our guide Emmanuel read the Mara riverbanks like an open book. We spent two quiet mornings watching herds cross without another vehicle in sight.',
-    source: 'TripAdvisor',
-    published: true,
-    createdAt: '2026-09-14T10:20:00.000Z',
-  },
-  {
-    id: 'rev-seed-02',
-    guestName: 'David & Priya Nair',
-    country: 'United States',
-    rating: 5,
-    tripTitle: '10 Days Northern Circuit & Zanzibar',
-    travelDate: 'July 2026',
-    quote: 'From Arusha pickup to the final spice-island flight, every transfer happened on the minute. The Crater floor dawn drive was the highlight of our decade.',
-    source: 'Direct',
-    published: true,
-    createdAt: '2026-08-03T14:45:00.000Z',
-  },
-  {
-    id: 'rev-seed-03',
-    guestName: 'Claire Moreau',
-    country: 'France',
-    rating: 5,
-    tripTitle: '8 Days Lemosho Route Kilimanjaro',
-    travelDate: 'February 2026',
-    quote: 'Thoughtful acclimatization pacing, hot soup waiting at every camp, and a summit crew whose calm energy carried our whole group to Uhuru Peak.',
-    source: 'TripAdvisor',
-    published: true,
-    createdAt: '2026-03-11T08:15:00.000Z',
-  },
-  {
-    id: 'rev-seed-04',
-    guestName: 'Samuel Osei',
-    country: 'United Kingdom',
-    rating: 5,
-    tripTitle: '5 Days Gorilla & Chimpanzee Trekking',
-    travelDate: 'June 2026',
-    quote: 'Permits, border crossings, and forest lodges were handled cleanly before we even boarded our flight. One hour with a silverback family changes how you see the wild.',
-    source: 'Direct',
-    published: true,
-    createdAt: '2026-07-02T16:30:00.000Z',
-  },
-]
-
-const SEED_ENQUIRIES: Enquiry[] = []
-
-const SEED_NEWSLETTER: NewsletterSignup[] = []
-
 interface RawArchive {
   trips: Record<string, Omit<Trip, 'status'>>
   articles: [string, string, string, number][]
 }
+
 interface RawHubs {
   stays: HubItem[]
   experiences: HubItem[]
@@ -140,110 +66,158 @@ function loadSeeds() {
   return cachedSeeds
 }
 
-function defaultState(): PersistedState {
-  return {
-    tripOverrides: {},
-    destinationOverrides: {},
-    customDestinations: [],
-    contactOverride: {},
-    enquiries: SEED_ENQUIRIES,
-    newsletter: SEED_NEWSLETTER,
-    reviews: SEED_REVIEWS,
-  }
-}
-
-function readState(): PersistedState {
-  try {
-    if (!existsSync(STORE_PATH)) return defaultState()
-    const parsed = JSON.parse(readFileSync(STORE_PATH, 'utf8')) as Partial<PersistedState>
+function defaultHeroSlides(seeds: ReturnType<typeof loadSeeds>): HeroSlide[] {
+  return seeds.hubs.heroSlides.map((s, idx) => {
+    const media = HERO_MEDIA_DEFAULTS[idx] || HERO_MEDIA_DEFAULTS[0]
     return {
-      ...defaultState(),
-      ...parsed,
-      tripOverrides: parsed.tripOverrides || {},
-      destinationOverrides: parsed.destinationOverrides || {},
-      customDestinations: Array.isArray(parsed.customDestinations) ? parsed.customDestinations : [],
-      contactOverride: parsed.contactOverride || {},
-      enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : SEED_ENQUIRIES,
-      newsletter: Array.isArray(parsed.newsletter) ? parsed.newsletter : SEED_NEWSLETTER,
-      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : SEED_REVIEWS,
+      id: media.id || `slide-${idx + 1}`,
+      label: media.label,
+      pic: s.pic,
+      kicker: s.kicker,
+      headline: s.headline,
+      description: s.description,
+      video: media.video,
+      videoMobile: media.videoMobile,
+      poster: media.poster,
+      coords: media.coords,
+      location: media.location,
+      enabled: true,
     }
-  } catch {
-    return defaultState()
-  }
-}
-
-function writeState(state: PersistedState) {
-  mkdirSync(DATA_DIR, { recursive: true })
-  writeFileSync(STORE_PATH, JSON.stringify(state, null, 2), 'utf8')
-}
-
-function articleCategory(title: string): string {
-  const t = title.toLowerCase()
-  if (t.includes('migration') || t.includes('serengeti')) return 'Migration'
-  if (t.includes('kilimanjaro') || t.includes('trek') || t.includes('climb')) return 'Mountain'
-  if (t.includes('gorilla') || t.includes('rwanda') || t.includes('uganda')) return 'Primates'
-  if (t.includes('zanzibar') || t.includes('beach')) return 'Coast'
-  if (t.includes('pack') || t.includes('visa') || t.includes('cost') || t.includes('budget')) return 'Planning'
-  return 'Field Notes'
+  })
 }
 
 function buildAllData(): StudioPayload {
   const seeds = loadSeeds()
   const state = readState()
 
-  const allTrips: Trip[] = Object.values(seeds.archive.trips).map((t) => {
-    const ov = state.tripOverrides[t.id] || {}
-    return {
-      ...t,
-      status: 'published' as PackageStatus,
-      ...ov,
-      id: t.id,
-    }
-  })
-
+  const deletedTrips = new Set(state.deletedTripIds.map((id) => id.toUpperCase()))
+  const seedTrips: Trip[] = Object.values(seeds.archive.trips)
+    .filter((t) => !deletedTrips.has(t.id.toUpperCase()))
+    .map((t) => {
+      const ov = state.tripOverrides[t.id.toUpperCase()] || state.tripOverrides[t.id] || {}
+      return {
+        ...t,
+        status: 'published' as PackageStatus,
+        ...ov,
+        id: t.id,
+      }
+    })
+  const customTrips: Trip[] = state.customTrips
+    .filter((t) => !deletedTrips.has(t.id.toUpperCase()))
+    .map((t) => {
+      const ov = state.tripOverrides[t.id.toUpperCase()] || state.tripOverrides[t.id] || {}
+      return { ...t, ...ov, id: t.id }
+    })
+  const allTrips = [...customTrips, ...seedTrips]
   const trips = allTrips.filter((t) => t.status === 'published')
 
-  const mergedDest: Destination[] = [...seeds.destinations, ...state.customDestinations].map((d) => {
-    const ov = state.destinationOverrides[d.id] || {}
-    return { ...d, ...ov, id: d.id }
-  })
+  const deletedDests = new Set(state.deletedDestinationIds)
+  const mergedDest: Destination[] = [...seeds.destinations, ...state.customDestinations]
+    .filter((d) => !deletedDests.has(d.id))
+    .map((d) => {
+      const ov = state.destinationOverrides[d.id] || {}
+      return { ...d, ...ov, id: d.id }
+    })
 
   const countries = mergedDest.filter((d) => Array.isArray(d.months) && d.months.length > 0)
   const parks = mergedDest.filter((d) => !Array.isArray(d.months) || d.months.length === 0)
 
-  const heroSlides: HeroSlide[] = seeds.hubs.heroSlides.map((s, idx) => ({
-    ...s,
-    ...(HERO_MEDIA[idx] || HERO_MEDIA[0]),
-  }))
+  const deletedExps = new Set(state.deletedExperienceIds)
+  const experiences: HubItem[] = [...seeds.hubs.experiences, ...state.customExperiences]
+    .filter((item) => !deletedExps.has(item.id))
+    .map((item) => ({ ...item, ...(state.experienceOverrides[item.id] || {}), id: item.id }))
 
-  const articles: Article[] = seeds.archive.articles.map(([id, title, body, pic]) => ({
-    id,
-    title,
-    body,
-    pic,
-    readMinutes: Math.max(3, Math.round(body.split(/\s+/).filter(Boolean).length / 210)),
-    category: articleCategory(title),
-  }))
+  const deletedStays = new Set(state.deletedStayIds)
+  const stays: HubItem[] = [...seeds.hubs.stays, ...state.customStays]
+    .filter((item) => !deletedStays.has(item.id))
+    .map((item) => ({ ...item, ...(state.stayOverrides[item.id] || {}), id: item.id }))
 
+  const allHeroSlides: HeroSlide[] =
+    state.heroSlidesOverride && state.heroSlidesOverride.length > 0
+      ? state.heroSlidesOverride.map((s, idx) => ({
+          ...s,
+          id: s.id || `slide-${idx + 1}`,
+          label: s.label || s.location || `Scene ${idx + 1}`,
+          enabled: s.enabled !== false,
+        }))
+      : defaultHeroSlides(seeds)
+
+  const activeHeroSlides = allHeroSlides.filter((s) => s.enabled !== false)
+  const heroSlides = activeHeroSlides.length > 0 ? activeHeroSlides : allHeroSlides
+
+  const homeContent: HomeContent = {
+    ...HOME_CONTENT_DEFAULTS,
+    ...state.homeContentOverride,
+    featuredTripCodes:
+      Array.isArray(state.homeContentOverride.featuredTripCodes) &&
+      state.homeContentOverride.featuredTripCodes.length > 0
+        ? state.homeContentOverride.featuredTripCodes
+        : HOME_CONTENT_DEFAULTS.featuredTripCodes,
+    footerResources: Array.isArray(state.homeContentOverride.footerResources)
+      ? state.homeContentOverride.footerResources
+      : HOME_CONTENT_DEFAULTS.footerResources,
+  }
+
+  const deletedArticles = new Set(state.deletedArticleIds.map((id) => id.toUpperCase()))
+  const seedArticles: Article[] = seeds.archive.articles
+    .filter(([id]) => !deletedArticles.has(id.toUpperCase()))
+    .map(([id, title, body, pic]) => {
+      const ov = state.articleOverrides[id] || state.articleOverrides[id.toUpperCase()] || {}
+      const mergedTitle = ov.title ?? title
+      const mergedBody = ov.body ?? body
+      return {
+        id,
+        title: mergedTitle,
+        body: mergedBody,
+        pic: ov.pic ?? pic,
+        category: ov.category || articleCategory(mergedTitle),
+        readMinutes: Math.max(3, Math.round(mergedBody.split(/\s+/).filter(Boolean).length / 210)),
+      }
+    })
+
+  const customArticles: Article[] = state.customArticles
+    .filter((a) => !deletedArticles.has(a.id.toUpperCase()))
+    .map((a) => {
+      const ov = state.articleOverrides[a.id] || {}
+      const mergedTitle = ov.title ?? a.title
+      const mergedBody = ov.body ?? a.body
+      return {
+        ...a,
+        ...ov,
+        id: a.id,
+        title: mergedTitle,
+        body: mergedBody,
+        category: ov.category || a.category || articleCategory(mergedTitle),
+        readMinutes: Math.max(3, Math.round(mergedBody.split(/\s+/).filter(Boolean).length / 210)),
+      }
+    })
+
+  const articles = [...customArticles, ...seedArticles]
+  const faq: FaqItem[] = state.faqsOverride ?? seeds.faq
   const contact: ContactInfo = { ...CONTACT_DEFAULTS, ...state.contactOverride }
   const allReviews = state.reviews
   const reviews = allReviews.filter((r) => r.published)
+  const builtinVideos = listBuiltinVideos(ROOT_DIR)
+  const mediaLibrary: MediaAssetItem[] = [...state.mediaAssets, ...builtinVideos]
 
   return {
     trips,
     allTrips,
     countries,
     parks,
-    experiences: seeds.hubs.experiences,
-    stays: seeds.hubs.stays,
+    experiences,
+    stays,
     articles,
-    faq: seeds.faq,
+    faq,
     heroSlides,
+    allHeroSlides,
+    homeContent,
     reviews,
     allReviews,
     contact,
     enquiries: state.enquiries,
     newsletter: state.newsletter,
+    mediaLibrary,
   }
 }
 
@@ -258,6 +232,7 @@ export function getCatalogue(): CataloguePayload {
     articles: data.articles,
     faq: data.faq,
     heroSlides: data.heroSlides,
+    homeContent: data.homeContent,
     reviews: data.reviews,
     contact: data.contact,
   }
@@ -277,6 +252,8 @@ export function getDestinationBySlug(slug: string): Destination | undefined {
   const data = buildAllData()
   return [...data.countries, ...data.parks].find((d) => d.id.toLowerCase() === lower)
 }
+
+/* ---------- Enquiries & Newsletter ---------- */
 
 export function createEnquiry(input: {
   kind: 'planner' | 'contact'
@@ -350,14 +327,238 @@ export function addNewsletter(email: string, name: string): NewsletterSignup {
   return entry
 }
 
+export function markNewsletterRead(email?: string): NewsletterSignup[] {
+  const state = readState()
+  const target = email?.trim().toLowerCase()
+  state.newsletter = state.newsletter.map((n) =>
+    !target || n.email === target ? { ...n, isRead: true } : n,
+  )
+  writeState(state)
+  return state.newsletter
+}
+
+export function deleteNewsletter(email: string): boolean {
+  const state = readState()
+  const target = email.trim().toLowerCase()
+  const before = state.newsletter.length
+  state.newsletter = state.newsletter.filter((n) => n.email !== target)
+  if (state.newsletter.length === before) return false
+  writeState(state)
+  return true
+}
+
+/* ---------- Homepage & Videos ---------- */
+
+export function updateHomeAndHero(patch: {
+  homeContent?: Partial<HomeContent>
+  heroSlides?: HeroSlide[]
+}): { homeContent: HomeContent; heroSlides: HeroSlide[]; allHeroSlides: HeroSlide[] } {
+  const state = readState()
+  if (patch.homeContent) {
+    state.homeContentOverride = {
+      ...state.homeContentOverride,
+      ...patch.homeContent,
+    }
+  }
+  if (Array.isArray(patch.heroSlides) && patch.heroSlides.length > 0) {
+    state.heroSlidesOverride = patch.heroSlides.map((s, idx) => ({
+      id: s.id?.trim() || `slide-${idx + 1}`,
+      label: s.label?.trim() || s.location?.trim() || `Scene ${idx + 1}`,
+      pic: s.pic || 72,
+      kicker: s.kicker?.trim() || 'Private African safaris',
+      headline: s.headline?.trim() || '',
+      description: s.description?.trim() || '',
+      video: s.video.trim(),
+      videoMobile: (s.videoMobile || '').trim(),
+      poster: (s.poster || '').trim() || undefined,
+      coords: (s.coords || '').trim(),
+      location: (s.location || s.label || '').trim(),
+      enabled: s.enabled !== false,
+    }))
+  }
+  writeState(state)
+  const fresh = buildAllData()
+  return {
+    homeContent: fresh.homeContent,
+    heroSlides: fresh.heroSlides,
+    allHeroSlides: fresh.allHeroSlides,
+  }
+}
+
+/* ---------- Media Library ---------- */
+
+export function addUploadedMedia(input: {
+  kind: 'video' | 'image'
+  label: string
+  ext: string
+  buffer: Buffer
+}): MediaAssetItem {
+  const { filename, url } = saveUploadedMediaFile(input.kind, input.ext, input.buffer)
+  const state = readState()
+  const item: MediaAssetItem = {
+    id: `media-${randomUUID().slice(0, 8)}`,
+    kind: input.kind,
+    label: input.label.trim() || filename,
+    url,
+    filename,
+    sizeBytes: input.buffer.length,
+    source: 'upload',
+    createdAt: new Date().toISOString(),
+  }
+  state.mediaAssets = [item, ...state.mediaAssets]
+  writeState(state)
+  return item
+}
+
+export function addExternalMedia(input: {
+  kind: 'video' | 'image'
+  label: string
+  url: string
+  mobileUrl?: string
+  poster?: string
+}): MediaAssetItem {
+  const state = readState()
+  const item: MediaAssetItem = {
+    id: `media-${randomUUID().slice(0, 8)}`,
+    kind: input.kind,
+    label: input.label.trim() || input.url,
+    url: input.url.trim(),
+    mobileUrl: input.mobileUrl?.trim() || undefined,
+    poster: input.poster?.trim() || undefined,
+    source: 'external',
+    createdAt: new Date().toISOString(),
+  }
+  state.mediaAssets = [item, ...state.mediaAssets]
+  writeState(state)
+  return item
+}
+
+export function deleteMediaAsset(id: string): boolean {
+  const state = readState()
+  const target = state.mediaAssets.find((m) => m.id === id)
+  if (!target) return false
+  if (target.source === 'upload' && target.filename) {
+    removeUploadedMediaFile(target.filename)
+  }
+  state.mediaAssets = state.mediaAssets.filter((m) => m.id !== id)
+  writeState(state)
+  return true
+}
+
+/* ---------- Packages (Safaris) ---------- */
+
+const COUNTRY_PREFIX: Record<string, string> = {
+  tanzania: 'T',
+  kenya: 'K',
+  rwanda: 'R',
+  uganda: 'U',
+  botswana: 'B',
+  'south-africa': 'S',
+}
+
+export function createTrip(input: {
+  code?: string
+  title: string
+  country: string
+  days: number
+  style: string
+  fromPrice: number | null
+  intro?: string
+  bestTime?: string
+  pic?: PicRef
+  stops?: string[]
+  highlights?: string[]
+  includes?: string[]
+  excludes?: string[]
+  route?: [string, string[]][]
+  notes?: string[]
+  status?: PackageStatus
+  routeMap?: Trip['routeMap']
+}): Trip {
+  const state = readState()
+  const existingIds = new Set(buildAllData().allTrips.map((t) => t.id.toUpperCase()))
+
+  let id = (input.code || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]/g, '')
+  if (!id || existingIds.has(id)) {
+    const prefix = COUNTRY_PREFIX[input.country] || 'N'
+    let num = 1
+    while (existingIds.has(`${prefix}${String(num).padStart(2, '0')}`)) {
+      num += 1
+    }
+    id = `${prefix}${String(num).padStart(2, '0')}`
+  }
+
+  const trip: Trip = {
+    id,
+    title: input.title.trim(),
+    type: input.style === 'Mountain Trek' ? 'Mountain Trek' : 'Private Safari',
+    days: Math.max(1, Math.min(30, Math.round(input.days || 5))),
+    pic: input.pic ?? 72,
+    intro: (input.intro || '').trim(),
+    route: Array.isArray(input.route) && input.route.length > 0 ? input.route : [],
+    includes: Array.isArray(input.includes) ? input.includes : [],
+    excludes: Array.isArray(input.excludes) ? input.excludes : [],
+    lodging: [],
+    dayMeta: [],
+    highlights: Array.isArray(input.highlights) ? input.highlights : [],
+    bestTime: (input.bestTime || 'June to October').trim(),
+    fromPrice: input.fromPrice,
+    rateIntro: '',
+    rates: null,
+    stayTable: null,
+    tipping: '',
+    notes: Array.isArray(input.notes) ? input.notes : [],
+    logistics: [],
+    stops: Array.isArray(input.stops) ? input.stops : [],
+    style: input.style || 'Mid-Range Lodge',
+    country: input.country || 'tanzania',
+    status: input.status || 'published',
+    ...(input.routeMap ? { routeMap: input.routeMap } : {}),
+  }
+
+  state.deletedTripIds = state.deletedTripIds.filter((d) => d.toUpperCase() !== id)
+  state.customTrips = [trip, ...state.customTrips]
+  writeState(state)
+  return trip
+}
+
 export function updateTrip(
   code: string,
-  patch: Partial<Pick<Trip, 'status' | 'title' | 'fromPrice' | 'intro' | 'bestTime' | 'days' | 'style' | 'routeMap'>>,
+  patch: Partial<
+    Pick<
+      Trip,
+      | 'status'
+      | 'title'
+      | 'fromPrice'
+      | 'intro'
+      | 'bestTime'
+      | 'days'
+      | 'style'
+      | 'country'
+      | 'type'
+      | 'pic'
+      | 'stops'
+      | 'highlights'
+      | 'includes'
+      | 'excludes'
+      | 'route'
+      | 'notes'
+      | 'rateIntro'
+      | 'rates'
+      | 'routeMap'
+    >
+  >,
 ): Trip | null {
   const upper = code.toUpperCase()
   const seeds = loadSeeds()
-  if (!seeds.archive.trips[upper]) return null
   const state = readState()
+  const existsInSeed = Boolean(seeds.archive.trips[upper])
+  const existsInCustom = state.customTrips.some((t) => t.id.toUpperCase() === upper)
+  if (!existsInSeed && !existsInCustom) return null
+
   state.tripOverrides[upper] = {
     ...(state.tripOverrides[upper] || {}),
     ...patch,
@@ -365,6 +566,22 @@ export function updateTrip(
   writeState(state)
   return getTripByCode(upper) || null
 }
+
+export function deleteTrip(code: string): boolean {
+  const upper = code.toUpperCase()
+  const existing = getTripByCode(upper)
+  if (!existing) return false
+  const state = readState()
+  state.customTrips = state.customTrips.filter((t) => t.id.toUpperCase() !== upper)
+  delete state.tripOverrides[upper]
+  if (!state.deletedTripIds.includes(upper)) {
+    state.deletedTripIds = [...state.deletedTripIds, upper]
+  }
+  writeState(state)
+  return true
+}
+
+/* ---------- Destinations (Parks & Countries) ---------- */
 
 export function createDestination(input: {
   name: string
@@ -374,15 +591,16 @@ export function createDestination(input: {
   notes?: string
   lat: number
   lng: number
-  pic?: number
+  pic?: PicRef
 }): Destination {
   const state = readState()
   const seeds = loadSeeds()
-  const baseSlug = input.name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'location'
+  const baseSlug =
+    input.name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'location'
   const existingIds = new Set([
     ...seeds.destinations.map((d) => d.id),
     ...state.customDestinations.map((d) => d.id),
@@ -398,9 +616,9 @@ export function createDestination(input: {
     country: input.country,
     name: input.name.trim(),
     region: input.region.trim() || 'Safari reserve',
-    summary: input.summary.trim() || 'Private safari reserve added in Specialist Studio.',
+    summary: input.summary.trim() || 'Private safari reserve managed in Nashivai Admin.',
     notes: (input.notes || '').trim(),
-    pic: typeof input.pic === 'number' && Number.isFinite(input.pic) ? input.pic : countryPic,
+    pic: input.pic ?? countryPic,
     linkedTrips: [],
     lat: Number(input.lat),
     lng: Number(input.lng),
@@ -412,7 +630,12 @@ export function createDestination(input: {
 
 export function updateDestination(
   id: string,
-  patch: Partial<Pick<Destination, 'name' | 'region' | 'summary' | 'notes' | 'lat' | 'lng'>>,
+  patch: Partial<
+    Pick<
+      Destination,
+      'name' | 'region' | 'summary' | 'notes' | 'highlight' | 'lat' | 'lng' | 'pic' | 'linkedTrips' | 'months'
+    >
+  >,
 ): Destination | null {
   const seeds = loadSeeds()
   const state = readState()
@@ -428,6 +651,180 @@ export function updateDestination(
   return getDestinationBySlug(id) || null
 }
 
+export function deleteDestination(id: string): boolean {
+  const existing = getDestinationBySlug(id)
+  if (!existing || (Array.isArray(existing.months) && existing.months.length > 0)) return false
+  const state = readState()
+  state.customDestinations = state.customDestinations.filter((d) => d.id !== id)
+  delete state.destinationOverrides[id]
+  if (!state.deletedDestinationIds.includes(id)) {
+    state.deletedDestinationIds = [...state.deletedDestinationIds, id]
+  }
+  writeState(state)
+  return true
+}
+
+/* ---------- Experiences & Stays (Hubs) ---------- */
+
+export function createHubItem(
+  kind: 'experiences' | 'stays',
+  input: Omit<HubItem, 'id'> & { id?: string },
+): HubItem {
+  const state = readState()
+  const seeds = loadSeeds()
+  const baseSlug =
+    (input.id || input.name)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'item'
+
+  const existing = new Set([
+    ...seeds.hubs[kind].map((x) => x.id),
+    ...(kind === 'experiences' ? state.customExperiences : state.customStays).map((x) => x.id),
+  ])
+  let id = baseSlug
+  let counter = 2
+  while (existing.has(id)) {
+    id = `${baseSlug}-${counter++}`
+  }
+
+  const entry: HubItem = {
+    id,
+    name: input.name.trim(),
+    pic: input.pic ?? 72,
+    region: input.region.trim() || 'East Africa',
+    summary: input.summary.trim(),
+    notes: (input.notes || '').trim(),
+    linkedTrips: Array.isArray(input.linkedTrips) ? input.linkedTrips : [],
+  }
+
+  if (kind === 'experiences') {
+    state.deletedExperienceIds = state.deletedExperienceIds.filter((x) => x !== id)
+    state.customExperiences = [...state.customExperiences, entry]
+  } else {
+    state.deletedStayIds = state.deletedStayIds.filter((x) => x !== id)
+    state.customStays = [...state.customStays, entry]
+  }
+  writeState(state)
+  return entry
+}
+
+export function updateHubItem(
+  kind: 'experiences' | 'stays',
+  id: string,
+  patch: Partial<Omit<HubItem, 'id'>>,
+): HubItem | null {
+  const state = readState()
+  const data = buildAllData()
+  const list = kind === 'experiences' ? data.experiences : data.stays
+  if (!list.some((item) => item.id === id)) return null
+
+  if (kind === 'experiences') {
+    state.experienceOverrides[id] = { ...(state.experienceOverrides[id] || {}), ...patch }
+  } else {
+    state.stayOverrides[id] = { ...(state.stayOverrides[id] || {}), ...patch }
+  }
+  writeState(state)
+  const fresh = buildAllData()
+  return (kind === 'experiences' ? fresh.experiences : fresh.stays).find((x) => x.id === id) || null
+}
+
+export function deleteHubItem(kind: 'experiences' | 'stays', id: string): boolean {
+  const data = buildAllData()
+  const list = kind === 'experiences' ? data.experiences : data.stays
+  if (!list.some((item) => item.id === id)) return false
+  const state = readState()
+  if (kind === 'experiences') {
+    state.customExperiences = state.customExperiences.filter((x) => x.id !== id)
+    delete state.experienceOverrides[id]
+    if (!state.deletedExperienceIds.includes(id)) state.deletedExperienceIds.push(id)
+  } else {
+    state.customStays = state.customStays.filter((x) => x.id !== id)
+    delete state.stayOverrides[id]
+    if (!state.deletedStayIds.includes(id)) state.deletedStayIds.push(id)
+  }
+  writeState(state)
+  return true
+}
+
+/* ---------- Journal Articles ---------- */
+
+export function createArticle(input: {
+  title: string
+  category?: string
+  body: string
+  pic?: PicRef
+}): Article {
+  const state = readState()
+  const existing = new Set(buildAllData().articles.map((a) => a.id.toUpperCase()))
+  let num = existing.size + 1
+  while (existing.has(`A${String(num).padStart(2, '0')}`)) {
+    num += 1
+  }
+  const id = `A${String(num).padStart(2, '0')}`
+  const body = input.body.trim()
+  const title = input.title.trim()
+  const entry: Article = {
+    id,
+    title,
+    body,
+    pic: input.pic ?? 130,
+    category: input.category?.trim() || articleCategory(title),
+    readMinutes: Math.max(3, Math.round(body.split(/\s+/).filter(Boolean).length / 210)),
+  }
+  state.customArticles = [entry, ...state.customArticles]
+  writeState(state)
+  return entry
+}
+
+export function updateArticle(
+  id: string,
+  patch: Partial<Pick<Article, 'title' | 'body' | 'category' | 'pic'>>,
+): Article | null {
+  const upper = id.toUpperCase()
+  const existing = buildAllData().articles.find((a) => a.id.toUpperCase() === upper)
+  if (!existing) return null
+  const state = readState()
+  state.articleOverrides[existing.id] = {
+    ...(state.articleOverrides[existing.id] || {}),
+    ...patch,
+  }
+  writeState(state)
+  return buildAllData().articles.find((a) => a.id === existing.id) || null
+}
+
+export function deleteArticle(id: string): boolean {
+  const upper = id.toUpperCase()
+  const existing = buildAllData().articles.find((a) => a.id.toUpperCase() === upper)
+  if (!existing) return false
+  const state = readState()
+  state.customArticles = state.customArticles.filter((a) => a.id.toUpperCase() !== upper)
+  delete state.articleOverrides[existing.id]
+  if (!state.deletedArticleIds.includes(existing.id)) {
+    state.deletedArticleIds = [...state.deletedArticleIds, existing.id]
+  }
+  writeState(state)
+  return true
+}
+
+/* ---------- FAQs ---------- */
+
+export function replaceFaqs(faqs: FaqItem[]): FaqItem[] {
+  const state = readState()
+  const cleaned = faqs
+    .map((item) => ({
+      q: item.q.trim(),
+      a: item.a.trim(),
+    }))
+    .filter((item) => item.q.length > 0 && item.a.length > 0)
+  state.faqsOverride = cleaned
+  writeState(state)
+  return cleaned
+}
+
+/* ---------- Reviews & Contact ---------- */
+
 export function createReview(input: Omit<Review, 'id' | 'createdAt'>): Review {
   const state = readState()
   const entry: Review = {
@@ -440,7 +837,10 @@ export function createReview(input: Omit<Review, 'id' | 'createdAt'>): Review {
   return entry
 }
 
-export function updateReview(id: string, patch: Partial<Omit<Review, 'id' | 'createdAt'>>): Review | null {
+export function updateReview(
+  id: string,
+  patch: Partial<Omit<Review, 'id' | 'createdAt'>>,
+): Review | null {
   const state = readState()
   const idx = state.reviews.findIndex((r) => r.id === id)
   if (idx === -1) return null
