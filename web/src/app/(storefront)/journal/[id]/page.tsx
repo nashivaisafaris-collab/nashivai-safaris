@@ -54,7 +54,7 @@ export default async function ArticleDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const { articles, trips } = getCatalogue()
+  const { articles, trips } = await getCatalogue()
   const articleIndex = articles.findIndex((a) => a.id.toUpperCase() === id.toUpperCase())
   if (articleIndex === -1) notFound()
 

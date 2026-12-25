@@ -7,5 +7,5 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   const denied = await requireStudioApiAuth()
   if (denied) return denied
-  return NextResponse.json(getStudioData(), { headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json(await getStudioData(), { headers: { 'Cache-Control': 'no-store' } })
 }

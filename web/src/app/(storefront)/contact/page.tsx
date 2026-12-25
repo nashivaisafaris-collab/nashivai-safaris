@@ -5,8 +5,8 @@ import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 
-export default function ContactPage() {
-  const { contact } = getCatalogue()
+export default async function ContactPage() {
+  const { contact } = await getCatalogue()
 
   return (
     <div className="mx-auto max-w-[1320px] px-5 pt-6 pb-12 sm:px-8 lg:flex lg:min-h-[calc(100dvh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-8">

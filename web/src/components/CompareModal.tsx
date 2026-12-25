@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, Check, Eye, Scales, Trash, X } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryName } from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
 import { useWorkspace } from './WorkspaceContext'
 
@@ -198,7 +198,7 @@ export function CompareModal() {
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="text-[12px] font-medium text-[#B87352]">
-                      {COUNTRY_NAMES[trip.country] || trip.country}
+                      {getCountryName(trip.country)}
                     </div>
                     <h3 className="mt-1 font-editorial text-[22px] font-normal leading-snug text-[#262421]">
                       {trip.title}

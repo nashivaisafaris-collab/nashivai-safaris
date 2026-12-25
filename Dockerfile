@@ -14,7 +14,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=5173
 ENV NASHIVAI_DATA_DIR=/app/.data
-RUN mkdir -p /app/.data && chown node:node /app/.data
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /app/.data && chown node:node /app/.data
 COPY --from=builder --chown=node:node /app/web/.next/standalone ./
 COPY --from=builder --chown=node:node /app/web/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/web/public ./public

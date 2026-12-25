@@ -14,6 +14,7 @@ import {
 import type { FaqItem } from '@/lib/types'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl, STUDIO_INPUT_CLASS, STUDIO_TEXTAREA_CLASS } from './studioHelpers'
+import { StudioUnsavedBar } from './StudioUnsavedBar'
 
 interface StudioFaqEditorProps {
   faqs: FaqItem[]
@@ -26,12 +27,17 @@ export function StudioFaqEditor({ faqs, storefrontHref, onSaved }: StudioFaqEdit
   const [items, setItems] = useState<FaqItem[]>(faqs)
   const [query, setQuery] = useState('')
   const [saving, setSaving] = useState(false)
-  const [dirty, setDirty] = useState(false)
 
   useEffect(() => {
     setItems(faqs)
-    setDirty(false)
   }, [faqs])
+
+  const dirty = useMemo(() => JSON.stringify(items) !== JSON.stringify(faqs), [items, faqs])
+
+  const discardChanges = () => {
+    setItems(faqs)
+    toast({ title: 'FAQ changes discarded', tone: 'info' })
+  }
 
   const indexed = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -42,18 +48,15 @@ export function StudioFaqEditor({ faqs, storefrontHref, onSaved }: StudioFaqEdit
 
   const updateItem = (idx: number, patch: Partial<FaqItem>) => {
     setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)))
-    setDirty(true)
   }
 
   const addItem = () => {
     setItems((prev) => [{ q: '', a: '' }, ...prev])
     setQuery('')
-    setDirty(true)
   }
 
   const removeItem = (idx: number) => {
     setItems((prev) => prev.filter((_, i) => i !== idx))
-    setDirty(true)
   }
 
   const moveItem = (idx: number, dir: -1 | 1) => {
@@ -65,7 +68,6 @@ export function StudioFaqEditor({ faqs, storefrontHref, onSaved }: StudioFaqEdit
       copy.splice(target, 0, moved)
       return copy
     })
-    setDirty(true)
   }
 
   const saveAll = async () => {
@@ -84,7 +86,6 @@ export function StudioFaqEditor({ faqs, storefrontHref, onSaved }: StudioFaqEdit
       if (!res.ok) throw new Error('Failed')
       const saved = (await res.json()) as FaqItem[]
       onSaved(saved)
-      setDirty(false)
       toast({ title: `Saved ${saved.length} FAQs live`, tone: 'success' })
     } catch {
       toast({ title: 'Could not save FAQs', tone: 'error' })
@@ -131,17 +132,27 @@ export function StudioFaqEditor({ faqs, storefrontHref, onSaved }: StudioFaqEdit
             <span>Add FAQ</span>
           </button>
 
-          <button
-            type="button"
-            disabled={saving}
-            onClick={saveAll}
-            className={`tactile inline-flex h-9 items-center gap-1.5 rounded-[3px] px-4 text-[12.5px] text-white disabled:opacity-60 ${
-              dirty ? 'bg-[#B87352] hover:bg-[#9F5F41]' : 'bg-[#1D1C19] hover:bg-[#35322E]'
-            }`}
-          >
-            <FloppyDisk size={14} />
-            <span>{saving ? 'Saving...' : dirty ? 'Save changes' : 'Save FAQs'}</span>
-          </button>
+          {dirty && (
+            <>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={discardChanges}
+                className="tactile inline-flex h-9 items-center rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-3 text-[12.5px] font-medium text-[#46403A] hover:border-[rgba(43,41,38,0.35)] hover:text-[#1F1D1A] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={saveAll}
+                className="tactile inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#B87352] px-4 text-[12.5px] font-medium text-white hover:bg-[#9F5F41] disabled:opacity-60"
+              >
+                <FloppyDisk size={14} />
+                <span>{saving ? 'Saving...' : 'Save live'}</span>
+              </button>
+            </>
+          )}
 
           <a
             href={liveSiteUrl(storefrontHref, '/guide/faq')}
@@ -214,6 +225,15 @@ export function StudioFaqEditor({ faqs, storefrontHref, onSaved }: StudioFaqEdit
           </div>
         ))}
       </div>
+
+      <StudioUnsavedBar
+        dirty={dirty}
+        saving={saving}
+        message="FAQ list has unsaved changes"
+        saveLabel="Save live"
+        onCancel={discardChanges}
+        onSave={saveAll}
+      />
     </div>
   )
 }

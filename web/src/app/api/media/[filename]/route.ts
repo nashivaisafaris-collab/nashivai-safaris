@@ -26,8 +26,21 @@ export async function GET(req: Request, ctx: { params: Promise<{ filename: strin
 
   const ext = extname(filePath).toLowerCase()
   const contentType = MIME_BY_EXT[ext] || 'application/octet-stream'
-  const size = statSync(filePath).size
+  const stat = statSync(filePath)
+  const size = stat.size
+  const etag = `"${size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`
+  const cacheControl = 'public, max-age=31536000, immutable'
   const rangeHeader = req.headers.get('range')
+
+  if (!rangeHeader && req.headers.get('if-none-match') === etag) {
+    return new NextResponse(null, {
+      status: 304,
+      headers: {
+        ETag: etag,
+        'Cache-Control': cacheControl,
+      },
+    })
+  }
 
   if (rangeHeader && rangeHeader.startsWith('bytes=')) {
     const [startStr, endStr] = rangeHeader.replace('bytes=', '').split('-')
@@ -49,7 +62,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ filename: strin
         'Accept-Ranges': 'bytes',
         'Content-Length': String(chunkSize),
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=604800',
+        ETag: etag,
+        'Cache-Control': cacheControl,
         'X-Content-Type-Options': 'nosniff',
       },
     })
@@ -62,7 +76,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ filename: strin
       'Accept-Ranges': 'bytes',
       'Content-Length': String(size),
       'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=604800',
+      ETag: etag,
+      'Cache-Control': cacheControl,
       'X-Content-Type-Options': 'nosniff',
     },
   })

@@ -109,7 +109,7 @@ export async function PATCH(req: Request) {
       heroSlides = parsed
     }
 
-    const updated = updateHomeAndHero({
+    const updated = await updateHomeAndHero({
       ...(Object.keys(homePatch).length > 0 ? { homeContent: homePatch } : {}),
       ...(heroSlides ? { heroSlides } : {}),
     })

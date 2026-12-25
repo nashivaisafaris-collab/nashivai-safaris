@@ -1,13 +1,303 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Bed, Compass, ForkKnife, Mountains } from '@phosphor-icons/react'
+import {
+  loadAfricaMap,
+  projectPoint,
+  type AfricaMapData,
+} from '@/lib/africaMap'
 import {
   getRouteTransferNote,
   resolveTripRouteMap,
+  type ResolvedRouteMap,
   type RoutePin,
 } from '@/lib/routeMaps'
 import type { Destination, Trip } from '@/lib/types'
+
+interface CanvasPoint {
+  x: number // 0..900
+  y: number // 0..600
+  name: string
+  key: string
+}
+
+interface SafariRouteMapCanvasProps {
+  resolved: ResolvedRouteMap
+  activeIdx: number
+  onSelectIdx: (idx: number) => void
+  stageLabel?: string
+  alt?: string
+  compact?: boolean
+}
+
+export function SafariRouteMapCanvas({
+  resolved,
+  activeIdx,
+  onSelectIdx,
+  stageLabel = 'Day',
+  alt = 'Safari route map',
+  compact = false,
+}: SafariRouteMapCanvasProps) {
+  const [africaMap, setAfricaMap] = useState<AfricaMapData | null>(null)
+
+  useEffect(() => {
+    if (resolved.mode !== 'vector') return
+    let active = true
+    loadAfricaMap()
+      .then((data) => {
+        if (active) setAfricaMap(data)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [resolved.mode])
+
+  // Compute unified 900x600 canvas coordinates for either Relief or Full-Africa Vector mode
+  const projected = useMemo(() => {
+    if (resolved.mode === 'relief') {
+      return {
+        viewBox: null as string | null,
+        origin: resolved.origin
+          ? { x: resolved.origin.x, y: resolved.origin.y, name: resolved.origin.name, key: resolved.origin.key }
+          : null,
+        points: resolved.points.map((p): CanvasPoint => ({
+          x: p.x,
+          y: p.y,
+          name: p.name,
+          key: p.key,
+        })),
+      }
+    }
+
+    if (!africaMap) {
+      return { viewBox: null as string | null, origin: null as CanvasPoint | null, points: [] as CanvasPoint[] }
+    }
+
+    const rawOrigin = resolved.origin
+      ? { ...resolved.origin, xy: projectPoint(africaMap, resolved.origin.lat, resolved.origin.lng) }
+      : null
+    const rawPts = resolved.points.map((p) => ({
+      ...p,
+      xy: projectPoint(africaMap, p.lat, p.lng),
+    }))
+    const allXY = rawOrigin ? [rawOrigin.xy, ...rawPts.map((p) => p.xy)] : rawPts.map((p) => p.xy)
+
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (const [wx, wy] of allXY) {
+      if (wx < minX) minX = wx
+      if (wx > maxX) maxX = wx
+      if (wy < minY) minY = wy
+      if (wy > maxY) maxY = wy
+    }
+
+    const rawSpanX = Math.max(maxX - minX, 720)
+    const rawSpanY = Math.max(maxY - minY, 480)
+    const padX = Math.max(rawSpanX * 0.28, 220)
+    const padY = Math.max(rawSpanY * 0.28, 160)
+    let vw = rawSpanX + padX * 2
+    let vh = rawSpanY + padY * 2
+
+    // Lock exact 3:2 aspect ratio to match the 900x600 overlay canvas
+    if (vw / vh > 1.5) {
+      vh = vw / 1.5
+    } else {
+      vw = vh * 1.5
+    }
+
+    const cx = (minX + maxX) / 2
+    const cy = (minY + maxY) / 2
+    const vx = cx - vw / 2
+    const vy = cy - vh / 2
+
+    const toCanvas = (xy: [number, number]) => ({
+      x: ((xy[0] - vx) / vw) * 900,
+      y: ((xy[1] - vy) / vh) * 600,
+    })
+
+    return {
+      viewBox: `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`,
+      origin: rawOrigin
+        ? { ...toCanvas(rawOrigin.xy), name: rawOrigin.name, key: rawOrigin.key }
+        : null,
+      points: rawPts.map((p): CanvasPoint => ({
+        ...toCanvas(p.xy),
+        name: p.name,
+        key: p.key,
+      })),
+    }
+  }, [resolved, africaMap])
+
+  const safeIdx = projected.points.length > 0 ? Math.min(activeIdx, projected.points.length - 1) : 0
+  const active = projected.points[safeIdx]
+
+  const visibleMarkerIndices = useMemo(() => {
+    if (projected.points.length === 0) return new Set<number>()
+    const activePoint = projected.points[safeIdx]
+    const shown: CanvasPoint[] = activePoint ? [activePoint] : []
+    const visible = new Set<number>([safeIdx])
+    const minSpacing = compact ? 58 : 72
+
+    projected.points.forEach((pt, idx) => {
+      if (idx === safeIdx) return
+      if (shown.some((existing) => Math.hypot(existing.x - pt.x, existing.y - pt.y) < minSpacing)) {
+        return
+      }
+      shown.push(pt)
+      visible.add(idx)
+    })
+
+    return visible
+  }, [projected.points, safeIdx, compact])
+
+  const polylinePoints = [projected.origin, ...projected.points]
+    .filter((pt): pt is CanvasPoint => Boolean(pt))
+    .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
+    .join(' ')
+
+  const clampedLeftPct = active ? Math.min(80, Math.max(20, active.x / 9)) : 50
+  const topPct = active ? active.y / 6 : 50
+  const flipLabelBelow = active ? active.y < 145 : false
+
+  return (
+    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#EAE4DA]">
+      {resolved.mode === 'relief' && resolved.imageSrc ? (
+        <img
+          src={resolved.imageSrc}
+          alt={alt}
+          className="h-full w-full object-cover select-none"
+        />
+      ) : africaMap && projected.viewBox ? (
+        <svg
+          viewBox={projected.viewBox}
+          preserveAspectRatio="none"
+          aria-label={alt}
+          className="block h-full w-full select-none"
+        >
+          <rect x={-24000} y={-24000} width={48000} height={48000} fill="#E4DDD0" />
+          <g>
+            {africaMap.countries.map((c) => (
+              <path
+                key={c.code}
+                d={c.d}
+                fill={c.africa ? '#DDD4C5' : '#ECE7DE'}
+                stroke={c.africa ? 'rgba(184,115,82,0.45)' : 'rgba(43,41,38,0.16)'}
+                strokeWidth={c.africa ? 1.05 : 0.75}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </g>
+          <g pointerEvents="none">
+            {africaMap.lakes.map((d, idx) => (
+              <path
+                key={idx}
+                d={d}
+                fill="#C7DAE3"
+                stroke="rgba(43,41,38,0.16)"
+                strokeWidth={0.75}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </g>
+        </svg>
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-[12.5px] text-[#635B52]">
+          Drawing route map...
+        </div>
+      )}
+
+      {/* Dashed SVG Route Polyline with warm-paper halo */}
+      {polylinePoints ? (
+        <svg
+          viewBox="0 0 900 600"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <polyline
+            points={polylinePoints}
+            fill="none"
+            stroke="rgba(252,251,248,0.88)"
+            strokeWidth="6"
+            strokeDasharray="8 7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <polyline
+            points={polylinePoints}
+            fill="none"
+            stroke="#262421"
+            strokeWidth="3"
+            strokeDasharray="8 7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : null}
+
+      {/* Optional Origin Dot */}
+      {projected.origin ? (
+        <span
+          title={`Start: ${projected.origin.name}`}
+          aria-hidden="true"
+          style={{
+            left: `${projected.origin.x / 9}%`,
+            top: `${projected.origin.y / 6}%`,
+          }}
+          className="pointer-events-none absolute z-[5] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FCFBF8] bg-[#B87352] shadow-sm"
+        />
+      ) : null}
+
+      {/* Numbered Circular Day Markers */}
+      {projected.points.map((pt, idx) => {
+        if (!visibleMarkerIndices.has(idx)) return null
+        const isActive = idx === safeIdx
+        return (
+          <button
+            key={`${pt.key}-${idx}`}
+            type="button"
+            onClick={() => onSelectIdx(idx)}
+            aria-label={`${stageLabel} ${idx + 1}, ${pt.name}`}
+            aria-pressed={isActive}
+            style={{
+              left: `${pt.x / 9}%`,
+              top: `${pt.y / 6}%`,
+            }}
+            className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full tabular-nums font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87352] ${
+              compact ? 'h-6 w-6 text-[11px]' : 'h-7 w-7 text-[12px] sm:h-8 sm:w-8'
+            } ${
+              isActive
+                ? 'z-20 scale-110 border-2 border-[#FCFBF8] bg-[#B87352] text-white shadow-md'
+                : 'z-10 border border-[rgba(43,41,38,0.28)] bg-[#FCFBF8] text-[#262421] shadow-sm hover:border-[#B87352] hover:text-[#B87352]'
+            }`}
+          >
+            {idx + 1}
+          </button>
+        )
+      })}
+
+      {/* Floating Active Place Label */}
+      {active ? (
+        <span
+          aria-hidden="true"
+          style={{
+            left: `${clampedLeftPct}%`,
+            top: `${topPct}%`,
+            transform: flipLabelBelow
+              ? 'translate(-50%, 19px)'
+              : 'translate(-50%, calc(-100% - 19px))',
+          }}
+          className="pointer-events-none absolute z-30 max-w-[54%] truncate whitespace-nowrap rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8]/95 px-2.5 py-1 text-[12px] font-medium text-[#262421] shadow-sm backdrop-blur-[2px]"
+        >
+          {active.name}
+        </span>
+      ) : null}
+    </div>
+  )
+}
 
 interface SafariRouteMapProps {
   trip: Trip
@@ -43,35 +333,12 @@ export function SafariRouteMap({ trip, parks, onJumpToDay }: SafariRouteMapProps
   const count = resolved?.points.length ?? 0
   const safeIdx = count > 0 ? Math.min(activeIdx, count - 1) : 0
 
-  const visibleMarkerIndices = useMemo(() => {
-    if (!resolved || resolved.points.length === 0) return new Set<number>()
-    const activePoint = resolved.points[safeIdx]
-    const shown: RoutePin[] = activePoint ? [activePoint] : []
-    const visible = new Set<number>([safeIdx])
-
-    resolved.points.forEach((pt, idx) => {
-      if (idx === safeIdx) return
-      if (shown.some((existing) => Math.hypot(existing.x - pt.x, existing.y - pt.y) < 75)) {
-        return
-      }
-      shown.push(pt)
-      visible.add(idx)
-    })
-
-    return visible
-  }, [resolved, safeIdx])
-
   if (!resolved || resolved.points.length === 0) return null
 
-  const active = resolved.points[safeIdx]
+  const active: RoutePin = resolved.points[safeIdx]
   const fromPin = safeIdx > 0 ? resolved.points[safeIdx - 1] : resolved.origin
   const stageLabel = trip.days === 1 && count > 1 ? 'Stop' : 'Day'
   const stageLower = stageLabel.toLowerCase()
-
-  const polylinePoints = [resolved.origin, ...resolved.points]
-    .filter((pt): pt is RoutePin => Boolean(pt))
-    .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
-    .join(' ')
 
   const rawHeading = trip.route[safeIdx]?.[0] || active.name
   const cleanedHeading =
@@ -83,105 +350,21 @@ export function SafariRouteMap({ trip, parks, onJumpToDay }: SafariRouteMapProps
   const stayLine = dayMeta?.stay?.trim() || fallbackLodging.stay
   const mealsLine = dayMeta?.meals?.trim() || fallbackLodging.meals
 
-  const clampedLeftPct = Math.min(80, Math.max(20, active.x / 9))
-  const topPct = active.y / 6
-  const flipLabelBelow = active.y < 145
-
   return (
     <section
       aria-label="Interactive safari route map"
       className="rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 sm:p-6"
     >
       <div className="grid items-center gap-6 md:grid-cols-12">
-        {/* Left 7 Cols: Interactive 3:2 Relief Map */}
+        {/* Left 7 Cols: Interactive 3:2 Relief or Full-Africa Auto-Zoom Map */}
         <div className="min-w-0 md:col-span-7">
-          <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#EAE4DA]">
-            <img
-              src={resolved.imageSrc}
-              alt={`${trip.title} route map`}
-              className="h-full w-full object-cover select-none"
-            />
-
-            {/* Dashed SVG Route Polyline with subtle warm-paper halo */}
-            <svg
-              viewBox="0 0 900 600"
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-            >
-              <polyline
-                points={polylinePoints}
-                fill="none"
-                stroke="rgba(252,251,248,0.88)"
-                strokeWidth="6"
-                strokeDasharray="8 7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <polyline
-                points={polylinePoints}
-                fill="none"
-                stroke="#262421"
-                strokeWidth="3"
-                strokeDasharray="8 7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-
-            {/* Optional Origin Dot */}
-            {resolved.origin ? (
-              <span
-                title={`Start: ${resolved.origin.name}`}
-                aria-hidden="true"
-                style={{
-                  left: `${resolved.origin.x / 9}%`,
-                  top: `${resolved.origin.y / 6}%`,
-                }}
-                className="pointer-events-none absolute z-[5] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FCFBF8] bg-[#B87352] shadow-sm"
-              />
-            ) : null}
-
-            {/* Numbered Circular Day Markers */}
-            {resolved.points.map((pt, idx) => {
-              if (!visibleMarkerIndices.has(idx)) return null
-              const isActive = idx === safeIdx
-              return (
-                <button
-                  key={`${pt.key}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveIdx(idx)}
-                  aria-label={`${stageLabel} ${idx + 1}, ${pt.name}`}
-                  aria-pressed={isActive}
-                  style={{
-                    left: `${pt.x / 9}%`,
-                    top: `${pt.y / 6}%`,
-                  }}
-                  className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full tabular-nums text-[12px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87352] sm:h-8 sm:w-8 ${
-                    isActive
-                      ? 'z-20 scale-110 border-2 border-[#FCFBF8] bg-[#B87352] text-white shadow-md'
-                      : 'z-10 border border-[rgba(43,41,38,0.28)] bg-[#FCFBF8] text-[#262421] shadow-sm hover:border-[#B87352] hover:text-[#B87352]'
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              )
-            })}
-
-            {/* Floating Active Place Label (auto-flips below near top edge, clamped horizontally) */}
-            <span
-              aria-hidden="true"
-              style={{
-                left: `${clampedLeftPct}%`,
-                top: `${topPct}%`,
-                transform: flipLabelBelow
-                  ? 'translate(-50%, 19px)'
-                  : 'translate(-50%, calc(-100% - 19px))',
-              }}
-              className="pointer-events-none absolute z-30 max-w-[54%] truncate whitespace-nowrap rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8]/95 px-2.5 py-1 text-[12px] font-medium text-[#262421] shadow-sm backdrop-blur-[2px]"
-            >
-              {active.name}
-            </span>
-          </div>
+          <SafariRouteMapCanvas
+            resolved={resolved}
+            activeIdx={safeIdx}
+            onSelectIdx={setActiveIdx}
+            stageLabel={stageLabel}
+            alt={`${trip.title} route map`}
+          />
         </div>
 
         {/* Right 5 Cols: Interactive Day Stepper + Live Route Details */}

@@ -16,7 +16,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     if (typeof body.isRead === 'boolean') patch.isRead = body.isRead
     if (typeof body.adminNotes === 'string') patch.adminNotes = body.adminNotes
 
-    const updated = updateEnquiry(id, patch)
+    const updated = await updateEnquiry(id, patch)
     if (!updated) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 })
     return NextResponse.json(updated)
   } catch {
@@ -28,7 +28,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const denied = await requireStudioApiAuth()
   if (denied) return denied
   const { id } = await ctx.params
-  const removed = deleteEnquiry(id)
+  const removed = await deleteEnquiry(id)
   if (!removed) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }

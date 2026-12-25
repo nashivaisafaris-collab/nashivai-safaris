@@ -1,23 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createTrip } from '@/lib/store'
-import { isSafeMediaUrl } from '@/lib/storeDefaults'
+import { cleanStringArray, parsePic } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
-import type { PackageStatus, PicRef } from '@/lib/types'
-
-function parsePic(value: unknown): PicRef | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (/^\d+$/.test(trimmed)) return Number(trimmed)
-    if (isSafeMediaUrl(trimmed)) return trimmed
-  }
-  return undefined
-}
-
-function cleanStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return value.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim())
-}
+import type { PackageStatus } from '@/lib/types'
 
 export async function POST(req: Request) {
   const denied = await requireStudioApiAuth()
@@ -48,7 +33,7 @@ export async function POST(req: Request) {
           .filter(([dayTitle]: [string, string[]]) => dayTitle.length > 0)
       : []
 
-    const created = createTrip({
+    const created = await createTrip({
       code: typeof body.code === 'string' ? body.code : undefined,
       title,
       country: typeof body.country === 'string' ? body.country.trim().toLowerCase() : 'tanzania',
@@ -67,6 +52,23 @@ export async function POST(req: Request) {
       status: ['published', 'draft', 'retired'].includes(body.status)
         ? (body.status as PackageStatus)
         : 'published',
+      ...(body.routeMap &&
+      typeof body.routeMap === 'object' &&
+      Array.isArray(body.routeMap.points) &&
+      body.routeMap.points.length > 0
+        ? {
+            routeMap: {
+              area:
+                typeof body.routeMap.area === 'string' && body.routeMap.area.trim()
+                  ? body.routeMap.area.trim()
+                  : 'auto',
+              points: cleanStringArray(body.routeMap.points),
+              ...(typeof body.routeMap.start === 'string' && body.routeMap.start.trim()
+                ? { start: body.routeMap.start.trim() }
+                : {}),
+            },
+          }
+        : {}),
     })
 
     return NextResponse.json(created, { status: 201 })

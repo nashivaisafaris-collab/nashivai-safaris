@@ -232,6 +232,13 @@ export interface CataloguePayload {
   contact: ContactInfo
 }
 
+export interface DatabaseStatus {
+  engine: 'postgres' | 'file'
+  connected: boolean
+  target: 'local' | 'supabase' | 'remote' | 'file'
+  label: string
+}
+
 export interface StudioPayload extends CataloguePayload {
   allTrips: Trip[]
   allReviews: Review[]
@@ -239,4 +246,5 @@ export interface StudioPayload extends CataloguePayload {
   enquiries: Enquiry[]
   newsletter: NewsletterSignup[]
   mediaLibrary: MediaAssetItem[]
+  database?: DatabaseStatus
 }

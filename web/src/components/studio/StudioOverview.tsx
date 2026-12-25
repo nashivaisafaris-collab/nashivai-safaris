@@ -56,23 +56,23 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
         <button
           type="button"
           onClick={() => onOpenInbox()}
-          className="tactile hover-hairline rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 text-left"
+          className="tactile hover-hairline rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5 text-left"
         >
-          <div className="flex items-center justify-between text-[#867E74]">
-            <span className="text-[12.5px] font-light">Unread Enquiries</span>
-            <Tray size={17} weight="light" className="text-[#B87352]" />
+          <div className="flex items-center justify-between text-[#635B52]">
+            <span className="text-[13px] font-medium">Unread Enquiries</span>
+            <Tray size={18} weight="regular" className="text-[#B87352]" />
           </div>
           <div className="mt-2.5 flex items-baseline gap-2.5">
-            <span className="tabular-nums font-editorial text-[36px] font-light leading-none text-[#262421]">
+            <span className="tabular-nums text-[30px] font-semibold tracking-[-0.025em] leading-none text-[#1F1D1A]">
               {unreadEnquiries}
             </span>
             {totalUnread > 0 && (
-              <span className="rounded-full bg-[#B87352]/14 px-2 py-0.5 tabular-nums text-[11px] font-medium text-[#8C4E31]">
+              <span className="rounded-full bg-[#B87352]/14 px-2 py-0.5 tabular-nums text-[11.5px] font-semibold text-[#8C4E31]">
                 {totalUnread} new
               </span>
             )}
           </div>
-          <div className="mt-2 text-[12px] font-light text-[#5E5850]">
+          <div className="mt-2.5 text-[12.5px] font-normal text-[#46403A]">
             {data.enquiries.length} total · {data.newsletter.length} newsletter{' '}
             {data.newsletter.length === 1 ? 'signup' : 'signups'}
           </div>
@@ -81,19 +81,19 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
         <button
           type="button"
           onClick={() => onNavigate('packages')}
-          className="tactile hover-hairline rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 text-left"
+          className="tactile hover-hairline rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5 text-left"
         >
-          <div className="flex items-center justify-between text-[#867E74]">
-            <span className="text-[12.5px] font-light">Published Safaris</span>
-            <Path size={17} weight="light" className="text-[#B87352]" />
+          <div className="flex items-center justify-between text-[#635B52]">
+            <span className="text-[13px] font-medium">Published Safaris</span>
+            <Path size={18} weight="regular" className="text-[#B87352]" />
           </div>
-          <div className="mt-2.5 tabular-nums font-editorial text-[36px] font-light leading-none text-[#262421]">
+          <div className="mt-2.5 tabular-nums text-[30px] font-semibold tracking-[-0.025em] leading-none text-[#1F1D1A]">
             {publishedCount}
-            <span className="ml-1.5 font-sans text-[13px] font-light text-[#867E74]">
+            <span className="ml-1.5 text-[14px] font-medium text-[#635B52]">
               / {data.allTrips.length}
             </span>
           </div>
-          <div className="mt-2 text-[12px] font-light text-[#5E5850]">
+          <div className="mt-2.5 text-[12.5px] font-normal text-[#46403A]">
             {hiddenCount > 0
               ? `${hiddenCount} draft or retired`
               : `Live across ${data.countries.length} countries`}
@@ -103,19 +103,19 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
         <button
           type="button"
           onClick={() => onNavigate('parks')}
-          className="tactile hover-hairline rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 text-left"
+          className="tactile hover-hairline rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5 text-left"
         >
-          <div className="flex items-center justify-between text-[#867E74]">
-            <span className="text-[12.5px] font-light">Mapped Reserves</span>
-            <MapPin size={17} weight="light" className="text-[#B87352]" />
+          <div className="flex items-center justify-between text-[#635B52]">
+            <span className="text-[13px] font-medium">Mapped Reserves</span>
+            <MapPin size={18} weight="regular" className="text-[#B87352]" />
           </div>
-          <div className="mt-2.5 tabular-nums font-editorial text-[36px] font-light leading-none text-[#262421]">
+          <div className="mt-2.5 tabular-nums text-[30px] font-semibold tracking-[-0.025em] leading-none text-[#1F1D1A]">
             {pinnedParks}
-            <span className="ml-1.5 font-sans text-[13px] font-light text-[#867E74]">
+            <span className="ml-1.5 text-[14px] font-medium text-[#635B52]">
               / {data.parks.length}
             </span>
           </div>
-          <div className="mt-2 text-[12px] font-light text-[#5E5850]">
+          <div className="mt-2.5 text-[12.5px] font-normal text-[#46403A]">
             Across {data.countries.length} safari countries
           </div>
         </button>
@@ -123,19 +123,19 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
         <button
           type="button"
           onClick={() => onNavigate('homepage')}
-          className="tactile hover-hairline rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 text-left"
+          className="tactile hover-hairline rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5 text-left"
         >
-          <div className="flex items-center justify-between text-[#867E74]">
-            <span className="text-[12.5px] font-light">Hero Videos &amp; Reviews</span>
-            <FilmStrip size={17} weight="light" className="text-[#B87352]" />
+          <div className="flex items-center justify-between text-[#635B52]">
+            <span className="text-[13px] font-medium">Hero Videos &amp; Reviews</span>
+            <FilmStrip size={18} weight="regular" className="text-[#B87352]" />
           </div>
-          <div className="mt-2.5 tabular-nums font-editorial text-[36px] font-light leading-none text-[#262421]">
+          <div className="mt-2.5 tabular-nums text-[30px] font-semibold tracking-[-0.025em] leading-none text-[#1F1D1A]">
             {data.heroSlides.length}
-            <span className="ml-1.5 font-sans text-[13px] font-light text-[#867E74]">
+            <span className="ml-1.5 text-[14px] font-medium text-[#635B52]">
               active reels
             </span>
           </div>
-          <div className="mt-2 text-[12px] font-light text-[#5E5850]">
+          <div className="mt-2.5 text-[12.5px] font-normal text-[#46403A]">
             {publishedReviews} reviews · {data.articles.length} stories · {data.faq.length} FAQs
           </div>
         </button>
@@ -143,20 +143,20 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
 
       {/* Main Split */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="min-w-0 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-6 lg:col-span-7">
+        <section className="min-w-0 rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-6 lg:col-span-7">
           <div className="flex items-baseline justify-between gap-2 border-b border-[rgba(43,41,38,0.1)] pb-3.5">
             <div>
-              <h2 className="font-editorial text-[25px] font-light leading-tight text-[#262421]">
+              <h2 className="text-[17px] font-semibold tracking-[-0.015em] leading-snug text-[#1F1D1A]">
                 Recent Enquiries
               </h2>
-              <p className="mt-0.5 text-[12.5px] font-light text-[#867E74]">
+              <p className="mt-0.5 text-[13px] font-normal text-[#635B52]">
                 Click any request to open the specialist reader.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onOpenInbox()}
-              className="tactile inline-flex shrink-0 items-center gap-1 text-[13px] text-[#B87352] hover:text-[#9F5F41]"
+              className="tactile inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[#9A5536] hover:text-[#7F4327]"
             >
               <span>Open inbox</span>
               <ArrowRight size={13} />
@@ -164,7 +164,7 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
           </div>
 
           {recentEnquiries.length === 0 ? (
-            <div className="mt-4 rounded-[3px] border border-dashed border-[rgba(43,41,38,0.16)] py-12 text-center text-[13.5px] font-light text-[#867E74]">
+            <div className="mt-4 rounded-[4px] border border-dashed border-[rgba(43,41,38,0.18)] py-12 text-center text-[13.5px] font-normal text-[#635B52]">
               No enquiries yet. New guest requests will appear here.
             </div>
           ) : (
@@ -221,11 +221,11 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
         </section>
 
         <section className="min-w-0 space-y-3 lg:col-span-5">
-          <div className="rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5">
-            <h2 className="font-editorial text-[25px] font-light leading-tight text-[#262421]">
+          <div className="rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
+            <h2 className="text-[17px] font-semibold tracking-[-0.015em] leading-snug text-[#1F1D1A]">
               Quick Navigation
             </h2>
-            <p className="mt-0.5 text-[12.5px] font-light text-[#867E74]">
+            <p className="mt-0.5 text-[13px] font-normal text-[#635B52]">
               Control every video, safari, destination, and section on the site.
             </p>
 
@@ -233,100 +233,100 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
               <button
                 type="button"
                 onClick={() => onNavigate('homepage')}
-                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[4px] border border-[#B87352]/30 bg-[#B87352]/[0.07] p-3.5 text-left hover:bg-[#B87352]/[0.12]"
+                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[5px] border border-[#B87352]/30 bg-[#B87352]/[0.07] p-3.5 text-left hover:bg-[#B87352]/[0.12]"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[#B87352]/25 bg-[#FCFBF8] text-[#B87352]">
-                    <FilmStrip size={17} weight="light" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border border-[#B87352]/25 bg-[#FCFBF8] text-[#9A5536]">
+                    <FilmStrip size={18} weight="regular" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-medium text-[#262421]">
+                    <div className="text-[13.5px] font-semibold text-[#1F1D1A]">
                       Homepage &amp; Videos ({data.heroSlides.length} active)
                     </div>
-                    <div className="truncate text-[12px] font-light text-[#5E5850]">
+                    <div className="truncate text-[12.5px] font-normal text-[#46403A]">
                       Swap hero films, copy, featured safaris &amp; footer slider
                     </div>
                   </div>
                 </div>
-                <ArrowRight size={14} className="shrink-0 text-[#B87352]" />
+                <ArrowRight size={14} className="shrink-0 text-[#9A5536]" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('packages')}
-                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC]/55 p-3.5 text-left hover:bg-[#F4F1EC]"
+                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[5px] border border-[rgba(43,41,38,0.14)] bg-[#F4F1EC]/55 p-3.5 text-left hover:bg-[#F4F1EC]"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] text-[#B87352]">
-                    <Path size={17} weight="light" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] text-[#9A5536]">
+                    <Path size={18} weight="regular" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-medium text-[#262421]">
+                    <div className="text-[13.5px] font-semibold text-[#1F1D1A]">
                       Packages ({data.allTrips.length})
                     </div>
-                    <div className="truncate text-[12px] font-light text-[#5E5850]">
+                    <div className="truncate text-[12.5px] font-normal text-[#46403A]">
                       Create &amp; edit itineraries, pricing, photos, and route maps
                     </div>
                   </div>
                 </div>
-                <ArrowRight size={14} className="shrink-0 text-[#867E74] group-hover:text-[#B87352]" />
+                <ArrowRight size={14} className="shrink-0 text-[#635B52] group-hover:text-[#9A5536]" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('parks')}
-                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC]/55 p-3.5 text-left hover:bg-[#F4F1EC]"
+                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[5px] border border-[rgba(43,41,38,0.14)] bg-[#F4F1EC]/55 p-3.5 text-left hover:bg-[#F4F1EC]"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] text-[#B87352]">
-                    <MapPin size={17} weight="light" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] text-[#9A5536]">
+                    <MapPin size={18} weight="regular" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-medium text-[#262421]">
+                    <div className="text-[13.5px] font-semibold text-[#1F1D1A]">
                       Destinations &amp; Seasons ({data.parks.length})
                     </div>
-                    <div className="truncate text-[12px] font-light text-[#5E5850]">
+                    <div className="truncate text-[12.5px] font-normal text-[#46403A]">
                       Edit reserves, map pins, countries &amp; 12-month seasons
                     </div>
                   </div>
                 </div>
-                <ArrowRight size={14} className="shrink-0 text-[#867E74] group-hover:text-[#B87352]" />
+                <ArrowRight size={14} className="shrink-0 text-[#635B52] group-hover:text-[#9A5536]" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('website')}
-                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC]/55 p-3.5 text-left hover:bg-[#F4F1EC]"
+                className="tactile hover-hairline group flex w-full items-center justify-between gap-3 rounded-[5px] border border-[rgba(43,41,38,0.14)] bg-[#F4F1EC]/55 p-3.5 text-left hover:bg-[#F4F1EC]"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] text-[#B87352]">
-                    <Globe size={17} weight="light" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] text-[#9A5536]">
+                    <Globe size={18} weight="regular" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-medium text-[#262421]">
+                    <div className="text-[13.5px] font-semibold text-[#1F1D1A]">
                       Site &amp; Content
                     </div>
-                    <div className="truncate text-[12px] font-light text-[#5E5850]">
+                    <div className="truncate text-[12.5px] font-normal text-[#46403A]">
                       Contact, {data.articles.length} stories, {publishedReviews} reviews, {data.faq.length} FAQs
                     </div>
                   </div>
                 </div>
-                <ArrowRight size={14} className="shrink-0 text-[#867E74] group-hover:text-[#B87352]" />
+                <ArrowRight size={14} className="shrink-0 text-[#635B52] group-hover:text-[#9A5536]" />
               </button>
 
               <div className="grid grid-cols-2 gap-2.5 pt-0.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('hubs')}
-                  className="tactile hover-hairline flex items-center gap-2.5 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-3 text-left hover:bg-[#F4F1EC]/60"
+                  className="tactile hover-hairline flex items-center gap-2.5 rounded-[5px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-3 text-left hover:bg-[#F4F1EC]/60"
                 >
-                  <Compass size={16} weight="light" className="shrink-0 text-[#B87352]" />
+                  <Compass size={17} weight="regular" className="shrink-0 text-[#9A5536]" />
                   <div className="min-w-0">
-                    <div className="truncate text-[12.5px] font-medium text-[#262421]">
-                      Experiences
+                    <div className="truncate text-[13px] font-semibold text-[#1F1D1A]">
+                      Experiences &amp; Stays
                     </div>
-                    <div className="tabular-nums text-[11px] font-light text-[#867E74]">
-                      {data.experiences.length + data.stays.length} hubs
+                    <div className="tabular-nums text-[12px] font-normal text-[#635B52]">
+                      {data.experiences.length} exp · {data.stays.length} stays
                     </div>
                   </div>
                 </button>
@@ -334,14 +334,14 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                 <button
                   type="button"
                   onClick={() => onNavigate('media')}
-                  className="tactile hover-hairline flex items-center gap-2.5 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-3 text-left hover:bg-[#F4F1EC]/60"
+                  className="tactile hover-hairline flex items-center gap-2.5 rounded-[5px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-3 text-left hover:bg-[#F4F1EC]/60"
                 >
-                  <Images size={16} weight="light" className="shrink-0 text-[#B87352]" />
+                  <Images size={17} weight="regular" className="shrink-0 text-[#9A5536]" />
                   <div className="min-w-0">
-                    <div className="truncate text-[12.5px] font-medium text-[#262421]">
+                    <div className="truncate text-[13px] font-semibold text-[#1F1D1A]">
                       Media Library
                     </div>
-                    <div className="tabular-nums text-[11px] font-light text-[#867E74]">
+                    <div className="tabular-nums text-[12px] font-normal text-[#635B52]">
                       {videosCount} videos · {uniquePhotosCount} photos
                     </div>
                   </div>
@@ -353,13 +353,13 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
           <button
             type="button"
             onClick={() => onNavigate('website', 'reviews')}
-            className="tactile hover-hairline flex w-full items-center justify-between rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] px-4 py-3 text-left"
+            className="tactile hover-hairline flex w-full items-center justify-between rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] px-4 py-3 text-left"
           >
-            <span className="inline-flex items-center gap-2 text-[13px] font-light text-[#5E5850]">
-              <Star size={15} className="text-[#B87352]" />
+            <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#46403A]">
+              <Star size={15} weight="regular" className="text-[#B87352]" />
               Manage verified guest reviews ({publishedReviews} published)
             </span>
-            <ArrowRight size={13} className="text-[#867E74]" />
+            <ArrowRight size={13} className="text-[#635B52]" />
           </button>
         </section>
       </div>

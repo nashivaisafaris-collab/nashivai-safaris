@@ -1,18 +1,8 @@
 import { NextResponse } from 'next/server'
 import { deleteDestination, updateDestination } from '@/lib/store'
-import { isSafeMediaUrl } from '@/lib/storeDefaults'
+import { parsePic } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
-import type { MonthSeason, PicRef } from '@/lib/types'
-
-function parsePic(value: unknown): PicRef | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (/^\d+$/.test(trimmed)) return Number(trimmed)
-    if (isSafeMediaUrl(trimmed)) return trimmed
-  }
-  return undefined
-}
+import type { MonthSeason } from '@/lib/types'
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const denied = await requireStudioApiAuth()
@@ -22,6 +12,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const body = await req.json()
     const patch: Parameters<typeof updateDestination>[1] = {}
     if (typeof body.name === 'string' && body.name.trim()) patch.name = body.name.trim()
+    if (typeof body.country === 'string' && body.country.trim()) {
+      patch.country = body.country.trim().toLowerCase()
+    }
+    if (typeof body.flag === 'string') patch.flag = body.flag.trim().toLowerCase()
     if (typeof body.region === 'string') patch.region = body.region.trim()
     if (typeof body.summary === 'string') patch.summary = body.summary.trim()
     if (typeof body.notes === 'string') patch.notes = body.notes.trim()
@@ -50,7 +44,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       }))
     }
 
-    const updated = updateDestination(id, patch)
+    const updated = await updateDestination(id, patch)
     if (!updated) return NextResponse.json({ error: 'Destination not found.' }, { status: 404 })
     return NextResponse.json(updated)
   } catch {
@@ -62,10 +56,10 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const denied = await requireStudioApiAuth()
   if (denied) return denied
   const { id } = await ctx.params
-  const ok = deleteDestination(id)
+  const ok = await deleteDestination(id)
   if (!ok) {
     return NextResponse.json(
-      { error: 'Destination not found or cannot delete top-level country.' },
+      { error: 'Destination not found or cannot delete the last remaining country.' },
       { status: 404 },
     )
   }

@@ -1,14 +1,18 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, FloppyDisk, Plus, Trash, X } from '@phosphor-icons/react'
-import { RELIEF_BOUNDS, SAFARI_ROUTES } from '@/lib/routeMaps'
-import type { MediaAssetItem, PackageStatus, PicRef, Trip } from '@/lib/types'
+import { getCountryFlagSrc } from '@/lib/africanCountries'
+import { SAFARI_ROUTES } from '@/lib/routeMaps'
+import type { Destination, MediaAssetItem, PackageStatus, PicRef, Trip } from '@/lib/types'
+import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl, STUDIO_INPUT_CLASS, STUDIO_TEXTAREA_CLASS } from './studioHelpers'
 import { type PhotoChoice, StudioPhotoPicker } from './StudioPhotoPicker'
+import { StudioRouteMapEditor } from './StudioRouteMapEditor'
+import { StudioUnsavedBadge } from './StudioUnsavedBar'
 
-const STYLES = [
+const STYLES: SelectOption[] = [
   'Camping Safari',
   'Mid-Range Lodge',
   'Luxury Lodge',
@@ -16,15 +20,12 @@ const STYLES = [
   'Photography Safari',
   'Mountain Trek',
   'Day Experience',
-]
+].map((s) => ({ value: s, label: s }))
 
-const COUNTRIES = [
-  { value: 'tanzania', label: 'Tanzania' },
-  { value: 'kenya', label: 'Kenya' },
-  { value: 'rwanda', label: 'Rwanda' },
-  { value: 'uganda', label: 'Uganda' },
-  { value: 'botswana', label: 'Botswana' },
-  { value: 'south-africa', label: 'South Africa' },
+const PACKAGE_STATUS_OPTIONS: SelectOption[] = [
+  { value: 'published', label: 'Published', dotClassName: 'bg-[#4B5841]' },
+  { value: 'draft', label: 'Draft', dotClassName: 'bg-[#B87352]' },
+  { value: 'retired', label: 'Retired', dotClassName: 'bg-[#867E74]' },
 ]
 
 type DrawerTab = 'basics' | 'itinerary' | 'inclusions' | 'map'
@@ -32,6 +33,8 @@ type DrawerTab = 'basics' | 'itinerary' | 'inclusions' | 'map'
 interface StudioPackageDrawerProps {
   open: boolean
   editing: Trip | null
+  countries: Destination[]
+  parks: Destination[]
   photoChoices: PhotoChoice[]
   storefrontHref: string
   onClose: () => void
@@ -51,6 +54,8 @@ function splitLines(raw: string): string[] {
 export function StudioPackageDrawer({
   open,
   editing,
+  countries,
+  parks,
   photoChoices,
   storefrontHref,
   onClose,
@@ -63,6 +68,16 @@ export function StudioPackageDrawer({
   const [tab, setTab] = useState<DrawerTab>('basics')
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  const countryOptions = useMemo<SelectOption[]>(
+    () =>
+      countries.map((c) => ({
+        value: c.id,
+        label: c.name,
+        flagSrc: getCountryFlagSrc(c.id, c.flag),
+      })),
+    [countries],
+  )
 
   const [code, setCode] = useState('')
   const [title, setTitle] = useState('')
@@ -81,9 +96,60 @@ export function StudioPackageDrawer({
   const [excludesText, setExcludesText] = useState('')
   const [notesText, setNotesText] = useState('')
   const [rateIntro, setRateIntro] = useState('')
-  const [routeArea, setRouteArea] = useState('north')
+  const [routeArea, setRouteArea] = useState('auto')
   const [routeStart, setRouteStart] = useState('')
-  const [routeStops, setRouteStops] = useState('')
+  const [routePoints, setRoutePoints] = useState<string[]>([])
+  const initialSnapRef = useRef('')
+
+  const currentSnap = useMemo(
+    () =>
+      JSON.stringify({
+        code,
+        title,
+        country,
+        days,
+        fromPrice,
+        style,
+        status,
+        bestTime,
+        pic,
+        intro,
+        stopsText,
+        highlightsText,
+        routeDays,
+        includesText,
+        excludesText,
+        notesText,
+        rateIntro,
+        routeArea,
+        routeStart,
+        routePoints,
+      }),
+    [
+      code,
+      title,
+      country,
+      days,
+      fromPrice,
+      style,
+      status,
+      bestTime,
+      pic,
+      intro,
+      stopsText,
+      highlightsText,
+      routeDays,
+      includesText,
+      excludesText,
+      notesText,
+      rateIntro,
+      routeArea,
+      routeStart,
+      routePoints,
+    ],
+  )
+
+  const isDirty = open && initialSnapRef.current !== '' && currentSnap !== initialSnapRef.current
 
   useEffect(() => {
     if (!open) return
@@ -113,16 +179,52 @@ export function StudioPackageDrawer({
       setNotesText(editing.notes.join('\n'))
       setRateIntro(editing.rateIntro || '')
       const fallbackRoute = SAFARI_ROUTES[editing.id.toUpperCase()]
-      setRouteArea(editing.routeMap?.area || fallbackRoute?.[0] || 'north')
-      setRouteStart(editing.routeMap?.start || fallbackRoute?.[2] || '')
-      setRouteStops(
-        editing.routeMap?.points?.length
-          ? editing.routeMap.points.join(', ')
-          : fallbackRoute?.[1]
-            ? fallbackRoute[1].split(' ').join(', ')
-            : editing.stops.join(', '),
-      )
+      const nextArea = editing.routeMap?.area || 'auto'
+      const nextStart = editing.routeMap?.start ?? fallbackRoute?.[2] ?? ''
+      const nextPoints = editing.routeMap?.points?.length
+        ? [...editing.routeMap.points]
+        : fallbackRoute?.[1]
+          ? fallbackRoute[1].trim().split(/\s+/).filter(Boolean)
+          : [...editing.stops]
+      setRouteArea(nextArea)
+      setRouteStart(nextStart)
+      setRoutePoints(nextPoints)
+      initialSnapRef.current = JSON.stringify({
+        code: editing.id,
+        title: editing.title,
+        country: editing.country,
+        days: editing.days,
+        fromPrice: editing.fromPrice !== null ? String(editing.fromPrice) : '',
+        style: editing.style,
+        status: editing.status,
+        bestTime: editing.bestTime || '',
+        pic: editing.pic,
+        intro: editing.intro || '',
+        stopsText: editing.stops.join(', '),
+        highlightsText: editing.highlights.join('\n'),
+        routeDays: editing.route.map(([dayTitle, bullets]) => ({
+          title: dayTitle,
+          details: bullets.join('\n'),
+        })),
+        includesText: editing.includes.join('\n'),
+        excludesText: editing.excludes.join('\n'),
+        notesText: editing.notes.join('\n'),
+        rateIntro: editing.rateIntro || '',
+        routeArea: nextArea,
+        routeStart: nextStart,
+        routePoints: nextPoints,
+      })
     } else {
+      const defRouteDays = [
+        {
+          title: 'Day 1 · Arrival & Arusha',
+          details: 'Private transfer to your Arusha lodge and safari briefing.',
+        },
+      ]
+      const defInc =
+        'Private 4x4 safari vehicle with English-speaking guide\nAll national park & conservation fees\nFull-board accommodation as listed'
+      const defExc = 'International flights and visa fees\nTravel insurance and personal items'
+      const defPoints = ['tarangire', 'serengeti', 'ngorongoro', 'arusha']
       setCode('')
       setTitle('')
       setCountry('tanzania')
@@ -135,21 +237,43 @@ export function StudioPackageDrawer({
       setIntro('')
       setStopsText('Tarangire, Serengeti, Ngorongoro Crater')
       setHighlightsText('')
-      setRouteDays([{ title: 'Day 1 · Arrival & Arusha', details: 'Private transfer to your Arusha lodge and safari briefing.' }])
-      setIncludesText('Private 4x4 safari vehicle with English-speaking guide\nAll national park & conservation fees\nFull-board accommodation as listed')
-      setExcludesText('International flights and visa fees\nTravel insurance and personal items')
+      setRouteDays(defRouteDays)
+      setIncludesText(defInc)
+      setExcludesText(defExc)
       setNotesText('')
       setRateIntro('')
-      setRouteArea('north')
+      setRouteArea('auto')
       setRouteStart('arusha')
-      setRouteStops('tarangire, serengeti, crater, arusha')
+      setRoutePoints(defPoints)
+      initialSnapRef.current = JSON.stringify({
+        code: '',
+        title: '',
+        country: 'tanzania',
+        days: 5,
+        fromPrice: '',
+        style: 'Mid-Range Lodge',
+        status: 'published',
+        bestTime: 'June to October',
+        pic: 72,
+        intro: '',
+        stopsText: 'Tarangire, Serengeti, Ngorongoro Crater',
+        highlightsText: '',
+        routeDays: defRouteDays,
+        includesText: defInc,
+        excludesText: defExc,
+        notesText: '',
+        rateIntro: '',
+        routeArea: 'auto',
+        routeStart: 'arusha',
+        routePoints: defPoints,
+      })
     }
   }, [open, editing])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -163,10 +287,7 @@ export function StudioPackageDrawer({
     }
     setSaving(true)
     const parsedPrice = fromPrice.trim() === '' ? null : Number(fromPrice)
-    const parsedPoints = routeStops
-      .split(/[,\n]+/)
-      .map((s) => s.trim())
-      .filter(Boolean)
+    const parsedPoints = routePoints.map((s) => s.trim()).filter(Boolean)
     const stops = stopsText
       .split(/[,\n]+/)
       .map((s) => s.trim())
@@ -193,10 +314,10 @@ export function StudioPackageDrawer({
       notes: splitLines(notesText),
       rateIntro: rateIntro.trim(),
       route,
-      ...(routeArea && parsedPoints.length > 0
+      ...(parsedPoints.length > 0
         ? {
             routeMap: {
-              area: routeArea,
+              area: routeArea || 'auto',
               points: parsedPoints,
               ...(routeStart.trim() ? { start: routeStart.trim() } : {}),
             },
@@ -288,9 +409,12 @@ export function StudioPackageDrawer({
                 </a>
               )}
             </div>
-            <h2 className="font-editorial text-[25px] font-light text-[#262421]">
-              {editing ? 'Edit Safari Package' : 'Create Safari Package'}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-editorial text-[25px] font-light text-[#262421]">
+                {editing ? 'Edit Safari Package' : 'Create Safari Package'}
+              </h2>
+              <StudioUnsavedBadge dirty={isDirty} />
+            </div>
           </div>
           <button
             type="button"
@@ -369,29 +493,23 @@ export function StudioPackageDrawer({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-[12px] font-medium text-[#262421]">Country</label>
-                  <select
+                  <CustomSelect
+                    size="md"
+                    ariaLabel="Safari country"
                     value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    className={STUDIO_INPUT_CLASS}
-                  >
-                    {COUNTRIES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
+                    options={countryOptions}
+                    onChange={setCountry}
+                  />
                 </div>
                 <div>
                   <label className="mb-1 block text-[12px] font-medium text-[#262421]">Status</label>
-                  <select
+                  <CustomSelect
+                    size="md"
+                    ariaLabel="Safari publishing status"
                     value={status}
-                    onChange={(e) => setStatus(e.target.value as PackageStatus)}
-                    className={STUDIO_INPUT_CLASS}
-                  >
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                    <option value="retired">Retired</option>
-                  </select>
+                    options={PACKAGE_STATUS_OPTIONS}
+                    onChange={(v) => setStatus(v as PackageStatus)}
+                  />
                 </div>
               </div>
 
@@ -423,17 +541,13 @@ export function StudioPackageDrawer({
                 </div>
                 <div>
                   <label className="mb-1 block text-[12px] font-medium text-[#262421]">Style</label>
-                  <select
+                  <CustomSelect
+                    size="md"
+                    ariaLabel="Safari style"
                     value={style}
-                    onChange={(e) => setStyle(e.target.value)}
-                    className={STUDIO_INPUT_CLASS}
-                  >
-                    {STYLES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
+                    options={STYLES}
+                    onChange={setStyle}
+                  />
                 </div>
               </div>
 
@@ -603,54 +717,16 @@ export function StudioPackageDrawer({
           )}
 
           {tab === 'map' && (
-            <div className="space-y-3 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC]/65 p-4">
-              <div className="text-[12.5px] font-medium text-[#8C4E31]">
-                Safari Detail Relief Route Map
-              </div>
-              <div>
-                <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                  Relief Map Region
-                </label>
-                <select
-                  value={routeArea}
-                  onChange={(e) => setRouteArea(e.target.value)}
-                  className={STUDIO_INPUT_CLASS}
-                >
-                  {Object.entries(RELIEF_BOUNDS).map(([key, b]) => (
-                    <option key={key} value={key}>
-                      {b.label} ({key})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                  Starting Hub (optional, e.g. arusha, nairobi, maun)
-                </label>
-                <input
-                  type="text"
-                  value={routeStart}
-                  onChange={(e) => setRouteStart(e.target.value)}
-                  placeholder="arusha"
-                  className={STUDIO_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                  Day-by-Day Map Points (comma-separated park names or keys)
-                </label>
-                <textarea
-                  rows={3}
-                  value={routeStops}
-                  onChange={(e) => setRouteStops(e.target.value)}
-                  placeholder="tarangire, serengeti, crater, arusha"
-                  className={STUDIO_TEXTAREA_CLASS}
-                />
-                <p className="mt-1 text-[11px] font-light text-[#867E74]">
-                  Matches any known route point or any reserve added in Destinations.
-                </p>
-              </div>
-            </div>
+            <StudioRouteMapEditor
+              parks={parks}
+              routeArea={routeArea}
+              routeStart={routeStart}
+              routePoints={routePoints}
+              dayTitles={routeDays.map((d) => d.title)}
+              onAreaChange={setRouteArea}
+              onStartChange={setRouteStart}
+              onPointsChange={setRoutePoints}
+            />
           )}
         </div>
 
@@ -688,21 +764,33 @@ export function StudioPackageDrawer({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="tactile rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-4 py-2 text-[13px] text-[#5E5850]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="tactile inline-flex items-center gap-1.5 rounded-[3px] bg-[#B87352] px-5 py-2 text-[13px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-            >
-              <FloppyDisk size={15} />
-              {saving ? 'Saving...' : editing ? 'Save live' : 'Create safari'}
-            </button>
+            {isDirty || !editing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#9F5F41] disabled:opacity-60"
+                >
+                  <FloppyDisk size={15} />
+                  {saving ? 'Saving...' : editing ? 'Save live' : 'Create safari'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={onClose}
+                className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+              >
+                Close
+              </button>
+            )}
           </div>
         </div>
       </form>

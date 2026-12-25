@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { TravelGuideTopicClient } from '@/components/TravelGuideTopicClient'
+import { slimTripForListing } from '@/lib/catalogueSlim'
 import { getCatalogue } from '@/lib/store'
 import {
   GUIDE_INTROS,
@@ -43,7 +44,7 @@ export default async function GuideTopicPage({
     notFound()
   }
 
-  const { countries, trips, faq, contact } = getCatalogue()
+  const { countries, trips, faq, contact } = await getCatalogue()
   const tanzania = countries.find((c) => c.id === 'tanzania')
 
   return (
@@ -51,7 +52,7 @@ export default async function GuideTopicPage({
       key={normalized}
       slug={normalized}
       tanzaniaMonths={tanzania?.months || []}
-      trips={trips}
+      trips={trips.map(slimTripForListing)}
       faq={faq}
       contact={contact}
     />

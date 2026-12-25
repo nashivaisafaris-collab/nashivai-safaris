@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -8,12 +8,10 @@ import {
   Eye,
   EyeSlash,
   FilmStrip,
-  FloppyDisk,
   Globe,
   House,
   Plus,
   Trash,
-  UploadSimple,
 } from '@phosphor-icons/react'
 import type {
   FooterResource,
@@ -25,6 +23,9 @@ import type {
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl, STUDIO_INPUT_CLASS, STUDIO_TEXTAREA_CLASS } from './studioHelpers'
 import { type PhotoChoice, StudioPhotoPicker } from './StudioPhotoPicker'
+import { StudioTripPicker } from './StudioTripPicker'
+import { StudioUnsavedBadge, StudioUnsavedBar } from './StudioUnsavedBar'
+import { StudioVideoPicker } from './StudioVideoPicker'
 
 interface StudioHomepageProps {
   data: StudioPayload
@@ -52,14 +53,24 @@ export function StudioHomepage({
   const [slides, setSlides] = useState<HeroSlide[]>(data.allHeroSlides)
   const [home, setHome] = useState<HomeContent>(data.homeContent)
   const [saving, setSaving] = useState(false)
-  const [uploadingSlideIdx, setUploadingSlideIdx] = useState<number | null>(null)
-  const videoFileInputRef = useRef<HTMLInputElement | null>(null)
-  const uploadTargetRef = useRef<{ idx: number; field: 'video' | 'videoMobile' } | null>(null)
 
   useEffect(() => {
     setSlides(data.allHeroSlides)
     setHome(data.homeContent)
   }, [data.allHeroSlides, data.homeContent])
+
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(slides) !== JSON.stringify(data.allHeroSlides) ||
+      JSON.stringify(home) !== JSON.stringify(data.homeContent),
+    [slides, home, data.allHeroSlides, data.homeContent],
+  )
+
+  const discardChanges = () => {
+    setSlides(data.allHeroSlides)
+    setHome(data.homeContent)
+    toast({ title: 'Changes discarded', tone: 'info' })
+  }
 
   const videoAssets = useMemo(
     () => data.mediaLibrary.filter((m) => m.kind === 'video'),
@@ -140,41 +151,6 @@ export function StudioHomepage({
     setSlides((prev) => prev.filter((_, i) => i !== idx))
   }
 
-  const triggerVideoUpload = (idx: number, field: 'video' | 'videoMobile') => {
-    uploadTargetRef.current = { idx, field }
-    videoFileInputRef.current?.click()
-  }
-
-  const handleVideoFileChange = async (file: File) => {
-    const target = uploadTargetRef.current
-    if (!target) return
-    setUploadingSlideIdx(target.idx)
-    try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('label', file.name.replace(/\.[^.]+$/, ''))
-      const res = await fetch('/api/studio/media', { method: 'POST', body: fd })
-      const json = await res.json()
-      if (!res.ok) {
-        toast({ title: json?.error || 'Could not upload video', tone: 'error' })
-        return
-      }
-      const created = json as MediaAssetItem
-      onMediaCreated(created)
-      updateSlide(target.idx, { [target.field]: created.url })
-      toast({
-        title: 'Video uploaded',
-        description: 'Click Save Hero & Videos to publish it live.',
-        tone: 'success',
-      })
-    } catch {
-      toast({ title: 'Video upload failed', tone: 'error' })
-    } finally {
-      setUploadingSlideIdx(null)
-      if (videoFileInputRef.current) videoFileInputRef.current.value = ''
-    }
-  }
-
   const updateResource = (idx: number, patch: Partial<FooterResource>) => {
     setHome((prev) => ({
       ...prev,
@@ -229,17 +205,6 @@ export function StudioHomepage({
 
   return (
     <div className="space-y-6">
-      <input
-        ref={videoFileInputRef}
-        type="file"
-        accept="video/mp4,video/webm,video/quicktime"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) handleVideoFileChange(f)
-        }}
-      />
-
       {/* Sub-tabs + Live Preview Link */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(43,41,38,0.12)] pb-3">
         <div role="tablist" className="flex flex-wrap items-center gap-1.5">
@@ -275,15 +240,18 @@ export function StudioHomepage({
           })}
         </div>
 
-        <a
-          href={liveSiteUrl(storefrontHref, '/')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tactile inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 text-[12.5px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
-        >
-          <span>Open live homepage</span>
-          <ArrowUpRight size={13} />
-        </a>
+        <div className="flex items-center gap-2">
+          <StudioUnsavedBadge dirty={isDirty} />
+          <a
+            href={liveSiteUrl(storefrontHref, '/')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tactile inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 text-[12.5px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
+          >
+            <span>Open live homepage</span>
+            <ArrowUpRight size={13} />
+          </a>
+        </div>
       </div>
 
       {/* TAB 1: HERO VIDEOS & HEADLINE */}
@@ -413,9 +381,9 @@ export function StudioHomepage({
                   <div className="grid gap-5 lg:grid-cols-12">
                     {/* Live Video Preview */}
                     <div className="lg:col-span-4">
-                      <div className="overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.14)] bg-[#1D1C19]">
+                      <div className="overflow-hidden rounded-[5px] border border-[rgba(43,41,38,0.14)] bg-[#1D1C19]">
                         <video
-                          key={slide.video}
+                          key={`${slide.video}|${slide.poster || ''}`}
                           src={slide.video}
                           poster={slide.poster}
                           controls
@@ -425,8 +393,10 @@ export function StudioHomepage({
                           className="aspect-video w-full object-cover"
                         />
                       </div>
-                      <p className="mt-1.5 truncate font-mono text-[11px] text-[#867E74]">
-                        {slide.video}
+                      <p className="mt-1.5 truncate text-[12px] text-[#635B52]">
+                        {videoAssets.find((v) => v.url === slide.video)?.label ||
+                          slide.location ||
+                          slide.label}
                       </p>
                     </div>
 
@@ -434,7 +404,7 @@ export function StudioHomepage({
                     <div className="space-y-3.5 lg:col-span-8">
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div>
-                          <label className="mb-1 block text-[11.5px] font-medium text-[#262421]">
+                          <label className="mb-1 block text-[12px] font-medium text-[#1F1D1A]">
                             Chapter Tab Label
                           </label>
                           <input
@@ -446,7 +416,7 @@ export function StudioHomepage({
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-[11.5px] font-medium text-[#262421]">
+                          <label className="mb-1 block text-[12px] font-medium text-[#1F1D1A]">
                             Location Caption
                           </label>
                           <input
@@ -458,7 +428,7 @@ export function StudioHomepage({
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-[11.5px] font-medium text-[#262421]">
+                          <label className="mb-1 block text-[12px] font-medium text-[#1F1D1A]">
                             Coordinates
                           </label>
                           <input
@@ -471,80 +441,36 @@ export function StudioHomepage({
                         </div>
                       </div>
 
-                      {/* Quick Pick from Library */}
-                      <div>
-                        <label className="mb-1 block text-[11.5px] font-medium text-[#262421]">
-                          Choose from Video Library (auto-fills mobile reel &amp; poster)
-                        </label>
-                        <select
-                          value={videoAssets.some((v) => v.url === slide.video) ? slide.video : ''}
-                          onChange={(e) => {
-                            const picked = videoAssets.find((v) => v.url === e.target.value)
-                            if (!picked) return
-                            updateSlide(idx, {
-                              video: picked.url,
-                              videoMobile: picked.mobileUrl || '',
-                              poster: picked.poster || slide.poster,
-                            })
-                          }}
-                          className={STUDIO_INPUT_CLASS}
-                        >
-                          <option value="">Custom video URL / uploaded file...</option>
-                          {videoAssets.map((v) => (
-                            <option key={v.id} value={v.url}>
-                              {v.label} ({v.source === 'builtin' ? 'Bundled HD' : v.source})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div>
-                          <label className="mb-1 block text-[11.5px] font-medium text-[#262421]">
-                            Desktop Video URL (MP4/WebM)
-                          </label>
-                          <div className="flex gap-1.5">
-                            <input
-                              type="text"
-                              value={slide.video}
-                              onChange={(e) => updateSlide(idx, { video: e.target.value })}
-                              placeholder="/media/hero-serengeti.mp4 or https://..."
-                              className={STUDIO_INPUT_CLASS}
-                            />
-                            <button
-                              type="button"
-                              disabled={uploadingSlideIdx === idx}
-                              onClick={() => triggerVideoUpload(idx, 'video')}
-                              className="tactile inline-flex h-9 shrink-0 items-center gap-1 rounded-[3px] border border-[rgba(43,41,38,0.18)] bg-[#F4F1EC] px-2.5 text-[12px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352] disabled:opacity-50"
-                            >
-                              <UploadSimple size={14} />
-                              <span>{uploadingSlideIdx === idx ? '...' : 'Upload'}</span>
-                            </button>
-                          </div>
-                        </div>
+                        <StudioVideoPicker
+                          label="Hero Video"
+                          value={slide.video}
+                          videos={videoAssets}
+                          kindHint="desktop"
+                          onUploaded={onMediaCreated}
+                          onChange={(url, matched) =>
+                            updateSlide(idx, {
+                              video: url,
+                              ...(matched
+                                ? {
+                                    videoMobile: matched.mobileUrl || '',
+                                    poster: matched.poster || slide.poster,
+                                  }
+                                : {}),
+                            })
+                          }
+                        />
 
-                        <div>
-                          <label className="mb-1 block text-[11.5px] font-medium text-[#262421]">
-                            Mobile Video URL (optional)
-                          </label>
-                          <div className="flex gap-1.5">
-                            <input
-                              type="text"
-                              value={slide.videoMobile}
-                              onChange={(e) => updateSlide(idx, { videoMobile: e.target.value })}
-                              placeholder="Leave blank to use desktop video"
-                              className={STUDIO_INPUT_CLASS}
-                            />
-                            <button
-                              type="button"
-                              disabled={uploadingSlideIdx === idx}
-                              onClick={() => triggerVideoUpload(idx, 'videoMobile')}
-                              className="tactile inline-flex h-9 shrink-0 items-center gap-1 rounded-[3px] border border-[rgba(43,41,38,0.18)] bg-[#F4F1EC] px-2.5 text-[12px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352] disabled:opacity-50"
-                            >
-                              <UploadSimple size={14} />
-                            </button>
-                          </div>
-                        </div>
+                        <StudioVideoPicker
+                          label="Mobile Reel (optional)"
+                          value={slide.videoMobile}
+                          videos={videoAssets}
+                          kindHint="mobile"
+                          allowClear
+                          clearLabel="Auto-use hero video on mobile"
+                          onUploaded={onMediaCreated}
+                          onChange={(url) => updateSlide(idx, { videoMobile: url })}
+                        />
                       </div>
 
                       <StudioPhotoPicker
@@ -565,18 +491,6 @@ export function StudioHomepage({
                 </article>
               ))}
             </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => saveAll(home, slides, 'Homepage hero & videos saved live')}
-                className="tactile inline-flex items-center gap-2 rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13.5px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-              >
-                <FloppyDisk size={15} />
-                <span>{saving ? 'Saving...' : 'Save Hero & Videos'}</span>
-              </button>
-            </div>
           </section>
         </div>
       )}
@@ -596,27 +510,20 @@ export function StudioHomepage({
               {[0, 1, 2, 3].map((slotIdx) => {
                 const currentCode = home.featuredTripCodes[slotIdx] || ''
                 return (
-                  <div key={slotIdx}>
-                    <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                      {slotIdx === 0 ? 'Lead Feature (Wide)' : `Portrait Card #${slotIdx}`}
-                    </label>
-                    <select
-                      value={currentCode}
-                      onChange={(e) => {
-                        const next = [...home.featuredTripCodes]
-                        while (next.length < 4) next.push('')
-                        next[slotIdx] = e.target.value
-                        setHome((p) => ({ ...p, featuredTripCodes: next.filter(Boolean) }))
-                      }}
-                      className={STUDIO_INPUT_CLASS}
-                    >
-                      {publishedTrips.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.id} · {t.title} ({t.days}d)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <StudioTripPicker
+                    key={slotIdx}
+                    mode="single"
+                    label={slotIdx === 0 ? 'Lead Feature (Wide)' : `Portrait Card #${slotIdx}`}
+                    ariaLabel={slotIdx === 0 ? 'Lead Feature Safari' : `Portrait Safari #${slotIdx}`}
+                    trips={publishedTrips}
+                    value={currentCode}
+                    onChange={(val) => {
+                      const next = [...home.featuredTripCodes]
+                      while (next.length < 4) next.push('')
+                      next[slotIdx] = val
+                      setHome((p) => ({ ...p, featuredTripCodes: next.filter(Boolean) }))
+                    }}
+                  />
                 )
               })}
             </div>
@@ -720,18 +627,6 @@ export function StudioHomepage({
               />
             </div>
           </section>
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => saveAll(home, slides, 'Homepage sections saved live')}
-              className="tactile inline-flex items-center gap-2 rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13.5px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-            >
-              <FloppyDisk size={15} />
-              <span>{saving ? 'Saving...' : 'Save Homepage Sections'}</span>
-            </button>
-          </div>
         </div>
       )}
 
@@ -884,20 +779,27 @@ export function StudioHomepage({
               </div>
             ))}
           </div>
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => saveAll(home, slides, 'Footer resources slider saved live')}
-              className="tactile inline-flex items-center gap-2 rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13.5px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-            >
-              <FloppyDisk size={15} />
-              <span>{saving ? 'Saving...' : 'Save Footer Resources'}</span>
-            </button>
-          </div>
         </div>
       )}
+
+      <StudioUnsavedBar
+        dirty={isDirty}
+        saving={saving}
+        message="Homepage & video changes not yet saved"
+        saveLabel="Save live"
+        onCancel={discardChanges}
+        onSave={() =>
+          saveAll(
+            home,
+            slides,
+            tab === 'videos'
+              ? 'Homepage hero & videos saved live'
+              : tab === 'sections'
+                ? 'Homepage sections saved live'
+                : 'Footer resources slider saved live',
+          )
+        }
+      />
     </div>
   )
 }

@@ -17,7 +17,10 @@ import {
   WhatsappLogo,
   X,
 } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import {
+  getCountryFlagSrc,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import { LANGUAGES, reapplyLanguage } from '@/lib/i18n'
 import { AfricaIcon } from './AfricaIcon'
 import { CompareDock, CompareModal } from './CompareModal'
@@ -34,6 +37,7 @@ const DESKTOP_LINKS = [
   { href: '/safaris', label: 'Safaris' },
   { href: '/map', label: 'Map' },
   { href: '/destinations', label: 'Destinations' },
+  { href: '/experiences?tab=stays', label: 'Stays' },
   { href: '/calendar', label: 'Calendar' },
 ]
 
@@ -55,7 +59,7 @@ const MENU_PRIMARY_LINKS_BEFORE_GUIDE = [
   { href: '/map', label: 'Map' },
   { href: '/destinations', label: 'Destinations' },
   { href: '/calendar', label: 'Safari Calendar' },
-  { href: '/experiences', label: 'Experiences & Camps' },
+  { href: '/experiences', label: 'Experiences & Stays' },
 ]
 
 const MENU_PRIMARY_LINKS_AFTER_GUIDE = [
@@ -63,11 +67,10 @@ const MENU_PRIMARY_LINKS_AFTER_GUIDE = [
   { href: '/contact', label: 'Contact Us' },
 ]
 
-const COUNTRY_SLUGS = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa']
-
 function isLinkActive(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/'
-  return pathname === href || pathname.startsWith(`${href}/`)
+  const cleanHref = href.split('?')[0]
+  if (cleanHref === '/') return pathname === '/'
+  return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`)
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -515,6 +518,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link href="/safaris" className="hover:text-[#F4F1EC]">
                   Safaris
                 </Link>
+                <Link href="/experiences?tab=stays" className="hover:text-[#F4F1EC]">
+                  Stays &amp; Hotels
+                </Link>
                 <Link href="/calendar" className="hover:text-[#F4F1EC]">
                   Calendar
                 </Link>
@@ -757,19 +763,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="my-5 border-t border-[rgba(43,41,38,0.12)] pt-5">
-              <div className="text-[12px] tracking-[0.04em] text-[#867E74]">Six countries</div>
+              <div className="text-[12px] tracking-[0.04em] text-[#867E74]">
+                {catalogue.countries.length} safari {catalogue.countries.length === 1 ? 'country' : 'countries'}
+              </div>
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
-                {COUNTRY_SLUGS.map((slug) => (
-                  <Link
-                    key={slug}
-                    href={`/destinations/${slug}`}
-                    tabIndex={menuOpen ? 0 : -1}
-                    onClick={() => setMenuOpen(false)}
-                    className="tactile text-[14.5px] font-light text-[#262421] hover:text-[#B87352]"
-                  >
-                    {COUNTRY_NAMES[slug]}
-                  </Link>
-                ))}
+                {sortCountriesByPriority(catalogue.countries).map((c) => {
+                  const flagSrc = getCountryFlagSrc(c.id, c.flag)
+                  return (
+                    <Link
+                      key={c.id}
+                      href={`/destinations/${c.id}`}
+                      tabIndex={menuOpen ? 0 : -1}
+                      onClick={() => setMenuOpen(false)}
+                      className="tactile inline-flex items-center gap-2 text-[14.5px] font-light text-[#262421] hover:text-[#B87352]"
+                    >
+                      {flagSrc ? (
+                        <img
+                          src={flagSrc}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-3 w-4.5 shrink-0 rounded-[1px] border border-black/10 object-cover"
+                        />
+                      ) : null}
+                      <span className="truncate">{c.name}</span>
+                    </Link>
+                  )
+                })}
               </div>
             </div>
 

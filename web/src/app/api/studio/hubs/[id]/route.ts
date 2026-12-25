@@ -1,18 +1,7 @@
 import { NextResponse } from 'next/server'
 import { deleteHubItem, updateHubItem } from '@/lib/store'
-import { isSafeMediaUrl } from '@/lib/storeDefaults'
+import { parsePic } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
-import type { PicRef } from '@/lib/types'
-
-function parsePic(value: unknown): PicRef | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (/^\d+$/.test(trimmed)) return Number(trimmed)
-    if (isSafeMediaUrl(trimmed)) return trimmed
-  }
-  return undefined
-}
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const denied = await requireStudioApiAuth()
@@ -35,7 +24,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
         .map((x: string) => x.trim().toUpperCase())
     }
 
-    const updated = updateHubItem(kind, id, patch)
+    const updated = await updateHubItem(kind, id, patch)
     if (!updated) return NextResponse.json({ error: 'Item not found.' }, { status: 404 })
     return NextResponse.json(updated)
   } catch {
@@ -49,7 +38,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
   const { id } = await ctx.params
   const url = new URL(req.url)
   const kind = url.searchParams.get('kind') === 'stays' ? 'stays' : 'experiences'
-  const ok = deleteHubItem(kind, id)
+  const ok = await deleteHubItem(kind, id)
   if (!ok) return NextResponse.json({ error: 'Item not found.' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }

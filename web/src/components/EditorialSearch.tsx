@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryName } from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
 import type { PicRef } from '@/lib/types'
 import { useWorkspace } from './WorkspaceContext'
 
 interface SearchItem {
   id: string
-  group: 'Safaris' | 'Parks & Reserves' | 'Countries' | 'Travel Guide' | 'Journal'
+  group: 'Safaris' | 'Stays & Hotels' | 'Parks & Reserves' | 'Countries' | 'Travel Guide' | 'Journal'
   title: string
   subtitle: string
   meta?: string
@@ -129,7 +129,7 @@ export function EditorialSearch() {
       id: `trip-${t.id}`,
       group: 'Safaris',
       title: t.title,
-      subtitle: `${COUNTRY_NAMES[t.country] || t.country} · ${formatDaysLabel(t.days)}`,
+      subtitle: `${getCountryName(t.country)} · ${formatDaysLabel(t.days)}`,
       meta: t.fromPrice ? `From ${formatUsd(t.fromPrice)}` : 'Tailored',
       pic: t.pic,
       href: `/safaris/${t.id}`,
@@ -148,9 +148,18 @@ export function EditorialSearch() {
       id: `park-${p.id}`,
       group: 'Parks & Reserves',
       title: p.name,
-      subtitle: `${COUNTRY_NAMES[p.country] || p.country} · ${p.region}`,
+      subtitle: `${getCountryName(p.country)} · ${p.region}`,
       pic: p.pic,
       href: `/destinations/${p.id}`,
+    }))
+
+    const stays: SearchItem[] = (catalogue.stays || []).map((s) => ({
+      id: `stay-${s.id}`,
+      group: 'Stays & Hotels',
+      title: s.name,
+      subtitle: s.region || 'Safari stay',
+      pic: s.pic,
+      href: `/experiences?tab=stays#${s.id}`,
     }))
 
     const articles: SearchItem[] = catalogue.articles.map((a) => ({
@@ -162,7 +171,7 @@ export function EditorialSearch() {
       href: `/journal/${a.id}`,
     }))
 
-    return [...trips, ...countries, ...parks, ...GUIDE_SEARCH_ITEMS, ...articles]
+    return [...trips, ...stays, ...countries, ...parks, ...GUIDE_SEARCH_ITEMS, ...articles]
   }, [catalogue])
 
   const results = useMemo(() => {
@@ -170,7 +179,7 @@ export function EditorialSearch() {
     if (!q) {
       return [
         ...allItems.filter((i) => i.group === 'Safaris').slice(0, 4),
-        ...allItems.filter((i) => i.group === 'Parks & Reserves').slice(0, 4),
+        ...allItems.filter((i) => i.group === 'Stays & Hotels').slice(0, 4),
       ]
     }
     return allItems
@@ -223,8 +232,8 @@ export function EditorialSearch() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search safaris, reserves, countries, or stories..."
-                aria-label="Search safaris, parks, countries, or stories"
+                placeholder="Search safaris, lodges, reserves, countries, or stories..."
+                aria-label="Search safaris, lodges, parks, countries, or stories"
                 tabIndex={searchOpen ? 0 : -1}
                 className="w-full bg-transparent font-editorial text-[24px] font-light text-[#262421] placeholder-[#867E74]/80 outline-none sm:text-[30px]"
               />

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CalendarBlank, Heart, MapPin, Scales, X } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryName } from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
 import { useWorkspace } from './WorkspaceContext'
 
@@ -73,7 +73,7 @@ export function QuickPeekDrawer() {
           </button>
           <div className="absolute right-5 bottom-4 left-5">
             <span className="inline-block rounded-[2px] bg-[#B87352] px-2.5 py-0.5 text-[11px] font-normal text-white">
-              {COUNTRY_NAMES[cachedTrip.country] || cachedTrip.country} · {formatDaysLabel(cachedTrip.days)}
+              {getCountryName(cachedTrip.country)} · {formatDaysLabel(cachedTrip.days)}
             </span>
             <h2 className="mt-2 font-editorial text-[30px] font-light leading-[1.08] text-white">
               {cachedTrip.title}

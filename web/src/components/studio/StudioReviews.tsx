@@ -3,7 +3,18 @@
 import { useMemo, useState } from 'react'
 import { Eye, EyeSlash, FloppyDisk, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
 import type { Review } from '@/lib/types'
+import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
+import { StudioUnsavedBadge } from './StudioUnsavedBar'
+
+const RATING_OPTIONS: SelectOption[] = [5, 4, 3, 2, 1].map((n) => ({
+  value: String(n),
+  label: `${n} ${n === 1 ? 'Star' : 'Stars'}`,
+}))
+
+const SOURCE_OPTIONS: SelectOption[] = ['Direct', 'TripAdvisor', 'Google', 'SafariBookings'].map(
+  (s) => ({ value: s, label: s }),
+)
 
 interface StudioReviewsProps {
   reviews: Review[]
@@ -34,6 +45,29 @@ export function StudioReviews({
   const [published, setPublished] = useState(true)
   const [saving, setSaving] = useState(false)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+
+  const editingReview = useMemo(
+    () => (editingId ? reviews.find((r) => r.id === editingId) || null : null),
+    [editingId, reviews],
+  )
+
+  const isDirty = useMemo(() => {
+    if (editingReview) {
+      return (
+        guestName !== editingReview.guestName ||
+        country !== (editingReview.country || '') ||
+        tripTitle !== (editingReview.tripTitle || '') ||
+        travelDate !== (editingReview.travelDate || '') ||
+        rating !== editingReview.rating ||
+        source !== (editingReview.source || 'Direct') ||
+        quote !== editingReview.quote ||
+        published !== editingReview.published
+      )
+    }
+    return Boolean(
+      guestName.trim() || country.trim() || tripTitle.trim() || travelDate.trim() || quote.trim(),
+    )
+  }, [editingReview, guestName, country, tripTitle, travelDate, rating, source, quote, published])
 
   const filteredReviews = useMemo(() => {
     if (filter === 'published') return reviews.filter((r) => r.published)
@@ -159,9 +193,12 @@ export function StudioReviews({
       >
         <div className="flex items-start justify-between gap-2 border-b border-[rgba(43,41,38,0.1)] pb-3.5">
           <div>
-            <h2 className="font-editorial text-[26px] font-light leading-tight text-[#262421]">
-              {editingId ? 'Edit Guest Review' : 'Add Guest Review'}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-editorial text-[26px] font-light leading-tight text-[#262421]">
+                {editingId ? 'Edit Guest Review' : 'Add Guest Review'}
+              </h2>
+              <StudioUnsavedBadge dirty={isDirty} />
+            </div>
             <p className="mt-0.5 text-[12.5px] font-light text-[#5E5850]">
               {editingId
                 ? 'Update details and save directly to the live storefront.'
@@ -230,30 +267,23 @@ export function StudioReviews({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-1 block text-[12px] font-medium text-[#262421]">Rating</label>
-            <select
-              value={rating}
-              onChange={(e) => setRating(Number(e.target.value))}
-              className={INPUT_CLASS}
-            >
-              {[5, 4, 3, 2, 1].map((n) => (
-                <option key={n} value={n}>
-                  {n} Stars
-                </option>
-              ))}
-            </select>
+            <CustomSelect
+              size="md"
+              ariaLabel="Review rating"
+              value={String(rating)}
+              options={RATING_OPTIONS}
+              onChange={(val) => setRating(Number(val))}
+            />
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-medium text-[#262421]">Source</label>
-            <select
+            <CustomSelect
+              size="md"
+              ariaLabel="Review source"
               value={source}
-              onChange={(e) => setSource(e.target.value)}
-              className={INPUT_CLASS}
-            >
-              <option value="Direct">Direct</option>
-              <option value="TripAdvisor">TripAdvisor</option>
-              <option value="Google">Google</option>
-              <option value="SafariBookings">SafariBookings</option>
-            </select>
+              options={SOURCE_OPTIONS}
+              onChange={setSource}
+            />
           </div>
         </div>
 
@@ -279,25 +309,30 @@ export function StudioReviews({
           <span>Published on public storefront</span>
         </label>
 
-        <div className="flex items-center gap-2 pt-1">
-          <button
-            type="submit"
-            disabled={saving}
-            className="tactile inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] bg-[#B87352] px-4 py-2.5 text-[13px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-          >
-            {editingId ? <FloppyDisk size={15} /> : <Plus size={15} />}
-            {saving ? 'Saving...' : editingId ? 'Save changes' : 'Publish guest review'}
-          </button>
-          {editingId && (
+        {(isDirty || !editingId) && (
+          <div className="flex items-center justify-end gap-2 pt-1">
+            {(editingId || isDirty) && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm()
+                  toast({ title: 'Review draft cleared', tone: 'info' })
+                }}
+                className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+              >
+                Cancel
+              </button>
+            )}
             <button
-              type="button"
-              onClick={resetForm}
-              className="tactile rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3.5 py-2.5 text-[13px] text-[#5E5850] hover:text-[#262421]"
+              type="submit"
+              disabled={saving || !isDirty}
+              className="tactile inline-flex items-center justify-center gap-1.5 rounded-[4px] bg-[#B87352] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#9F5F41] disabled:opacity-50"
             >
-              Cancel
+              {editingId ? <FloppyDisk size={15} /> : <Plus size={15} />}
+              {saving ? 'Saving...' : editingId ? 'Save live' : 'Publish review'}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </form>
 
       {/* Existing Reviews List */}

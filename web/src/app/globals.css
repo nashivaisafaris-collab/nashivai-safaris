@@ -71,6 +71,48 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* High-legibility Admin typography & WCAG AA+ contrast (scoped strictly to /admin) */
+.admin-shell {
+  --font-sans: var(--font-admin), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-admin), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-admin), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: auto;
+  color: #1F1D1A;
+}
+
+.admin-shell .font-light {
+  font-weight: 400;
+}
+
+.admin-shell .font-editorial,
+.admin-shell .font-editorial.font-light {
+  font-family: var(--font-admin), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.admin-shell .text-\[\#867E74\] {
+  color: #635B52;
+}
+
+.admin-shell .text-\[\#5E5850\] {
+  color: #46403A;
+}
+
+.admin-shell .text-\[\#262421\] {
+  color: #1F1D1A;
+}
+
+.admin-shell input,
+.admin-shell textarea,
+.admin-shell select,
+.admin-shell button {
+  font-family: inherit;
+}
+
 /* Tactile Press Feedback (Emil Kowalski Discipline) */
 .tactile {
   transition: transform 160ms var(--ease-out),

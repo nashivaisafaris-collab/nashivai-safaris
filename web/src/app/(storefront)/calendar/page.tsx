@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SafariCalendarClient } from '@/components/SafariCalendarClient'
+import { slimTripForListing } from '@/lib/catalogueSlim'
 import { getCatalogue } from '@/lib/store'
 
 export const metadata: Metadata = {
@@ -10,7 +11,13 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic'
 
-export default function CalendarPage() {
-  const { countries, parks, trips } = getCatalogue()
-  return <SafariCalendarClient countries={countries} parks={parks} trips={trips} />
+export default async function CalendarPage() {
+  const { countries, parks, trips } = await getCatalogue()
+  return (
+    <SafariCalendarClient
+      countries={countries}
+      parks={parks}
+      trips={trips.map(slimTripForListing)}
+    />
+  )
 }

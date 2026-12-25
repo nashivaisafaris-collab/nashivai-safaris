@@ -12,6 +12,7 @@ const adminHost = { type: 'host' as const, value: adminHostName }
 
 const nextConfig: NextConfig = {
   ...(isStandalone ? { output: 'standalone' } : {}),
+  serverExternalPackages: ['pg', 'sharp'],
   compress: true,
   poweredByHeader: false,
   images: { unoptimized: true },
@@ -74,7 +75,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=604800, stale-while-revalidate=2592000',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
           },
         ],
       },

@@ -5,33 +5,22 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Eye, MapPin } from '@phosphor-icons/react'
 import {
-  COUNTRY_ISO,
-  COUNTRY_NAMES,
+  computeCountryViewBox,
   formatCoords,
   loadAfricaMap,
   projectPoint,
   type AfricaMapData,
 } from '@/lib/africaMap'
+import {
+  getCountryFlagSrc,
+  getCountryIso,
+  getCountryName,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
 import type { Destination, Trip } from '@/lib/types'
 import { AfricaIcon } from './AfricaIcon'
 import { useWorkspace } from './WorkspaceContext'
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
 
 const FEATURED_PARK_IDS = [
   'serengeti',
@@ -54,21 +43,32 @@ const ZOOM_VIEWS: Record<string, { viewBox: string; width: number }> = {
   'south-africa': { viewBox: '-1650 3850 4200 4100', width: 4200 },
 }
 
-const ISO_TO_SLUG: Record<string, string> = Object.fromEntries(
-  Object.entries(COUNTRY_ISO).map(([slug, iso]) => [iso, slug]),
-)
-
 interface HomeAtlasPreviewProps {
+  countries?: Destination[]
   parks: Destination[]
   trips: Trip[]
 }
 
-export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
+export function HomeAtlasPreview({ countries, parks, trips }: HomeAtlasPreviewProps) {
   const router = useRouter()
-  const { openQuickPeek } = useWorkspace()
+  const { catalogue, openQuickPeek } = useWorkspace()
   const [mapData, setMapData] = useState<AfricaMapData | null>(null)
   const [focusCountry, setFocusCountry] = useState<string>('all')
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
+
+  const orderedCountries = useMemo(
+    () => sortCountriesByPriority(countries ?? catalogue.countries),
+    [countries, catalogue.countries],
+  )
+
+  const activeIsoToSlug = useMemo(() => {
+    const map: Record<string, string> = {}
+    for (const c of orderedCountries) {
+      const iso = getCountryIso(c.id)
+      if (iso) map[iso] = c.id
+    }
+    return map
+  }, [orderedCountries])
 
   const featured = useMemo(() => {
     const byId = new Map(parks.map((p) => [p.id, p]))
@@ -117,7 +117,17 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
     return [...linked, ...fallback].slice(0, 2)
   }, [selected, trips])
 
-  const activeZoom = ZOOM_VIEWS[focusCountry] || ZOOM_VIEWS.all
+  const activeZoom = useMemo(() => {
+    if (ZOOM_VIEWS[focusCountry]) return ZOOM_VIEWS[focusCountry]
+    if (mapData && focusCountry !== 'all') {
+      const iso = getCountryIso(focusCountry)
+      if (iso) {
+        const vb = computeCountryViewBox(mapData, iso)
+        if (vb) return { viewBox: vb.viewBox, width: vb.width }
+      }
+    }
+    return ZOOM_VIEWS.all
+  }, [focusCountry, mapData])
   const scale = activeZoom.width / 7200
 
   const handleCountryFocus = (slug: string) => {
@@ -138,25 +148,27 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
     [projectedParks, selected?.id],
   )
 
-  const selectedFlag = selected ? getFlagSrc(selected.country) : null
+  const selectedCountry = selected ? orderedCountries.find((c) => c.id === selected.country) : null
+  const selectedFlag = selected ? getCountryFlagSrc(selected.country, selectedCountry?.flag) : null
   const mapHref = focusCountry !== 'all' ? `/map?country=${focusCountry}` : '/map'
 
   return (
-    <section className="bg-[#EAE4DA] py-10 lg:py-14">
+    <section className="bg-[#EAE4DA] py-8 lg:py-9">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[580px]">
-            <h2 className="font-editorial text-[34px] font-light leading-[1.1] text-[#262421] sm:text-[42px]">
-              Across East &amp; Southern Africa
+            <h2 className="font-editorial text-[30px] font-light leading-[1.1] text-[#262421] sm:text-[36px]">
+              Across Africa&apos;s Great Reserves
             </h2>
-            <p className="mt-1.5 text-[14px] font-light text-[#5E5850]">
-              {parks.length} mapped reserves across six safari countries.
+            <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">
+              {parks.length} mapped reserves across {orderedCountries.length} safari{' '}
+              {orderedCountries.length === 1 ? 'country' : 'countries'}.
             </p>
           </div>
 
           <Link
             href={mapHref}
-            className="tactile inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13.5px] font-normal text-white hover:bg-[#9F5F41]"
+            className="tactile inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] bg-[#B87352] px-4 py-2 text-[13px] font-normal text-white hover:bg-[#9F5F41]"
           >
             <AfricaIcon size={15} />
             <span>Open full map</span>
@@ -168,7 +180,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
         <div
           role="group"
           aria-label="Zoom map to country"
-          className="mt-5 flex flex-wrap items-center gap-2"
+          className="mt-3.5 flex flex-wrap items-center gap-2"
         >
           <button
             type="button"
@@ -180,17 +192,17 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                 : 'border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] font-light text-[#5E5850] hover:border-[rgba(43,41,38,0.3)] hover:text-[#262421]'
             }`}
           >
-            All 6 countries
+            All {orderedCountries.length} countries
           </button>
 
-          {COUNTRY_ORDER.map((slug) => {
-            const active = focusCountry === slug
-            const flagSrc = getFlagSrc(slug)
+          {orderedCountries.map((country) => {
+            const active = focusCountry === country.id
+            const flagSrc = getCountryFlagSrc(country.id, country.flag)
             return (
               <button
-                key={slug}
+                key={country.id}
                 type="button"
-                onClick={() => handleCountryFocus(slug)}
+                onClick={() => handleCountryFocus(country.id)}
                 aria-pressed={active}
                 className={`tactile inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] border px-3.5 py-1.5 text-[12.5px] ${
                   active
@@ -206,17 +218,17 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                     className="h-3 w-4.5 shrink-0 rounded-[1px] border border-black/10 object-cover"
                   />
                 ) : null}
-                <span>{COUNTRY_NAMES[slug] || slug}</span>
+                <span>{country.name}</span>
               </button>
             )
           })}
         </div>
 
-        <div className="mt-6 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-4 grid items-start gap-7 lg:grid-cols-12 lg:gap-9">
           {/* Left: Tightly Framed 6-Country Warm Linen Cartographic Africa SVG */}
           <div className="min-w-0 lg:col-span-7">
             <div className="relative overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#E5DFD4]">
-              <div className="aspect-[11/10] w-full sm:aspect-[16/12]">
+              <div className="aspect-[11/10] w-full sm:aspect-[16/11]">
                 {mapData ? (
                   <svg
                     viewBox={activeZoom.viewBox}
@@ -225,7 +237,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                     aria-label="Interactive map of East and Southern African safari regions"
                   >
                     {mapData.countries.map((c) => {
-                      const slug = ISO_TO_SLUG[c.code]
+                      const slug = activeIsoToSlug[c.code]
                       const isSafari = Boolean(slug)
                       const isFocused = slug && focusCountry === slug
                       const isHovered = slug && hoveredSlug === slug
@@ -303,7 +315,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                             strokeWidth={18 * scale}
                           />
                           <title>
-                            {park.name} ({COUNTRY_NAMES[park.country] || park.country})
+                            {park.name} ({getCountryName(park.country)})
                           </title>
                         </g>
                       )
@@ -380,11 +392,11 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                   <img
                     src={assetPath(selected.pic)}
                     alt={selected.name}
-                    className="aspect-[16/10] w-full object-cover"
+                    className="aspect-[16/9] w-full object-cover"
                   />
                 </div>
 
-                <div className="mt-5 flex items-center gap-2 text-[12.5px] font-light tracking-[0.03em] text-[#867E74]">
+                <div className="mt-3 flex items-center gap-2 text-[12px] font-light tracking-[0.03em] text-[#867E74]">
                   {selectedFlag ? (
                     <img
                       src={selectedFlag}
@@ -394,24 +406,24 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                     />
                   ) : null}
                   <span>
-                    {COUNTRY_NAMES[selected.country] || selected.country} · {selected.region}
+                    {getCountryName(selected.country)} · {selected.region}
                   </span>
                 </div>
 
-                <h3 className="mt-1.5 font-editorial text-[34px] font-light leading-tight text-[#262421]">
+                <h3 className="mt-1 font-editorial text-[28px] font-light leading-tight text-[#262421]">
                   {selected.name}
                 </h3>
 
-                <p className="mt-2.5 max-w-[46ch] text-[14.5px] font-light leading-[1.7] text-[#5E5850]">
+                <p className="mt-1.5 max-w-[46ch] text-[14px] font-light leading-[1.6] text-[#5E5850]">
                   {selected.summary}
                 </p>
 
                 {previewTrips.length > 0 && (
-                  <div className="mt-5 divide-y divide-[rgba(43,41,38,0.12)] border-y border-[rgba(43,41,38,0.12)]">
+                  <div className="mt-3 divide-y divide-[rgba(43,41,38,0.12)] border-y border-[rgba(43,41,38,0.12)]">
                     {previewTrips.map((trip) => (
                       <div
                         key={trip.id}
-                        className="flex items-center justify-between gap-3 py-3"
+                        className="flex items-center justify-between gap-3 py-2"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 text-[11.5px] text-[#867E74]">
@@ -456,7 +468,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
                   </div>
                 )}
 
-                <div className="mt-5 flex flex-wrap items-center gap-5 text-[13.5px]">
+                <div className="mt-3.5 flex flex-wrap items-center gap-5 text-[13px]">
                   <Link
                     href={`/destinations/${selected.id}`}
                     className="tactile inline-flex items-center gap-1.5 whitespace-nowrap text-[#262421] hover:text-[#B87352]"
@@ -476,7 +488,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
             )}
 
             {/* Quiet switcher for featured iconic reserves */}
-            <div className="mt-7 flex flex-wrap gap-x-4 gap-y-2 border-t border-[rgba(43,41,38,0.12)] pt-5">
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[rgba(43,41,38,0.12)] pt-3.5">
               {featured.map((park) => {
                 const active = park.id === selected?.id
                 return (

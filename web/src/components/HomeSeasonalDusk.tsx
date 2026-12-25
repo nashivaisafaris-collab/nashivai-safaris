@@ -3,7 +3,11 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Eye, Heart } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import {
+  getCountryFlagSrc,
+  getCountryName,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import {
   assetPath,
   formatDaysLabel,
@@ -14,22 +18,6 @@ import {
 } from '@/lib/format'
 import type { Destination, Trip } from '@/lib/types'
 import { useWorkspace } from './WorkspaceContext'
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
 
 function tonePriority(tone: string): number {
   if (tone === 'peak') return 0
@@ -50,13 +38,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
   const [monthIdx, setMonthIdx] = useState<number>(() => new Date().getMonth())
   const [focusedCountryId, setFocusedCountryId] = useState<string>('')
 
-  const orderedCountries = useMemo(() => {
-    const rank = (id: string) => {
-      const idx = COUNTRY_ORDER.indexOf(id as (typeof COUNTRY_ORDER)[number])
-      return idx === -1 ? 99 : idx
-    }
-    return [...countries].sort((a, b) => rank(a.id) - rank(b.id))
-  }, [countries])
+  const orderedCountries = useMemo(() => sortCountriesByPriority(countries), [countries])
 
   const tripMap = useMemo(
     () => new Map(allTrips.map((t) => [t.id.toUpperCase(), t])),
@@ -119,7 +101,8 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
               When the wilderness moves
             </h2>
             <p className="mt-1.5 text-[14px] font-light text-[#C8C1B6]">
-              Wildlife highlights across six countries in{' '}
+              Wildlife highlights across {orderedCountries.length}{' '}
+              {orderedCountries.length === 1 ? 'country' : 'countries'} in{' '}
               <span className="text-[#F4F1EC]">{MONTH_FULL[monthIdx]}</span>.
             </p>
           </div>
@@ -190,7 +173,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
             const m = country.months?.[monthIdx] || country.months?.[0]
             if (!m) return null
             const tone = seasonToneDuskClasses(m.tone)
-            const flagSrc = getFlagSrc(country.id)
+            const flagSrc = getCountryFlagSrc(country.id, country.flag)
             const isFocused = focusedCountryId === country.id
 
             return (
@@ -260,7 +243,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
               <div>
                 <h3 className="font-editorial text-[24px] font-light text-[#F4F1EC] sm:text-[30px]">
                   Safaris timed for {MONTH_FULL[monthIdx]}
-                  {focusedCountryId ? ` in ${COUNTRY_NAMES[focusedCountryId] || focusedCountryId}` : ''}
+                  {focusedCountryId ? ` in ${getCountryName(focusedCountryId)}` : ''}
                 </h3>
               </div>
 
@@ -287,7 +270,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
             <div className="mt-7 grid gap-5 md:grid-cols-3">
               {featuredSeasonalTrips.map((trip) => {
                 const saved = isSaved(trip.id)
-                const flagSrc = getFlagSrc(trip.country)
+                const flagSrc = getCountryFlagSrc(trip.country)
                 return (
                   <article
                     key={trip.id}
@@ -313,7 +296,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
                           />
                         ) : null}
                         <span>
-                          {COUNTRY_NAMES[trip.country] || trip.country} · {formatDaysLabel(trip.days)}
+                          {getCountryName(trip.country)} · {formatDaysLabel(trip.days)}
                         </span>
                       </span>
 

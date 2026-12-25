@@ -15,7 +15,7 @@ export async function POST(req: Request) {
         { status: 400 },
       )
     }
-    const created = createReview({
+    const created = await createReview({
       guestName,
       country: typeof body?.country === 'string' ? body.country.trim() : '',
       rating:

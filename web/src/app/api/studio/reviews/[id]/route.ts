@@ -8,7 +8,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   try {
     const { id } = await ctx.params
     const body = await req.json()
-    const updated = updateReview(id, body)
+    const updated = await updateReview(id, body)
     if (!updated) return NextResponse.json({ error: 'Review not found.' }, { status: 404 })
     return NextResponse.json(updated)
   } catch {
@@ -20,7 +20,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const denied = await requireStudioApiAuth()
   if (denied) return denied
   const { id } = await ctx.params
-  const removed = deleteReview(id)
+  const removed = await deleteReview(id)
   if (!removed) return NextResponse.json({ error: 'Review not found.' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }

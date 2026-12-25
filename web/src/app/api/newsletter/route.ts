@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     if (!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)) {
       return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 })
     }
-    const saved = addNewsletter(email, name || 'Traveller')
+    const saved = await addNewsletter(email, name || 'Traveller')
     return NextResponse.json({ ok: true, entry: saved }, { status: 201 })
   } catch {
     return NextResponse.json({ error: 'Unable to subscribe right now.' }, { status: 400 })

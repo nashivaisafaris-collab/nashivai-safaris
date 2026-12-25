@@ -14,6 +14,10 @@ import {
   MapPin,
   UsersThree,
 } from '@phosphor-icons/react'
+import {
+  getCountryFlagSrc,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import { MONTHLY_SAFARI_BRIEFS } from '@/lib/calendarInsights'
 import {
   assetPath,
@@ -26,22 +30,6 @@ import {
 import type { Destination, Trip } from '@/lib/types'
 import { AfricaIcon } from './AfricaIcon'
 import { useWorkspace } from './WorkspaceContext'
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
 
 function toneRank(tone: string): number {
   if (tone === 'peak') return 0
@@ -61,13 +49,7 @@ interface SafariCalendarClientProps {
 export function SafariCalendarClient({ countries, parks, trips }: SafariCalendarClientProps) {
   const { openQuickPeek, isSaved, toggleSaved } = useWorkspace()
 
-  const orderedCountries = useMemo(() => {
-    const rank = (id: string) => {
-      const idx = COUNTRY_ORDER.indexOf(id as (typeof COUNTRY_ORDER)[number])
-      return idx === -1 ? 99 : idx
-    }
-    return [...countries].sort((a, b) => rank(a.id) - rank(b.id))
-  }, [countries])
+  const orderedCountries = useMemo(() => sortCountriesByPriority(countries), [countries])
 
   const tripById = useMemo(
     () => new Map(trips.map((t) => [t.id.toUpperCase(), t])),
@@ -150,7 +132,9 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
   }, [activeCountry, activeMonthDetail, tripById, trips])
 
   const activeCountryParks = activeCountry ? (parksByCountry.get(activeCountry.id) || []).slice(0, 6) : []
-  const activeCountryFlag = activeCountry ? getFlagSrc(activeCountry.id) : null
+  const activeCountryFlag = activeCountry
+    ? getCountryFlagSrc(activeCountry.id, activeCountry.flag)
+    : null
   const activeTone = activeMonthDetail ? seasonToneClasses(activeMonthDetail.tone) : null
 
   const stepMonth = (dir: -1 | 1) => {
@@ -347,7 +331,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
             </thead>
             <tbody className="divide-y divide-[rgba(43,41,38,0.08)]">
               {orderedCountries.map((country) => {
-                const flagSrc = getFlagSrc(country.id)
+                const flagSrc = getCountryFlagSrc(country.id, country.flag)
                 const isSelectedRow = country.id === activeCountry?.id
                 return (
                   <tr
@@ -613,7 +597,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
         </section>
       )}
 
-      {/* All 6 Countries Compared in Selected Month */}
+      {/* All Countries Compared in Selected Month */}
       <section className="mx-auto max-w-[1320px] px-5 pt-8 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(43,41,38,0.12)] pb-3.5">
           <h2 className="font-editorial text-[26px] font-light leading-tight text-[#262421] sm:text-[32px]">
@@ -623,7 +607,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: 'all', label: 'All (6)' },
+                { id: 'all', label: `All (${orderedCountries.length})` },
                 { id: 'peak', label: `Peak (${monthSummary.peak})` },
                 { id: 'great', label: `Great (${monthSummary.great})` },
                 { id: 'good', label: `Good (${monthSummary.good})` },
@@ -650,7 +634,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
           {rankedCountriesForMonth.map(({ country, season, reserves, tripCount }) => {
             if (!season) return null
             const tone = seasonToneClasses(season.tone)
-            const flagSrc = getFlagSrc(country.id)
+            const flagSrc = getCountryFlagSrc(country.id, country.flag)
             const isFocused = country.id === activeCountry?.id
             return (
               <article

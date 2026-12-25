@@ -19,7 +19,7 @@ export async function PUT(req: Request) {
         typeof (item as FaqItem).q === 'string' &&
         typeof (item as FaqItem).a === 'string',
     )
-    const saved = replaceFaqs(valid)
+    const saved = await replaceFaqs(valid)
     return NextResponse.json(saved)
   } catch {
     return NextResponse.json({ error: 'Could not update FAQs.' }, { status: 400 })

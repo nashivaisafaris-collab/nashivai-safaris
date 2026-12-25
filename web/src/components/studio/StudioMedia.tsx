@@ -17,10 +17,22 @@ import {
 import { assetPath } from '@/lib/format'
 import type { MediaAssetItem, PicRef, StudioPayload } from '@/lib/types'
 import { useToast } from '../ToastProvider'
-import { formatBytes, liveSiteUrl, STUDIO_INPUT_CLASS } from './studioHelpers'
+import {
+  formatBytes,
+  formatUploadOptimization,
+  liveSiteUrl,
+  STUDIO_INPUT_CLASS,
+  type UploadOptimizationInfo,
+} from './studioHelpers'
 import type { PhotoChoice } from './StudioPhotoPicker'
 
-export type MediaUsageKind = 'Safari' | 'Destination' | 'Experience' | 'Stay' | 'Journal' | 'Hero'
+export type MediaUsageKind =
+  | 'Safari'
+  | 'Destination'
+  | 'Experience'
+  | 'Stay'
+  | 'Journal'
+  | 'Hero'
 
 export interface MediaUsage {
   kind: MediaUsageKind
@@ -36,6 +48,7 @@ export interface StudioPhotoAsset {
   code: string
   path: string
   primaryLabel: string
+  primaryKind: MediaUsageKind
   mediaAssetId?: string
   usages: MediaUsage[]
   categories: Set<'safaris' | 'destinations' | 'hubs' | 'editorial' | 'uploads'>
@@ -64,6 +77,7 @@ export function collectUniquePhotos(data: StudioPayload): StudioPhotoAsset[] {
         code,
         path: resolvedPath,
         primaryLabel: usage.label,
+        primaryKind: usage.kind,
         mediaAssetId,
         usages: [],
         categories: new Set(),
@@ -83,20 +97,6 @@ export function collectUniquePhotos(data: StudioPayload): StudioPhotoAsset[] {
       { kind: 'Hero', label: item.label, id: item.id, href: '/' },
       'uploads',
       item.id,
-    )
-  }
-
-  for (const trip of data.allTrips) {
-    addUsage(
-      trip.pic,
-      {
-        kind: 'Safari',
-        label: `${trip.id} ${trip.title}`,
-        id: trip.id,
-        href: `/safaris/${trip.id}`,
-        packageCode: trip.id,
-      },
-      'safaris',
     )
   }
 
@@ -124,8 +124,22 @@ export function collectUniquePhotos(data: StudioPayload): StudioPhotoAsset[] {
   for (const stay of data.stays) {
     addUsage(
       stay.pic,
-      { kind: 'Stay', label: stay.name, id: stay.id, href: '/experiences' },
+      { kind: 'Stay', label: stay.name, id: stay.id, href: `/experiences?tab=stays#${stay.id}` },
       'hubs',
+    )
+  }
+
+  for (const trip of data.allTrips) {
+    addUsage(
+      trip.pic,
+      {
+        kind: 'Safari',
+        label: `${trip.id} · ${trip.title}`,
+        id: trip.id,
+        href: `/safaris/${trip.id}`,
+        packageCode: trip.id,
+      },
+      'safaris',
     )
   }
 
@@ -140,9 +154,37 @@ export function collectUniquePhotos(data: StudioPayload): StudioPhotoAsset[] {
   for (const slide of data.allHeroSlides) {
     addUsage(
       slide.poster || slide.pic,
-      { kind: 'Hero', label: `${slide.label} (${slide.location})`, id: slide.id, href: '/' },
+      { kind: 'Hero', label: `${slide.label} Poster`, id: slide.id, href: '/' },
       'editorial',
     )
+  }
+
+  for (const vid of data.mediaLibrary) {
+    if (vid.kind === 'video' && vid.poster) {
+      addUsage(
+        vid.poster,
+        { kind: 'Hero', label: `${vid.label} Poster`, id: `poster-${vid.id}`, href: '/' },
+        'editorial',
+      )
+    }
+  }
+
+  if (data.homeContent?.promiseImage) {
+    addUsage(
+      data.homeContent.promiseImage,
+      { kind: 'Hero', label: 'Homepage Story Photograph', id: 'home-story', href: '/' },
+      'editorial',
+    )
+  }
+
+  for (const res of data.homeContent?.footerResources || []) {
+    if (res.icon) {
+      addUsage(
+        res.icon,
+        { kind: 'Hero', label: `${res.abbr || res.name} Emblem`, id: `org-${res.id}`, href: '/' },
+        'editorial',
+      )
+    }
   }
 
   return Array.from(byPath.values()).sort((a, b) => {
@@ -158,7 +200,8 @@ export function buildPhotoChoices(data: StudioPayload): PhotoChoice[] {
   return collectUniquePhotos(data).map((item) => ({
     value: item.pic,
     path: item.path,
-    label: `${item.code} · ${item.primaryLabel}`,
+    label: item.primaryLabel,
+    category: item.categories.has('uploads') ? 'Uploaded' : item.primaryKind,
   }))
 }
 
@@ -171,7 +214,13 @@ interface StudioMediaProps {
   onAddVideoToHero?: (video: MediaAssetItem) => void
 }
 
-type CategoryFilter = 'all' | 'uploads' | 'safaris' | 'destinations' | 'hubs' | 'editorial'
+type CategoryFilter =
+  | 'all'
+  | 'uploads'
+  | 'safaris'
+  | 'destinations'
+  | 'hubs'
+  | 'editorial'
 
 const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
   { id: 'all', label: 'All photos' },
@@ -202,6 +251,9 @@ export function StudioMedia({
   const [extUrl, setExtUrl] = useState('')
   const [extLabel, setExtLabel] = useState('')
   const [extPoster, setExtPoster] = useState('')
+  const [portraitIds, setPortraitIds] = useState<Record<string, boolean>>({
+    'builtin-video-elephants': true,
+  })
   const fileRef = useRef<HTMLInputElement | null>(null)
 
   const videos = useMemo(
@@ -262,10 +314,14 @@ export function StudioMedia({
         toast({ title: json?.error || 'Could not upload file', tone: 'error' })
         return
       }
-      const created = json as MediaAssetItem
+      const created = json as MediaAssetItem & { optimization?: UploadOptimizationInfo }
       onMediaCreated(created)
       setMediaTab(created.kind === 'video' ? 'videos' : 'photos')
-      toast({ title: `Uploaded ${created.label}`, tone: 'success' })
+      toast({
+        title: `Uploaded ${created.label}`,
+        description: formatUploadOptimization(created.optimization),
+        tone: 'success',
+      })
     } catch {
       toast({ title: 'Upload failed', tone: 'error' })
     } finally {
@@ -500,15 +556,22 @@ export function StudioMedia({
 
       {/* VIDEOS TAB */}
       {mediaTab === 'videos' && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-flow-dense items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredVideos.map((vid) => {
             const onHero = data.allHeroSlides.some((s) => s.video === vid.url)
+            const isPortrait = Boolean(portraitIds[vid.id])
             return (
               <article
                 key={vid.id}
-                className="flex flex-col overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]"
+                className={`flex flex-col overflow-hidden rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] ${
+                  isPortrait ? 'md:row-span-2 md:h-full' : 'self-start'
+                }`}
               >
-                <div className="relative aspect-video bg-[#1D1C19]">
+                <div
+                  className={`relative bg-[#1D1C19] ${
+                    isPortrait ? 'aspect-[9/14] w-full flex-1' : 'aspect-video w-full'
+                  }`}
+                >
                   <video
                     src={vid.url}
                     poster={vid.poster}
@@ -516,9 +579,18 @@ export function StudioMedia({
                     muted
                     playsInline
                     preload="metadata"
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget
+                      if (v.videoWidth > 0 && v.videoHeight > 0) {
+                        const tall = v.videoHeight > v.videoWidth
+                        setPortraitIds((prev) =>
+                          prev[vid.id] === tall ? prev : { ...prev, [vid.id]: tall },
+                        )
+                      }
+                    }}
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute top-2.5 left-2.5 rounded-[3px] bg-[#1D1C19]/82 px-2 py-0.5 text-[10.5px] font-medium text-[#F4F1EC] backdrop-blur-sm">
+                  <span className="absolute top-2.5 left-2.5 rounded-[4px] bg-[#1D1C19]/82 px-2 py-0.5 text-[10.5px] font-medium text-[#F4F1EC] backdrop-blur-sm">
                     {vid.source === 'builtin'
                       ? 'Bundled HD'
                       : vid.source === 'upload'
@@ -526,28 +598,29 @@ export function StudioMedia({
                         : 'External URL'}
                   </span>
                   {onHero && (
-                    <span className="absolute top-2.5 right-2.5 rounded-[3px] bg-[#B87352] px-2 py-0.5 text-[10.5px] font-medium text-white">
+                    <span className="absolute top-2.5 right-2.5 rounded-[4px] bg-[#B87352] px-2 py-0.5 text-[10.5px] font-medium text-white">
                       On Homepage
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-1 flex-col p-4">
-                  <h3 className="text-[14.5px] font-medium text-[#262421]">{vid.label}</h3>
-                  <p className="mt-0.5 truncate font-mono text-[11px] font-light text-[#867E74]">
+                <div className="flex flex-col p-4">
+                  <h3 className="text-[14.5px] font-semibold text-[#1F1D1A]">{vid.label}</h3>
+                  <p className="mt-0.5 truncate font-mono text-[11px] font-normal text-[#635B52]">
                     {vid.url}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#867E74]">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11.5px] text-[#635B52]">
                     {vid.sizeBytes && <span>{formatBytes(vid.sizeBytes)}</span>}
                     {vid.mobileUrl && <span>· Mobile reel included</span>}
+                    {isPortrait && <span>· Portrait</span>}
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3.5">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-3.5">
                     {onAddVideoToHero && (
                       <button
                         type="button"
                         onClick={() => onAddVideoToHero(vid)}
-                        className="tactile inline-flex flex-1 items-center justify-center gap-1 rounded-[3px] bg-[#B87352] px-3 py-1.5 text-[12px] text-white hover:bg-[#9F5F41]"
+                        className="tactile inline-flex flex-1 items-center justify-center gap-1 rounded-[4px] bg-[#B87352] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#9F5F41]"
                       >
                         <Plus size={12} />
                         <span>Use on Hero</span>
@@ -556,7 +629,7 @@ export function StudioMedia({
                     <button
                       type="button"
                       onClick={() => copyValue(vid.url, `vid-${vid.id}`, vid.label)}
-                      className="tactile inline-flex items-center gap-1 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-2.5 py-1.5 text-[12px] text-[#262421] hover:border-[#B87352]"
+                      className="tactile inline-flex items-center gap-1 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-2.5 py-1.5 text-[12px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
                     >
                       {copiedKey === `vid-${vid.id}` ? <Check size={12} /> : <Copy size={12} />}
                       <span>Copy URL</span>
@@ -566,7 +639,7 @@ export function StudioMedia({
                         type="button"
                         onClick={() => removeCustomAsset(vid.id)}
                         aria-label={`Delete ${vid.label}`}
-                        className="tactile rounded-[3px] border border-[rgba(43,41,38,0.14)] p-1.5 text-[#867E74] hover:border-[#B84A39]/40 hover:text-[#B84A39]"
+                        className="tactile rounded-[4px] border border-[rgba(43,41,38,0.14)] p-1.5 text-[#635B52] hover:border-[#B84A39]/40 hover:text-[#B84A39]"
                       >
                         <Trash size={13} />
                       </button>

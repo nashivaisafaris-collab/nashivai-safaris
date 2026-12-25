@@ -12,11 +12,14 @@ import {
 } from '@phosphor-icons/react'
 import { getJournalCoverSrc } from '@/lib/travelGuide'
 import type { Article, MediaAssetItem, PicRef } from '@/lib/types'
+import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl, STUDIO_INPUT_CLASS, STUDIO_TEXTAREA_CLASS } from './studioHelpers'
 import { type PhotoChoice, StudioPhotoPicker } from './StudioPhotoPicker'
+import { StudioUnsavedBadge } from './StudioUnsavedBar'
 
 const CATEGORIES = ['Field Notes', 'Migration', 'Mountain', 'Primates', 'Coast', 'Planning']
+const CATEGORY_OPTIONS: SelectOption[] = CATEGORIES.map((c) => ({ value: c, label: c }))
 
 interface StudioJournalEditorProps {
   articles: Article[]
@@ -63,6 +66,19 @@ export function StudioJournalEditor({
       return `${a.id} ${a.title} ${a.category} ${a.body}`.toLowerCase().includes(q)
     })
   }, [articles, categoryFilter, query])
+
+  const isDirty = useMemo(() => {
+    if (!drawerOpen) return false
+    if (editing) {
+      return (
+        title !== editing.title ||
+        category !== editing.category ||
+        String(pic) !== String(editing.pic) ||
+        body !== editing.body
+      )
+    }
+    return Boolean(title.trim() || body.trim())
+  }, [drawerOpen, editing, title, category, pic, body])
 
   const openCreate = () => {
     setEditing(null)
@@ -304,9 +320,12 @@ export function StudioJournalEditor({
               <span className="font-mono text-[11.5px] font-medium text-[#8C4E31]">
                 {editing ? editing.id : 'New Field Journal Story'}
               </span>
-              <h2 className="font-editorial text-[26px] font-light text-[#262421]">
-                {editing ? 'Edit Journal Story' : 'Write Journal Story'}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-editorial text-[26px] font-light text-[#262421]">
+                  {editing ? 'Edit Journal Story' : 'Write Journal Story'}
+                </h2>
+                <StudioUnsavedBadge dirty={isDirty} />
+              </div>
             </div>
             <button
               type="button"
@@ -331,17 +350,13 @@ export function StudioJournalEditor({
 
             <div>
               <label className="mb-1 block text-[12px] font-medium text-[#262421]">Category</label>
-              <select
+              <CustomSelect
+                size="md"
+                ariaLabel="Journal story category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={STUDIO_INPUT_CLASS}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                options={CATEGORY_OPTIONS}
+                onChange={setCategory}
+              />
             </div>
 
             <StudioPhotoPicker
@@ -367,21 +382,33 @@ export function StudioJournalEditor({
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-[rgba(43,41,38,0.12)] bg-[#F4F1EC] px-6 py-4">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              className="tactile rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-4 py-2 text-[13px] text-[#5E5850]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="tactile inline-flex items-center gap-1.5 rounded-[3px] bg-[#B87352] px-5 py-2 text-[13px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-            >
-              <FloppyDisk size={15} />
-              <span>{saving ? 'Saving...' : 'Save live'}</span>
-            </button>
+            {isDirty || !editing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#9F5F41] disabled:opacity-60"
+                >
+                  <FloppyDisk size={15} />
+                  <span>{saving ? 'Saving...' : 'Save live'}</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+              >
+                Close
+              </button>
+            )}
           </div>
         </form>
       </div>

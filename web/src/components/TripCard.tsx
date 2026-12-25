@@ -2,19 +2,10 @@
 
 import Link from 'next/link'
 import { ArrowRight, CalendarBlank, Eye, Heart, MapPin, Scales } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd, getStyleShort } from '@/lib/format'
 import type { Trip } from '@/lib/types'
 import { useWorkspace } from './WorkspaceContext'
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
 
 function summarizeSeason(bestTime: string): string {
   if (!bestTime) return ''
@@ -35,11 +26,12 @@ export function TripCard({
   variant = 'editorial',
   showCompare = true,
 }: TripCardProps) {
-  const { isSaved, isCompared, toggleSaved, toggleCompare, openQuickPeek } = useWorkspace()
+  const { catalogue, isSaved, isCompared, toggleSaved, toggleCompare, openQuickPeek } = useWorkspace()
   const saved = isSaved(trip.id)
   const compared = isCompared(trip.id)
-  const countryLabel = COUNTRY_NAMES[trip.country] || trip.country
-  const flag = FLAG_CODE[trip.country]
+  const matchedCountry = catalogue.countries.find((c) => c.id === trip.country)
+  const countryLabel = matchedCountry?.name || getCountryName(trip.country)
+  const flagSrc = getCountryFlagSrc(trip.country, matchedCountry?.flag)
   const seasonSnippet = summarizeSeason(trip.bestTime)
 
   if (variant === 'featured') {
@@ -56,9 +48,9 @@ export function TripCard({
             </Link>
 
             <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1D1C19]/82 px-2.5 py-1 text-[11.5px] font-normal text-[#FCFBF8] backdrop-blur-sm">
-              {flag ? (
+              {flagSrc ? (
                 <img
-                  src={`/assets/${flag}.svg`}
+                  src={flagSrc}
                   alt=""
                   className="h-3 w-4 rounded-[2px] border border-white/20 object-cover"
                 />
@@ -159,9 +151,9 @@ export function TripCard({
           </Link>
 
           <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1D1C19]/80 px-2.5 py-1 text-[11px] font-normal text-[#FCFBF8] backdrop-blur-sm">
-            {flag ? (
+            {flagSrc ? (
               <img
-                src={`/assets/${flag}.svg`}
+                src={flagSrc}
                 alt=""
                 className="h-3 w-4 rounded-[2px] border border-white/20 object-cover"
               />
@@ -264,9 +256,9 @@ export function TripCard({
 
         {/* Top-Left Country Flag + Name Badge */}
         <span className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1D1C19]/82 px-2.5 py-1 text-[11px] font-normal text-[#FCFBF8] backdrop-blur-sm">
-          {flag ? (
+          {flagSrc ? (
             <img
-              src={`/assets/${flag}.svg`}
+              src={flagSrc}
               alt=""
               className="h-3 w-4 shrink-0 rounded-[2px] border border-white/20 object-cover"
             />

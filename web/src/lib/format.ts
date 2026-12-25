@@ -1,4 +1,4 @@
-import type { PicRef, Trip } from './types'
+import type { Destination, PicRef, Trip } from './types'
 
 export const MONTH_SHORT = [
   'Jan',
@@ -46,7 +46,11 @@ export function assetPath(pic: PicRef | undefined | null): string {
 
 export function flagPath(flag?: string): string | null {
   if (!flag) return null
-  return `/assets/${flag}.svg`
+  const trimmed = flag.trim()
+  if (!trimmed) return null
+  if (trimmed.startsWith('/')) return trimmed
+  if (/^[a-z]{2}$/i.test(trimmed)) return `/assets/flags/${trimmed.toLowerCase()}.svg`
+  return `/assets/${trimmed}.svg`
 }
 
 export function formatUsd(amount: number | null | undefined): string {
@@ -76,6 +80,34 @@ export function formatDateShort(iso: string): string {
   } catch {
     return iso.slice(0, 10)
   }
+}
+
+export function getPeakWindowLabel(country: Destination): string {
+  const months = country.months || []
+  let indices = months.map((m, i) => (m.tone === 'peak' ? i : -1)).filter((i) => i >= 0)
+  if (indices.length === 0) {
+    indices = months.map((m, i) => (m.tone === 'great' ? i : -1)).filter((i) => i >= 0)
+  }
+  if (indices.length === 0) return 'Year-round'
+
+  const ranges: [number, number][] = []
+  let start = indices[0]
+  let prev = indices[0]
+  for (let i = 1; i < indices.length; i++) {
+    if (indices[i] === prev + 1) {
+      prev = indices[i]
+    } else {
+      ranges.push([start, prev])
+      start = indices[i]
+      prev = indices[i]
+    }
+  }
+  ranges.push([start, prev])
+
+  return ranges
+    .slice(0, 2)
+    .map(([s, e]) => (s === e ? MONTH_SHORT[s] : `${MONTH_SHORT[s]} to ${MONTH_SHORT[e]}`))
+    .join(', ')
 }
 
 export function seasonToneClasses(tone: string): {

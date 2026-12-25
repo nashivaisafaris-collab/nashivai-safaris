@@ -1,25 +1,8 @@
 import { NextResponse } from 'next/server'
 import { deleteTrip, updateTrip } from '@/lib/store'
-import { isSafeMediaUrl } from '@/lib/storeDefaults'
+import { cleanStringArray, parsePic } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
-import type { PackageStatus, PicRef } from '@/lib/types'
-
-function cleanStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return value
-    .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
-    .map((x) => x.trim())
-}
-
-function parsePic(value: unknown): PicRef | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (/^\d+$/.test(trimmed)) return Number(trimmed)
-    if (isSafeMediaUrl(trimmed)) return trimmed
-  }
-  return undefined
-}
+import type { PackageStatus } from '@/lib/types'
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ code: string }> }) {
   const denied = await requireStudioApiAuth()
@@ -81,7 +64,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ code: string 
       }
     }
 
-    const updated = updateTrip(code, patch)
+    const updated = await updateTrip(code, patch)
     if (!updated) return NextResponse.json({ error: 'Package not found.' }, { status: 404 })
     return NextResponse.json(updated)
   } catch {
@@ -93,7 +76,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ code: strin
   const denied = await requireStudioApiAuth()
   if (denied) return denied
   const { code } = await ctx.params
-  const ok = deleteTrip(code)
+  const ok = await deleteTrip(code)
   if (!ok) return NextResponse.json({ error: 'Package not found.' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }

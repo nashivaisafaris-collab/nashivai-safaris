@@ -7,7 +7,7 @@ export async function PATCH(req: Request) {
   if (denied) return denied
   try {
     const body = await req.json()
-    const updated = updateContact(body)
+    const updated = await updateContact(body)
     return NextResponse.json(updated)
   } catch {
     return NextResponse.json({ error: 'Could not update contact settings.' }, { status: 400 })

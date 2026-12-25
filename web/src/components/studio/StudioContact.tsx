@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { FloppyDisk } from '@phosphor-icons/react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ContactInfo } from '@/lib/types'
 import { useToast } from '../ToastProvider'
+import { StudioUnsavedBadge, StudioUnsavedBar } from './StudioUnsavedBar'
 
 interface StudioContactProps {
   contact: ContactInfo
@@ -21,6 +21,16 @@ export function StudioContact({ contact, onUpdated }: StudioContactProps) {
   useEffect(() => {
     setForm(contact)
   }, [contact])
+
+  const isDirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(contact),
+    [form, contact],
+  )
+
+  const discardChanges = () => {
+    setForm(contact)
+    toast({ title: 'Contact changes discarded', tone: 'info' })
+  }
 
   const handleChange = (key: keyof ContactInfo, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -55,13 +65,16 @@ export function StudioContact({ contact, onUpdated }: StudioContactProps) {
       onSubmit={handleSave}
       className="max-w-[820px] space-y-6 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-6 sm:p-7"
     >
-      <div className="border-b border-[rgba(43,41,38,0.1)] pb-4">
-        <h2 className="font-editorial text-[26px] font-light text-[#262421]">
-          Live Contact &amp; Office Settings
-        </h2>
-        <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">
-          Updates reflect immediately across the Contact page, WhatsApp links, slide-over menu, and footer.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[rgba(43,41,38,0.1)] pb-4">
+        <div>
+          <h2 className="font-editorial text-[26px] font-light text-[#262421]">
+            Live Contact &amp; Office Settings
+          </h2>
+          <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">
+            Updates reflect immediately across the Contact page, WhatsApp links, slide-over menu, and footer.
+          </p>
+        </div>
+        <StudioUnsavedBadge dirty={isDirty} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -177,19 +190,14 @@ export function StudioContact({ contact, onUpdated }: StudioContactProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[rgba(43,41,38,0.1)] pt-5">
-        <span className="text-[12px] font-light text-[#867E74]">
-          Saved directly to the live store.
-        </span>
-        <button
-          type="submit"
-          disabled={saving}
-          className="tactile inline-flex items-center gap-2 rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13.5px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-        >
-          <FloppyDisk size={15} />
-          {saving ? 'Saving...' : 'Save contact settings'}
-        </button>
-      </div>
+      <StudioUnsavedBar
+        dirty={isDirty}
+        saving={saving}
+        message="Contact settings have unsaved changes"
+        saveLabel="Save live"
+        submitForm
+        onCancel={discardChanges}
+      />
     </form>
   )
 }

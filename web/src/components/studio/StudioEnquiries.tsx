@@ -16,11 +16,20 @@ import {
   WhatsappLogo,
   X,
 } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryName } from '@/lib/africanCountries'
 import { formatDateShort } from '@/lib/format'
 import type { Enquiry, EnquiryStatus, NewsletterSignup } from '@/lib/types'
+import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl } from './studioHelpers'
+import { StudioUnsavedBadge, StudioUnsavedBar } from './StudioUnsavedBar'
+
+const ENQUIRY_STATUS_OPTIONS: SelectOption[] = [
+  { value: 'new', label: 'New', dotClassName: 'bg-[#B87352]' },
+  { value: 'in_progress', label: 'In Progress', dotClassName: 'bg-[#4B5841]' },
+  { value: 'replied', label: 'Replied', dotClassName: 'bg-[#46403A]' },
+  { value: 'archived', label: 'Archived', dotClassName: 'bg-[#867E74]' },
+]
 
 interface StudioEnquiriesProps {
   enquiries: Enquiry[]
@@ -94,6 +103,7 @@ export function StudioEnquiries({
   const [filter, setFilter] = useState<'all' | EnquiryStatus>('all')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string>(initialEnquiryId || enquiries[0]?.id || '')
+  const [statusDraft, setStatusDraft] = useState<EnquiryStatus>('new')
   const [notesDraft, setNotesDraft] = useState('')
   const [saving, setSaving] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
@@ -135,9 +145,21 @@ export function StudioEnquiries({
   )
 
   useEffect(() => {
+    setStatusDraft(selected?.status || 'new')
     setNotesDraft(selected?.adminNotes || '')
     setConfirmDeleteId(null)
-  }, [selected?.id, selected?.adminNotes])
+  }, [selected?.id, selected?.status, selected?.adminNotes])
+
+  const enquiryDirty = Boolean(
+    selected && (statusDraft !== selected.status || notesDraft !== (selected.adminNotes || '')),
+  )
+
+  const discardEnquiryChanges = () => {
+    if (!selected) return
+    setStatusDraft(selected.status)
+    setNotesDraft(selected.adminNotes || '')
+    toast({ title: 'Enquiry changes cancelled', tone: 'info' })
+  }
 
   const patchEnquiry = async (
     id: string,
@@ -448,24 +470,15 @@ export function StudioEnquiries({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <select
-                          aria-label="Enquiry status"
-                          value={selected.status}
+                        <CustomSelect
+                          size="md"
+                          ariaLabel="Enquiry status"
+                          value={statusDraft}
                           disabled={saving}
-                          onChange={(e) =>
-                            patchEnquiry(
-                              selected.id,
-                              { status: e.target.value as EnquiryStatus, isRead: true },
-                              `Status updated to ${e.target.value.replace('_', ' ')}`,
-                            )
-                          }
-                          className="h-9 rounded-[3px] border border-[rgba(43,41,38,0.18)] bg-[#F4F1EC] px-3 text-[12.5px] text-[#262421] outline-none focus:border-[#B87352]"
-                        >
-                          <option value="new">New</option>
-                          <option value="in_progress">In Progress</option>
-                          <option value="replied">Replied</option>
-                          <option value="archived">Archived</option>
-                        </select>
+                          options={ENQUIRY_STATUS_OPTIONS}
+                          onChange={(val) => setStatusDraft(val as EnquiryStatus)}
+                          className="w-[152px]"
+                        />
 
                         <button
                           type="button"
@@ -552,7 +565,7 @@ export function StudioEnquiries({
                             <div className="text-[11.5px] font-light text-[#867E74]">Countries</div>
                             <div className="mt-0.5 text-[#262421]">
                               {(selected.preferences.countries || [])
-                                .map((c) => COUNTRY_NAMES[c] || c)
+                                .map((c) => getCountryName(c))
                                 .join(', ') || 'None'}
                             </div>
                           </div>
@@ -606,36 +619,53 @@ export function StudioEnquiries({
                     )}
 
                     <div className="border-t border-[rgba(43,41,38,0.1)] pt-5">
-                      <label
-                        htmlFor="studio-admin-notes"
-                        className="mb-1.5 block text-[12.5px] font-medium text-[#262421]"
-                      >
-                        Specialist Internal Notes
-                      </label>
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="studio-admin-notes"
+                          className="block text-[12.5px] font-medium text-[#262421]"
+                        >
+                          Specialist Internal Notes
+                        </label>
+                        <StudioUnsavedBadge dirty={enquiryDirty} />
+                      </div>
                       <textarea
                         id="studio-admin-notes"
                         rows={3}
                         value={notesDraft}
                         onChange={(e) => setNotesDraft(e.target.value)}
                         placeholder="Record camp availability, bush flight holds, or quote notes..."
-                        className="w-full rounded-[3px] border border-[rgba(43,41,38,0.18)] bg-[#F4F1EC]/55 p-3 text-[13.5px] font-light text-[#262421] placeholder-[#867E74] outline-none transition-colors duration-150 focus:border-[#B87352] focus:bg-[#FCFBF8]"
+                        className="w-full rounded-[4px] border border-[rgba(43,41,38,0.2)] bg-[#FCFBF8] p-3 text-[13.5px] font-normal text-[#1F1D1A] placeholder-[#6E665D] outline-none transition-colors duration-150 focus:border-[#B87352] focus:ring-2 focus:ring-[#B87352]/15"
                       />
                       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() =>
-                            patchEnquiry(
-                              selected.id,
-                              { adminNotes: notesDraft, isRead: true },
-                              'Specialist notes saved',
-                            )
-                          }
-                          className="tactile inline-flex items-center gap-1.5 rounded-[3px] bg-[#B87352] px-4 py-2 text-[13px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-                        >
-                          <FloppyDisk size={15} />
-                          Save notes
-                        </button>
+                        <div className="flex items-center gap-2">
+                          {enquiryDirty && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={discardEnquiryChanges}
+                                className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-3.5 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={() =>
+                                  patchEnquiry(
+                                    selected.id,
+                                    { status: statusDraft, adminNotes: notesDraft, isRead: true },
+                                    'Enquiry updated',
+                                  )
+                                }
+                                className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#9F5F41] disabled:opacity-50"
+                              >
+                                <FloppyDisk size={15} />
+                                Save live
+                              </button>
+                            </>
+                          )}
+                        </div>
 
                         {confirmDeleteId === selected.id ? (
                           <div className="flex items-center gap-2">
@@ -754,6 +784,22 @@ export function StudioEnquiries({
             </table>
           )}
         </div>
+      )}
+      {selected && (
+        <StudioUnsavedBar
+          dirty={enquiryDirty}
+          saving={saving}
+          message={`Enquiry ${selected.refCode} has unsaved changes`}
+          saveLabel="Save live"
+          onCancel={discardEnquiryChanges}
+          onSave={() =>
+            patchEnquiry(
+              selected.id,
+              { status: statusDraft, adminNotes: notesDraft, isRead: true },
+              'Enquiry updated',
+            )
+          }
+        />
       )}
     </div>
   )

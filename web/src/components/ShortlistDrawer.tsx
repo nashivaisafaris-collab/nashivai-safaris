@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowRight, Eye, Heart, Scales, Trash, X } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryName } from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
 import { useWorkspace } from './WorkspaceContext'
 
@@ -111,7 +111,7 @@ export function ShortlistDrawer() {
                       </Link>
                       <div className="min-w-0 flex-1">
                         <div className="text-[12px] text-[#867E74]">
-                          {COUNTRY_NAMES[trip.country] || trip.country} · {formatDaysLabel(trip.days)}
+                          {getCountryName(trip.country)} · {formatDaysLabel(trip.days)}
                         </div>
                         <Link
                           href={`/safaris/${trip.id}`}

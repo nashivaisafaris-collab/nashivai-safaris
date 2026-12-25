@@ -21,6 +21,7 @@ import {
   Tray,
   X,
 } from '@phosphor-icons/react'
+import { sortCountriesByPriority } from '@/lib/africanCountries'
 import { formatDateShort } from '@/lib/format'
 import type {
   Article,
@@ -73,7 +74,7 @@ const SECTION_META: Record<
   },
   hubs: {
     title: 'Experiences & Stays',
-    subtitle: 'Create and edit safari activities, camps, and stay styles.',
+    subtitle: 'Create and edit safari activities, lodges, hotels, and camp styles.',
     group: 'Catalogue',
   },
   homepage: {
@@ -357,6 +358,18 @@ export function StudioCockpit({
   const handleParkDeleted = (id: string) =>
     setData((prev) => ({ ...prev, parks: prev.parks.filter((p) => p.id !== id) }))
 
+  const handleCountryCreated = (created: Destination) =>
+    setData((prev) => ({
+      ...prev,
+      countries: sortCountriesByPriority([...prev.countries, created]),
+    }))
+
+  const handleCountryDeleted = (id: string) =>
+    setData((prev) => ({
+      ...prev,
+      countries: prev.countries.filter((c) => c.id !== id),
+    }))
+
   const handleHubCreated = (kind: 'experiences' | 'stays', item: HubItem) =>
     setData((prev) => ({ ...prev, [kind]: [...prev[kind], item] }))
 
@@ -470,6 +483,9 @@ export function StudioCockpit({
     }
     if (id === 'packages') return { label: String(data.allTrips.length), highlight: false }
     if (id === 'parks') return { label: String(data.parks.length), highlight: false }
+    if (id === 'hubs') {
+      return { label: String(data.experiences.length + data.stays.length), highlight: false }
+    }
     if (id === 'homepage') return { label: `${data.heroSlides.length} reels`, highlight: false }
     if (id === 'media') return { label: String(videoCount + uniquePhotoCount), highlight: false }
     return null
@@ -501,10 +517,10 @@ export function StudioCockpit({
           </span>
           {!collapsed && (
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate font-editorial text-[19px] font-normal tracking-[0.01em] text-[#262421]">
+              <span className="block truncate text-[15px] font-semibold tracking-[-0.015em] text-[#1F1D1A]">
                 Nashivai Admin
               </span>
-              <span className="block truncate text-[11px] font-light text-[#867E74]">
+              <span className="block truncate text-[11.5px] font-normal text-[#635B52]">
                 Arusha, Tanzania · CMS
               </span>
             </span>
@@ -545,14 +561,14 @@ export function StudioCockpit({
                       onClick={() => navigateSection(item.id)}
                       aria-current={active ? 'page' : undefined}
                       title={collapsed ? item.title : undefined}
-                      className={`tactile relative flex w-full items-center rounded-[4px] text-[13px] transition-colors duration-150 ${
+                      className={`tactile relative flex w-full items-center rounded-[5px] text-[13.5px] transition-colors duration-150 ${
                         collapsed
                           ? 'h-10 justify-center px-0'
                           : 'gap-2.5 px-2.5 py-2 text-left'
                       } ${
                         active
-                          ? 'bg-[#EAE4DA]/90 font-medium text-[#262421]'
-                          : 'font-light text-[#5E5850] hover:bg-[#F4F1EC] hover:text-[#262421]'
+                          ? 'bg-[#EAE4DA]/95 font-semibold text-[#1F1D1A]'
+                          : 'font-normal text-[#46403A] hover:bg-[#F4F1EC] hover:text-[#1F1D1A]'
                       }`}
                     >
                       {active && !collapsed && (
@@ -563,8 +579,8 @@ export function StudioCockpit({
                       )}
                       <Icon
                         size={17}
-                        weight={active ? 'regular' : 'light'}
-                        className={`shrink-0 ${active ? 'text-[#B87352]' : 'text-[#867E74]'}`}
+                        weight={active ? 'fill' : 'regular'}
+                        className={`shrink-0 ${active ? 'text-[#9A5536]' : 'text-[#635B52]'}`}
                       />
                       {!collapsed && (
                         <>
@@ -699,7 +715,27 @@ export function StudioCockpit({
             <span className="truncate font-medium text-[#262421]">{meta.title}</span>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-2">
+            {data.database && (
+              <div
+                title={
+                  data.database.engine === 'postgres'
+                    ? `Live edits sync immediately with ${data.database.label} and the public site.`
+                    : 'Running on local JSON fallback storage (set DATABASE_URL for PostgreSQL).'
+                }
+                className="hidden items-center gap-1.5 rounded-full border border-[rgba(43,41,38,0.14)] bg-[#F4F1EC] px-2.5 py-1 text-[11.5px] font-medium text-[#46403A] md:inline-flex"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${
+                    data.database.engine === 'postgres' && data.database.connected
+                      ? 'bg-[#3F7A4D]'
+                      : 'bg-[#B87352]'
+                  }`}
+                />
+                <span>{data.database.label}</span>
+              </div>
+            )}
             <div ref={notifRef} className="relative">
               <button
                 type="button"
@@ -839,13 +875,8 @@ export function StudioCockpit({
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[1360px] min-w-0 flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-          <div className="border-b border-[rgba(43,41,38,0.1)] pb-4">
-            <h1 className="font-editorial text-[32px] font-light leading-tight text-[#262421]">
-              {meta.title}
-            </h1>
-            <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">{meta.subtitle}</p>
-          </div>
+        <main className="mx-auto flex w-full max-w-[1360px] min-w-0 flex-1 flex-col gap-4 px-4 py-3.5 sm:px-6 lg:px-8 lg:py-4">
+          <h1 className="sr-only">{meta.title}</h1>
 
           {section === 'dashboard' && (
             <StudioOverview data={data} onNavigate={navigateSection} onOpenInbox={openInbox} />
@@ -879,6 +910,8 @@ export function StudioCockpit({
           {section === 'packages' && (
             <StudioPackages
               trips={data.allTrips}
+              countries={data.countries}
+              parks={data.parks}
               photoChoices={photoChoices}
               storefrontHref={storefrontHref}
               onCreated={handleTripCreated}
@@ -894,11 +927,14 @@ export function StudioCockpit({
             <StudioAtlasEditor
               parks={data.parks}
               countries={data.countries}
+              trips={data.allTrips}
               photoChoices={photoChoices}
               storefrontHref={storefrontHref}
               onUpdated={handleDestinationUpdated}
               onCreated={handleParkCreated}
               onDeleted={handleParkDeleted}
+              onCountryCreated={handleCountryCreated}
+              onCountryDeleted={handleCountryDeleted}
               onMediaCreated={handleMediaCreated}
             />
           )}

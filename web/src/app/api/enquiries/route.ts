@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     if (name.length < 2 || reply.length < 3) {
       return NextResponse.json({ error: 'Please provide your name and a valid email or WhatsApp number.' }, { status: 400 })
     }
-    const created = createEnquiry({
+    const created = await createEnquiry({
       kind,
       name,
       reply,

@@ -4,5 +4,5 @@ import { getCatalogue } from '@/lib/store'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  return NextResponse.json(getCatalogue())
+  return NextResponse.json(await getCatalogue(), { headers: { 'Cache-Control': 'no-store' } })
 }

@@ -27,12 +27,19 @@ export function HomeHero({
   const [activeIdx, setActiveIdx] = useState(0)
   const [isMobile, setIsMobile] = useState(false)
   const [videoFailed, setVideoFailed] = useState<Record<string, boolean>>({})
+  const [videoReady, setVideoReady] = useState<Record<string, boolean>>({})
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
 
   const chapters = slides.filter((s) => s.enabled !== false)
   const effectiveChapters = chapters.length > 0 ? chapters : slides
   const safeIdx = effectiveChapters.length > 0 ? activeIdx % effectiveChapters.length : 0
   const activeSlide = effectiveChapters[safeIdx] || effectiveChapters[0]
+  const activeSrc = activeSlide
+    ? isMobile && activeSlide.videoMobile
+      ? activeSlide.videoMobile
+      : activeSlide.video
+    : ''
+  const activeReady = Boolean(activeSrc && (videoReady[activeSrc] || videoFailed[activeSrc]))
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -69,12 +76,10 @@ export function HomeHero({
 
   useEffect(() => {
     if (!activeSlide || effectiveChapters.length < 2) return
-    const activeSrc =
-      isMobile && activeSlide.videoMobile ? activeSlide.videoMobile : activeSlide.video
     if (!videoFailed[activeSrc]) return
     const timer = window.setTimeout(advanceNext, FALLBACK_ADVANCE_MS)
     return () => window.clearTimeout(timer)
-  }, [activeSlide, isMobile, videoFailed, effectiveChapters.length, advanceNext])
+  }, [activeSlide, activeSrc, videoFailed, effectiveChapters.length, advanceNext])
 
   return (
     <section className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#1D1C19] text-white">
@@ -85,7 +90,10 @@ export function HomeHero({
           const src = isMobile && slide.videoMobile ? slide.videoMobile : slide.video
           const poster = slide.poster || videoPosterPath(src) || assetPath(slide.pic)
           const failed = videoFailed[src]
+          const ready = videoReady[src]
           const nextIdx = (safeIdx + 1) % Math.max(1, effectiveChapters.length)
+          // Only attach src on active slide immediately; defer next slide until active is ready
+          const shouldAttachVideo = isActive || (activeReady && idx === nextIdx)
           return (
             <div
               key={`${slide.id}-${idx}`}
@@ -96,7 +104,18 @@ export function HomeHero({
               }}
               className="pointer-events-none absolute inset-0"
             >
-              {!failed ? (
+              {/* Immediate high-priority poster layer for instant LCP on first paint */}
+              {(!ready || failed) && (
+                <img
+                  src={poster}
+                  alt={isActive ? slide.location : ''}
+                  fetchPriority={isActive ? 'high' : 'low'}
+                  loading={isActive ? 'eager' : 'lazy'}
+                  decoding={isActive ? 'sync' : 'async'}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+              {!failed && shouldAttachVideo && (
                 <video
                   key={src}
                   ref={(el) => {
@@ -107,19 +126,16 @@ export function HomeHero({
                   muted
                   loop={effectiveChapters.length <= 1}
                   playsInline
-                  preload={isActive || idx === nextIdx ? 'auto' : 'metadata'}
+                  preload={isActive ? 'auto' : 'metadata'}
                   poster={poster}
+                  onCanPlay={() =>
+                    setVideoReady((prev) => (prev[src] ? prev : { ...prev, [src]: true }))
+                  }
                   onEnded={() => {
                     if (idx === safeIdx) advanceNext()
                   }}
                   onError={() => setVideoFailed((prev) => ({ ...prev, [src]: true }))}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <img
-                  src={poster}
-                  alt={slide.location}
-                  className="h-full w-full object-cover"
+                  className="relative h-full w-full object-cover"
                 />
               )}
             </div>

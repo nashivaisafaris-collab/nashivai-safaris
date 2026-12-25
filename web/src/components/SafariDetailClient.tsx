@@ -21,22 +21,13 @@ import {
   WhatsappLogo,
   X,
 } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { assetPath, estimateTripCost, formatDaysLabel, formatUsd } from '@/lib/format'
 import type { Destination, Trip } from '@/lib/types'
 import { SafariRouteMap } from './SafariRouteMap'
 import { useToast } from './ToastProvider'
 import { TripCard } from './TripCard'
 import { useWorkspace } from './WorkspaceContext'
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
 
 type ChapterTab = 'itinerary' | 'inclusions' | 'lodging' | 'logistics'
 type GroupSize = 2 | 4 | 6
@@ -124,8 +115,9 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
   }, [measureTabIndicator, tabItems])
 
   const estimate = useMemo(() => estimateTripCost(trip, travellers), [trip, travellers])
-  const countryName = COUNTRY_NAMES[trip.country] || trip.country
-  const flag = FLAG_CODE[trip.country]
+  const matchedCountry = catalogue.countries.find((c) => c.id === trip.country)
+  const countryName = matchedCountry?.name || getCountryName(trip.country)
+  const flagSrc = getCountryFlagSrc(trip.country, matchedCountry?.flag)
 
   const stopLinks = useMemo(() => {
     const map = new Map<string, string>()
@@ -249,9 +241,9 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
                   href={`/destinations/${trip.country}`}
                   className="tactile inline-flex items-center gap-1.5 rounded-full border border-[rgba(43,41,38,0.14)] bg-[#F4F1EC] px-3 py-1 text-[12px] font-normal text-[#262421] hover:border-[#B87352]"
                 >
-                  {flag ? (
+                  {flagSrc ? (
                     <img
-                      src={`/assets/${flag}.svg`}
+                      src={flagSrc}
                       alt=""
                       className="h-3 w-4 rounded-[2px] border border-black/15 object-cover"
                     />

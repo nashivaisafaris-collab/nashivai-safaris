@@ -18,23 +18,16 @@ import {
   SquaresFour,
   X,
 } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import {
+  getCountryFlagSrc,
+  getCountryName,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import { assetPath, formatUsd, getStyleShort } from '@/lib/format'
 import type { Trip } from '@/lib/types'
 import { CustomSelect } from './CustomSelect'
 import { TripCard } from './TripCard'
 import { useWorkspace } from './WorkspaceContext'
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-const COUNTRY_SLUGS = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
 
 type ViewMode = 'grid' | 'ledger'
 type DurationBand = 'any' | 'short' | 'medium' | 'long'
@@ -76,10 +69,26 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
   const paramPark = searchParams.get('park') || ''
   const paramMaxDays = Number(searchParams.get('maxDays') || 0)
 
+  const orderedCountries = useMemo(
+    () => sortCountriesByPriority(catalogue.countries),
+    [catalogue.countries],
+  )
+  const countryById = useMemo(
+    () => new Map(orderedCountries.map((c) => [c.id, c])),
+    [orderedCountries],
+  )
+  const countrySlugs = useMemo(() => {
+    const ids = orderedCountries.map((c) => c.id)
+    for (const t of trips) {
+      if (t.country && !ids.includes(t.country)) ids.push(t.country)
+    }
+    return ids
+  }, [orderedCountries, trips])
+
   const [view, setView] = useState<ViewMode>('grid')
   const [query, setQuery] = useState(paramQuery)
   const [country, setCountry] = useState<string>(
-    paramCountry && (paramCountry === 'all' || COUNTRY_NAMES[paramCountry])
+    paramCountry && (paramCountry === 'all' || countrySlugs.includes(paramCountry))
       ? paramCountry
       : 'all',
   )
@@ -95,7 +104,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
 
   useEffect(() => {
     setCountry(
-      paramCountry && (paramCountry === 'all' || COUNTRY_NAMES[paramCountry])
+      paramCountry && (paramCountry === 'all' || countrySlugs.includes(paramCountry))
         ? paramCountry
         : 'all',
     )
@@ -103,7 +112,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
     setQuery(paramQuery)
     setParkSlug(paramPark)
     setMaxDays(Number.isFinite(paramMaxDays) && paramMaxDays > 0 ? paramMaxDays : 0)
-  }, [paramCountry, paramStyle, paramQuery, paramPark, paramMaxDays])
+  }, [paramCountry, paramStyle, paramQuery, paramPark, paramMaxDays, countrySlugs])
 
   const matchedPark = useMemo(() => {
     if (!parkSlug) return null
@@ -161,7 +170,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
 
       if (q) {
         const hay =
-          `${t.id} ${t.title} ${t.country} ${COUNTRY_NAMES[t.country] || ''} ${t.style} ${t.type} ${t.stops.join(' ')} ${t.intro}`.toLowerCase()
+          `${t.id} ${t.title} ${t.country} ${getCountryName(t.country)} ${t.style} ${t.type} ${t.stops.join(' ')} ${t.intro}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
@@ -202,10 +211,9 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
   }
 
   const headerTitle =
-    country !== 'all' && COUNTRY_NAMES[country]
-      ? `${COUNTRY_NAMES[country]} Safaris`
-      : 'All Safaris'
-  const headerFlag = country !== 'all' ? FLAG_CODE[country] : null
+    country !== 'all' ? `${getCountryName(country)} Safaris` : 'All Safaris'
+  const headerFlagSrc =
+    country !== 'all' ? getCountryFlagSrc(country, countryById.get(country)?.flag) : null
 
   const sidebarScrollRef = useRef<HTMLDivElement | null>(null)
   const [sidebarCanUp, setSidebarCanUp] = useState(false)
@@ -243,9 +251,9 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-baseline gap-3">
               <h1 className="inline-flex items-center gap-2.5 font-editorial text-[28px] font-light leading-none text-[#262421] sm:text-[34px]">
-                {headerFlag ? (
+                {headerFlagSrc ? (
                   <img
-                    src={`/assets/${headerFlag}.svg`}
+                    src={headerFlagSrc}
                     alt=""
                     className="h-4 w-6 shrink-0 rounded-[2px] border border-black/15 object-cover"
                   />
@@ -417,9 +425,9 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                 {trips.length}
               </span>
             </button>
-            {COUNTRY_SLUGS.filter((slug) => (countryCounts[slug] || 0) > 0).map((slug) => {
+            {countrySlugs.filter((slug) => (countryCounts[slug] || 0) > 0).map((slug) => {
               const active = country === slug
-              const flag = FLAG_CODE[slug]
+              const flagSrc = getCountryFlagSrc(slug, countryById.get(slug)?.flag)
               return (
                 <button
                   key={slug}
@@ -431,14 +439,14 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                       : 'border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] font-light text-[#5E5850]'
                   }`}
                 >
-                  {flag ? (
+                  {flagSrc ? (
                     <img
-                      src={`/assets/${flag}.svg`}
+                      src={flagSrc}
                       alt=""
                       className="h-3 w-4 shrink-0 rounded-[2px] border border-black/15 object-cover"
                     />
                   ) : null}
-                  <span>{COUNTRY_NAMES[slug]}</span>
+                  <span>{getCountryName(slug)}</span>
                   <span className={`tabular-nums text-[11px] ${active ? 'text-white/85' : 'text-[#867E74]'}`}>
                     {countryCounts[slug]}
                   </span>
@@ -654,9 +662,9 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                     <span className="tabular-nums opacity-85">{trips.length}</span>
                   </button>
 
-                  {COUNTRY_SLUGS.filter((slug) => (countryCounts[slug] || 0) > 0).map((slug) => {
+                  {countrySlugs.filter((slug) => (countryCounts[slug] || 0) > 0).map((slug) => {
                     const active = country === slug
-                    const flag = FLAG_CODE[slug]
+                    const flagSrc = getCountryFlagSrc(slug, countryById.get(slug)?.flag)
                     return (
                       <button
                         key={slug}
@@ -669,14 +677,14 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2">
-                          {flag ? (
+                          {flagSrc ? (
                             <img
-                              src={`/assets/${flag}.svg`}
+                              src={flagSrc}
                               alt=""
                               className="h-3.5 w-5 shrink-0 rounded-[2px] border border-black/15 object-cover"
                             />
                           ) : null}
-                          <span className="truncate">{COUNTRY_NAMES[slug]}</span>
+                          <span className="truncate">{getCountryName(slug)}</span>
                         </span>
                         <span className="tabular-nums opacity-85">{countryCounts[slug]}</span>
                       </button>
@@ -831,7 +839,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                     onClick={() => setCountry('all')}
                     className="tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#B87352]/35 bg-[#FCFBF8] px-3 py-1 text-[12px] font-normal text-[#262421] hover:border-[#B87352]"
                   >
-                    <span>{COUNTRY_NAMES[country] || country}</span>
+                    <span>{getCountryName(country)}</span>
                     <X size={11} className="text-[#B87352]" />
                   </button>
                 ) : null}
@@ -952,7 +960,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                   {filtered.map((trip) => {
                     const saved = isSaved(trip.id)
                     const compared = isCompared(trip.id)
-                    const flag = FLAG_CODE[trip.country]
+                    const flagSrc = getCountryFlagSrc(trip.country, countryById.get(trip.country)?.flag)
                     return (
                       <article
                         key={trip.id}
@@ -996,15 +1004,15 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
 
                         {/* Country Flag */}
                         <div className="flex items-center gap-2 md:col-span-2">
-                          {flag ? (
+                          {flagSrc ? (
                             <img
-                              src={`/assets/${flag}.svg`}
+                              src={flagSrc}
                               alt=""
                               className="h-3.5 w-5 shrink-0 rounded-[2px] border border-black/15 object-cover"
                             />
                           ) : null}
                           <span className="truncate text-[12.5px] font-light text-[#5E5850]">
-                            {COUNTRY_NAMES[trip.country] || trip.country}
+                            {getCountryName(trip.country)}
                           </span>
                         </div>
 

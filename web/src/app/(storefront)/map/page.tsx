@@ -1,11 +1,12 @@
 import { Suspense } from 'react'
 import { AfricaAtlasClient } from '@/components/AfricaAtlasClient'
+import { slimTripForListing } from '@/lib/catalogueSlim'
 import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 
-export default function MapPage() {
-  const { parks, trips } = getCatalogue()
+export default async function MapPage() {
+  const { countries, parks, trips } = await getCatalogue()
   return (
     <Suspense
       fallback={
@@ -14,7 +15,11 @@ export default function MapPage() {
         </div>
       }
     >
-      <AfricaAtlasClient parks={parks} trips={trips} />
+      <AfricaAtlasClient
+        countries={countries}
+        parks={parks}
+        trips={trips.map(slimTripForListing)}
+      />
     </Suspense>
   )
 }

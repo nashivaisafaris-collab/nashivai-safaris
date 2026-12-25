@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { optimizeUploadedImage, optimizeUploadedVideo } from '@/lib/mediaOptimizer'
 import { addExternalMedia, addUploadedMedia, getStudioData } from '@/lib/store'
 import { isSafeMediaUrl } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
@@ -18,12 +19,13 @@ const ALLOWED_IMAGE_MIME: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/gif': 'gif',
+  'image/avif': 'avif',
 }
 
 export async function GET() {
   const denied = await requireStudioApiAuth()
   if (denied) return denied
-  return NextResponse.json(getStudioData().mediaLibrary, {
+  return NextResponse.json((await getStudioData()).mediaLibrary, {
     headers: { 'Cache-Control': 'no-store' },
   })
 }
@@ -70,6 +72,9 @@ export async function POST(req: Request) {
         } else if (lowerName.endsWith('.webm')) {
           kind = 'video'
           ext = 'webm'
+        } else if (lowerName.endsWith('.mov')) {
+          kind = 'video'
+          ext = 'mov'
         } else if (lowerName.endsWith('.webp')) {
           kind = 'image'
           ext = 'webp'
@@ -79,20 +84,68 @@ export async function POST(req: Request) {
         } else if (lowerName.endsWith('.png')) {
           kind = 'image'
           ext = 'png'
+        } else if (lowerName.endsWith('.gif')) {
+          kind = 'image'
+          ext = 'gif'
+        } else if (lowerName.endsWith('.avif')) {
+          kind = 'image'
+          ext = 'avif'
         }
       }
 
       if (!kind || !ext) {
         return NextResponse.json(
-          { error: 'Unsupported format. Upload MP4/WebM videos or WebP/JPG/PNG images.' },
+          { error: 'Unsupported format. Upload MP4/WebM/MOV videos or WebP/JPG/PNG/AVIF images.' },
           { status: 400 },
         )
       }
 
-      const buffer = Buffer.from(await file.arrayBuffer())
+      const rawBuffer = Buffer.from(await file.arrayBuffer())
       const cleanLabel = label || file.name.replace(/\.[^.]+$/, '')
-      const created = addUploadedMedia({ kind, label: cleanLabel, ext, buffer })
-      return NextResponse.json(created, { status: 201 })
+
+      if (kind === 'image') {
+        const opt = await optimizeUploadedImage(rawBuffer, ext)
+        const created = await addUploadedMedia({
+          kind: 'image',
+          label: cleanLabel,
+          ext: opt.ext,
+          buffer: opt.buffer,
+        })
+        return NextResponse.json(
+          {
+            ...created,
+            optimization: {
+              originalBytes: opt.originalBytes,
+              optimizedBytes: opt.optimizedBytes,
+              converted: opt.converted,
+              format: opt.ext,
+            },
+          },
+          { status: 201 },
+        )
+      }
+
+      const opt = await optimizeUploadedVideo(rawBuffer, ext)
+      const created = await addUploadedMedia({
+        kind: 'video',
+        label: cleanLabel,
+        ext: opt.ext,
+        buffer: opt.buffer,
+        posterBuffer: opt.posterBuffer,
+      })
+      return NextResponse.json(
+        {
+          ...created,
+          optimization: {
+            originalBytes: opt.originalBytes,
+            optimizedBytes: opt.optimizedBytes,
+            converted: opt.converted,
+            format: opt.ext,
+            hasPoster: Boolean(created.poster),
+          },
+        },
+        { status: 201 },
+      )
     }
 
     const body = await req.json()
@@ -106,7 +159,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const created = addExternalMedia({
+    const created = await addExternalMedia({
       kind,
       label: label || url.split('/').pop() || 'External media',
       url,

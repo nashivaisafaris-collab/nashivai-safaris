@@ -1,11 +1,12 @@
 import { Suspense } from 'react'
 import { ExpeditionPlanner } from '@/components/ExpeditionPlanner'
+import { slimTripForListing } from '@/lib/catalogueSlim'
 import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 
-export default function PlanPage() {
-  const { trips, countries, parks, contact } = getCatalogue()
+export default async function PlanPage() {
+  const { trips, countries, parks, contact } = await getCatalogue()
   return (
     <Suspense
       fallback={
@@ -14,7 +15,12 @@ export default function PlanPage() {
         </div>
       }
     >
-      <ExpeditionPlanner trips={trips} countries={countries} parks={parks} contact={contact} />
+      <ExpeditionPlanner
+        trips={trips.map(slimTripForListing)}
+        countries={countries}
+        parks={parks}
+        contact={contact}
+      />
     </Suspense>
   )
 }

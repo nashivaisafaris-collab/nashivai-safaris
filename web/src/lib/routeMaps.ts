@@ -130,6 +130,120 @@ export const ROUTE_POINTS: Record<string, RoutePointTuple> = {
   rungwe: [-9.13, 33.67, 'Mount Rungwe'],
 }
 
+export type RoutePointKind = 'hub' | 'reserve' | 'camp'
+
+export interface RouteCatalogPoint {
+  key: string
+  name: string
+  country: string
+  region: string
+  lat: number
+  lng: number
+  kind: RoutePointKind
+}
+
+const ROUTE_POINT_META: Record<string, { country: string; kind: RoutePointKind; region?: string }> = {
+  arusha: { country: 'tanzania', kind: 'hub', region: 'Northern Tanzania Hub' },
+  moshi: { country: 'tanzania', kind: 'hub', region: 'Kilimanjaro Foothills' },
+  jro: { country: 'tanzania', kind: 'hub', region: 'International Airport' },
+  dar: { country: 'tanzania', kind: 'hub', region: 'Coastal Hub & Airport' },
+  kigoma: { country: 'tanzania', kind: 'hub', region: 'Lake Tanganyika Hub' },
+  mwanza: { country: 'tanzania', kind: 'hub', region: 'Lake Victoria Hub' },
+  mbeya: { country: 'tanzania', kind: 'hub', region: 'Southern Highlands Hub' },
+  stone: { country: 'tanzania', kind: 'hub', region: 'Zanzibar Historic Town' },
+  znz: { country: 'tanzania', kind: 'hub', region: 'Zanzibar Airport' },
+  nungwi: { country: 'tanzania', kind: 'reserve', region: 'North Zanzibar' },
+  kendwa: { country: 'tanzania', kind: 'reserve', region: 'Northwest Zanzibar' },
+  matemwe: { country: 'tanzania', kind: 'reserve', region: 'Northeast Zanzibar' },
+  mnemba: { country: 'tanzania', kind: 'reserve', region: 'Zanzibar Marine Atoll' },
+  fumba: { country: 'tanzania', kind: 'reserve', region: 'Southwest Zanzibar' },
+  jozani: { country: 'tanzania', kind: 'reserve', region: 'Zanzibar Forest' },
+  prison: { country: 'tanzania', kind: 'reserve', region: 'Zanzibar Channel' },
+  ngezi: { country: 'tanzania', kind: 'reserve', region: 'Pemba Forest' },
+  misali: { country: 'tanzania', kind: 'reserve', region: 'Pemba Marine Reserve' },
+  north: { country: 'tanzania', kind: 'reserve', region: 'Mara River / Kogatende' },
+  momella: { country: 'tanzania', kind: 'reserve', region: 'Arusha National Park' },
+  eyasi: { country: 'tanzania', kind: 'reserve', region: 'Rift Valley Lakes' },
+  duluti: { country: 'tanzania', kind: 'reserve', region: 'Arusha Crater Lake' },
+  chemka: { country: 'tanzania', kind: 'reserve', region: 'Kilimanjaro Hot Springs' },
+  maasai: { country: 'tanzania', kind: 'reserve', region: 'Arusha Cultural Belt' },
+  maun: { country: 'botswana', kind: 'hub', region: 'Okavango Gateway' },
+  khwai: { country: 'botswana', kind: 'reserve', region: 'Moremi / Khwai Concession' },
+  nairobi: { country: 'kenya', kind: 'hub', region: 'Kenya Gateway & Airport' },
+  kigali: { country: 'rwanda', kind: 'hub', region: 'Rwanda Gateway & Airport' },
+  entebbe: { country: 'uganda', kind: 'hub', region: 'Uganda Gateway & Airport' },
+  ishasha: { country: 'uganda', kind: 'reserve', region: 'Southern Queen Elizabeth' },
+  mutanda: { country: 'uganda', kind: 'reserve', region: 'Bwindi Foothills Lake' },
+  johannesburg: { country: 'south-africa', kind: 'hub', region: 'International Gateway' },
+  gqeberha: { country: 'south-africa', kind: 'hub', region: 'Eastern Cape Airport' },
+  peninsula: { country: 'south-africa', kind: 'reserve', region: 'Cape Point & Peninsula' },
+  sabi: { country: 'south-africa', kind: 'reserve', region: 'Greater Kruger Private Reserve' },
+  tsitsikamma: { country: 'south-africa', kind: 'reserve', region: 'Garden Route Coast' },
+  machame: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Trek Camp' },
+  shira: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Trek Camp' },
+  barranco: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Trek Camp' },
+  karanga: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Trek Camp' },
+  barafu: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Summit Camp' },
+  mweka: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Descent Camp' },
+  gate: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Park Gate' },
+  forest: { country: 'tanzania', kind: 'camp', region: 'Lemosho Route Camp' },
+  shira1: { country: 'tanzania', kind: 'camp', region: 'Lemosho Route Camp' },
+  shira2: { country: 'tanzania', kind: 'camp', region: 'Lemosho Route Camp' },
+  millennium: { country: 'tanzania', kind: 'camp', region: 'Kilimanjaro Descent Camp' },
+  mandara: { country: 'tanzania', kind: 'camp', region: 'Marangu Route Hut' },
+  horombo: { country: 'tanzania', kind: 'camp', region: 'Marangu Route Hut' },
+  kibo: { country: 'tanzania', kind: 'camp', region: 'Marangu Summit Hut' },
+  marangu: { country: 'tanzania', kind: 'camp', region: 'Marangu Park Gate' },
+  moir: { country: 'tanzania', kind: 'camp', region: 'Northern Circuit Camp' },
+  third: { country: 'tanzania', kind: 'camp', region: 'Northern Circuit Camp' },
+  school: { country: 'tanzania', kind: 'camp', region: 'Northern Circuit Camp' },
+  rongai: { country: 'tanzania', kind: 'camp', region: 'Rongai Route Camp' },
+  kikelewa: { country: 'tanzania', kind: 'camp', region: 'Rongai Route Camp' },
+  mawenzi: { country: 'tanzania', kind: 'camp', region: 'Rongai Route Camp' },
+  umbwe: { country: 'tanzania', kind: 'camp', region: 'Umbwe Route Camp' },
+  miriakamba: { country: 'tanzania', kind: 'camp', region: 'Mount Meru Hut' },
+  saddle: { country: 'tanzania', kind: 'camp', region: 'Mount Meru Hut' },
+}
+
+// Legacy short keys that map directly to a canonical Destination id in PostgreSQL
+const LEGACY_KEY_TO_PARK_ID: Record<string, string> = {
+  crater: 'ngorongoro',
+  manyara: 'manyara',
+  park: 'arusha',
+  tarangire: 'tarangire',
+  serengeti: 'serengeti',
+  materuni: 'materuni',
+  zanzibar: 'zanzibar',
+  pemba: 'pemba',
+  delta: 'okavango-delta',
+  chobe: 'chobe',
+  kasane: 'kasane',
+  makgadikgadi: 'makgadikgadi',
+  amboseli: 'amboseli',
+  naivasha: 'lake-naivasha',
+  mara: 'maasai-mara',
+  volcanoes: 'volcanoes',
+  cape: 'cape-town',
+  franschhoek: 'franschhoek',
+  stellenbosch: 'stellenbosch',
+  hermanus: 'hermanus',
+  knysna: 'knysna',
+  eastern: 'eastern-cape',
+  kibale: 'kibale',
+  queen: 'queen-elizabeth',
+  bwindi: 'bwindi',
+  mikumi: 'mikumi',
+  ruaha: 'ruaha',
+  nyerere: 'nyerere',
+  katavi: 'katavi',
+  mahale: 'mahale',
+  gombe: 'gombe',
+  rubondo: 'rubondo',
+  mkomazi: 'mkomazi',
+  kitulo: 'kitulo',
+  rungwe: 'rungwe',
+}
+
 export type SafariRouteEntry = readonly [area: string, sequence: string, start?: string]
 
 // One area per published day (or activity on day tours). Optional third field is the starting point.
@@ -157,7 +271,7 @@ export const SAFARI_ROUTES: Record<string, SafariRouteEntry> = {
   T11: ['moshi', 'materuni', 'moshi'],
   T12: ['north', 'arusha tarangire tarangire manyara manyara serengeti serengeti serengeti crater arusha'],
   T13: ['north', 'manyara serengeti serengeti crater crater arusha', 'arusha'],
-  T14: ['north', 'tarangire tarangire manyara serengeti serengeti serengeti crater arusha', 'arusha'],
+  T14: ['north', 'tarangire tarangire manyara serengeti serengeti serengeti crater arusha'],
   T15: ['coast', 'arusha tarangire crater serengeti serengeti zanzibar zanzibar stone znz'],
   T16: ['coast', 'serengeti serengeti serengeti crater zanzibar zanzibar stone zanzibar zanzibar znz', 'arusha'],
   T17: ['north', 'serengeti serengeti crater crater arusha', 'arusha'],
@@ -197,12 +311,17 @@ const DRIVE_TIMES: Record<string, string> = {
   'arusha tarangire': '2-3 hr',
   'arusha manyara': '2 hr',
   'arusha crater': '3 hr',
+  'arusha ngorongoro': '3 hr',
   'manyara tarangire': '1.5-2.5 hr',
   'manyara crater': '1.5-2.5 hr',
+  'manyara ngorongoro': '1.5-2.5 hr',
   'tarangire crater': '3-4 hr',
+  'tarangire ngorongoro': '3-4 hr',
   'crater serengeti': '3-4.5 hr',
+  'ngorongoro serengeti': '3-4.5 hr',
   'nairobi amboseli': '4-5 hr',
   'mara nairobi': '5-6 hr',
+  'maasai-mara nairobi': '5-6 hr',
   'kigali volcanoes': '3 hr',
   'ishasha bwindi': '2-3 hr',
   'moshi materuni': '30 min',
@@ -215,25 +334,20 @@ const DRIVE_TIMES: Record<string, string> = {
   'kigoma gombe': '1.5-2 hr boat',
 }
 
-const COUNTRY_DEFAULT_AREA: Record<string, string> = {
-  tanzania: 'north',
-  kenya: 'kenya',
-  rwanda: 'rwanda',
-  uganda: 'uganda',
-  botswana: 'delta',
-  'south-africa': 'kruger',
-}
-
 export interface RoutePin {
   x: number
   y: number
+  lat: number
+  lng: number
   name: string
   key: string
 }
 
 export interface ResolvedRouteMap {
+  mode: 'relief' | 'vector'
   area: string
-  imageSrc: string
+  areaLabel: string
+  imageSrc: string | null
   origin: RoutePin | null
   points: RoutePin[]
 }
@@ -257,42 +371,138 @@ function formatRoutePointName(key: string, label?: string): string {
   return key.charAt(0).toUpperCase() + key.slice(1)
 }
 
-function resolvePointKey(area: string, rawKey: string, parks: Destination[]): RoutePin | null {
+/**
+ * Unified searchable catalogue combining all live database reserves + curated hubs & trek camps.
+ */
+export function buildRoutePointCatalog(parks: Destination[]): RouteCatalogPoint[] {
+  const items: RouteCatalogPoint[] = []
+  const seenKeys = new Set<string>()
+  const parkIdSet = new Set(parks.map((p) => p.id.toLowerCase()))
+
+  // 1. Curated Hubs & Airports first (most common Starting Hubs)
+  for (const [key, tuple] of Object.entries(ROUTE_POINTS)) {
+    const meta = ROUTE_POINT_META[key]
+    if (!meta || meta.kind !== 'hub') continue
+    seenKeys.add(key)
+    items.push({
+      key,
+      name: formatRoutePointName(key, tuple[2]),
+      country: meta.country,
+      region: meta.region || 'Transit Hub',
+      lat: tuple[0],
+      lng: tuple[1],
+      kind: 'hub',
+    })
+  }
+
+  // 2. All geocoded Destinations / Reserves from PostgreSQL
+  for (const p of parks) {
+    if (typeof p.lat !== 'number' || typeof p.lng !== 'number') continue
+    const k = p.id.toLowerCase()
+    if (seenKeys.has(k)) continue
+    seenKeys.add(k)
+    items.push({
+      key: p.id,
+      name: p.name,
+      country: p.country,
+      region: p.region || 'Safari Reserve',
+      lat: p.lat,
+      lng: p.lng,
+      kind: 'reserve',
+    })
+  }
+
+  // 3. Remaining curated sub-regions, beaches, & mountain trek camps not already covered by parks
+  for (const [key, tuple] of Object.entries(ROUTE_POINTS)) {
+    if (seenKeys.has(key)) continue
+    const mappedPark = LEGACY_KEY_TO_PARK_ID[key]
+    if (mappedPark && parkIdSet.has(mappedPark)) continue
+    const meta = ROUTE_POINT_META[key]
+    seenKeys.add(key)
+    items.push({
+      key,
+      name: formatRoutePointName(key, tuple[2]),
+      country: meta?.country || 'tanzania',
+      region: meta?.region || 'Safari Area',
+      lat: tuple[0],
+      lng: tuple[1],
+      kind: meta?.kind || 'reserve',
+    })
+  }
+
+  return items
+}
+
+interface RawPointMatch {
+  key: string
+  name: string
+  lat: number
+  lng: number
+}
+
+export function resolvePointRaw(rawKey: string, parks: Destination[]): RawPointMatch | null {
   const trimmed = rawKey.trim()
   if (!trimmed) return null
   const lower = trimmed.toLowerCase()
 
-  // 1. Exact ROUTE_POINTS key match
-  const direct = ROUTE_POINTS[lower]
-  if (direct) {
-    const [lat, lng, label] = direct
-    const { x, y } = projectReliefPoint(area, lat, lng)
-    return { x, y, name: formatRoutePointName(lower, label), key: lower }
-  }
-
-  // 2. Exact ROUTE_POINTS display label match
-  for (const [key, tuple] of Object.entries(ROUTE_POINTS)) {
-    const display = formatRoutePointName(key, tuple[2])
-    if (display.toLowerCase() === lower) {
-      const [lat, lng] = tuple
-      const { x, y } = projectReliefPoint(area, lat, lng)
-      return { x, y, name: display, key }
-    }
-  }
-
-  // 3. Exact park match by id or name (using geocoded lat/lng)
-  const exactPark = parks.find(
+  // 1. Exact park match by id (always honours live PostgreSQL coordinates first!)
+  const exactParkById = parks.find(
     (p) =>
       typeof p.lat === 'number' &&
       typeof p.lng === 'number' &&
-      (p.id.toLowerCase() === lower || p.name.toLowerCase() === lower),
+      p.id.toLowerCase() === lower,
   )
-  if (exactPark && typeof exactPark.lat === 'number' && typeof exactPark.lng === 'number') {
-    const { x, y } = projectReliefPoint(area, exactPark.lat, exactPark.lng)
-    return { x, y, name: exactPark.name, key: exactPark.id }
+  // Exception: 'arusha' in ROUTE_POINTS is Arusha town hub (-3.39, 36.68) whereas Arusha NP is 'park'
+  if (
+    exactParkById &&
+    lower !== 'arusha' &&
+    typeof exactParkById.lat === 'number' &&
+    typeof exactParkById.lng === 'number'
+  ) {
+    return {
+      key: exactParkById.id,
+      name: exactParkById.name,
+      lat: exactParkById.lat,
+      lng: exactParkById.lng,
+    }
   }
 
-  // 4. Fuzzy park match by name (preferring longest overlapping park name)
+  // 2. Exact ROUTE_POINTS key match (using live park coordinates if linked and non-hub)
+  const direct = ROUTE_POINTS[lower]
+  if (direct) {
+    const [lat, lng, label] = direct
+    return { key: lower, name: formatRoutePointName(lower, label), lat, lng }
+  }
+
+  // 3. Exact park match by display name
+  const exactParkByName = parks.find(
+    (p) =>
+      typeof p.lat === 'number' &&
+      typeof p.lng === 'number' &&
+      p.name.toLowerCase() === lower,
+  )
+  if (
+    exactParkByName &&
+    typeof exactParkByName.lat === 'number' &&
+    typeof exactParkByName.lng === 'number'
+  ) {
+    return {
+      key: exactParkByName.id,
+      name: exactParkByName.name,
+      lat: exactParkByName.lat,
+      lng: exactParkByName.lng,
+    }
+  }
+
+  // 4. Exact ROUTE_POINTS display label match
+  for (const [key, tuple] of Object.entries(ROUTE_POINTS)) {
+    const display = formatRoutePointName(key, tuple[2])
+    if (display.toLowerCase() === lower) {
+      return { key, name: display, lat: tuple[0], lng: tuple[1] }
+    }
+  }
+
+  // 5. Fuzzy park match by name (longest overlapping name wins)
   const matchingParks = parks
     .filter(
       (p) =>
@@ -303,89 +513,141 @@ function resolvePointKey(area: string, rawKey: string, parks: Destination[]): Ro
     .sort((a, b) => b.name.length - a.name.length)
   const fuzzyPark = matchingParks[0]
   if (fuzzyPark && typeof fuzzyPark.lat === 'number' && typeof fuzzyPark.lng === 'number') {
-    const { x, y } = projectReliefPoint(area, fuzzyPark.lat, fuzzyPark.lng)
-    return { x, y, name: fuzzyPark.name, key: fuzzyPark.id }
+    return { key: fuzzyPark.id, name: fuzzyPark.name, lat: fuzzyPark.lat, lng: fuzzyPark.lng }
   }
 
-  // 5. Substring match against ROUTE_POINTS display labels (longest label wins)
-  let bestDisplayMatch: { key: string; tuple: RoutePointTuple; display: string } | null = null
+  // 6. Substring match against ROUTE_POINTS display labels (longest label wins)
+  let bestDisplayMatch: RawPointMatch | null = null
   for (const [key, tuple] of Object.entries(ROUTE_POINTS)) {
     const display = formatRoutePointName(key, tuple[2])
     const displayLower = display.toLowerCase()
     if (lower.includes(displayLower) || displayLower.includes(lower)) {
-      if (!bestDisplayMatch || display.length > bestDisplayMatch.display.length) {
-        bestDisplayMatch = { key, tuple, display }
+      if (!bestDisplayMatch || display.length > bestDisplayMatch.name.length) {
+        bestDisplayMatch = { key, name: display, lat: tuple[0], lng: tuple[1] }
       }
     }
   }
-  if (bestDisplayMatch) {
-    const [lat, lng] = bestDisplayMatch.tuple
-    const { x, y } = projectReliefPoint(area, lat, lng)
-    return { x, y, name: bestDisplayMatch.display, key: bestDisplayMatch.key }
+  return bestDisplayMatch
+}
+
+/**
+ * Automatically selects the tightest local 3:2 relief map that cleanly fits every coordinate
+ * with safe edge padding, or returns 'africa' for dynamic Full-Africa auto-zoom vector rendering.
+ */
+export function pickBestReliefArea(coords: { lat: number; lng: number }[]): string {
+  if (coords.length === 0) return 'africa'
+
+  let bestArea: string | null = null
+  let bestSpan = Infinity
+
+  const PAD_X = 56
+  const PAD_Y = 56
+
+  for (const [area, bound] of Object.entries(RELIEF_BOUNDS)) {
+    let fitsAll = true
+    for (const c of coords) {
+      const { x, y } = projectReliefPoint(area, c.lat, c.lng)
+      if (x < PAD_X || x > 900 - PAD_X || y < PAD_Y || y > 600 - PAD_Y) {
+        fitsAll = false
+        break
+      }
+    }
+    if (!fitsAll) continue
+
+    const span = bound.east - bound.west
+    // Avoid overly zoomed-in tiny frames when only 1 point is selected unless it's a trek/island
+    const effectiveSpan = coords.length === 1 && span < 1.2 ? span + 20 : span
+    if (effectiveSpan < bestSpan) {
+      bestSpan = effectiveSpan
+      bestArea = area
+    }
   }
 
-  return null
+  return bestArea || 'africa'
+}
+
+function buildResolvedFromRaw(
+  requestedArea: string | undefined,
+  rawPoints: RawPointMatch[],
+  rawOrigin: RawPointMatch | null,
+): ResolvedRouteMap | null {
+  if (rawPoints.length === 0) return null
+
+  const allCoords = rawOrigin ? [rawOrigin, ...rawPoints] : rawPoints
+  let chosenArea = requestedArea?.trim().toLowerCase() || 'auto'
+
+  if (chosenArea === 'auto') {
+    chosenArea = pickBestReliefArea(allCoords)
+  } else if (chosenArea !== 'africa' && !RELIEF_BOUNDS[chosenArea]) {
+    chosenArea = pickBestReliefArea(allCoords)
+  } else if (chosenArea !== 'africa' && RELIEF_BOUNDS[chosenArea]) {
+    // Safety net: if a manually chosen relief box drops any stop completely off-canvas, fall back automatically
+    const offCanvas = allCoords.some((c) => {
+      const { x, y } = projectReliefPoint(chosenArea, c.lat, c.lng)
+      return x < -20 || x > 920 || y < -20 || y > 620
+    })
+    if (offCanvas) {
+      chosenArea = pickBestReliefArea(allCoords)
+    }
+  }
+
+  if (chosenArea === 'africa') {
+    return {
+      mode: 'vector',
+      area: 'africa',
+      areaLabel: 'East & Southern Africa (Auto-Fit)',
+      imageSrc: null,
+      origin: rawOrigin ? { ...rawOrigin, x: 0, y: 0 } : null,
+      points: rawPoints.map((p) => ({ ...p, x: 0, y: 0 })),
+    }
+  }
+
+  const projectPin = (raw: RawPointMatch): RoutePin => {
+    const { x, y } = projectReliefPoint(chosenArea, raw.lat, raw.lng)
+    return { ...raw, x, y }
+  }
+
+  return {
+    mode: 'relief',
+    area: chosenArea,
+    areaLabel: RELIEF_BOUNDS[chosenArea]?.label || chosenArea,
+    imageSrc: `/assets/maps/${chosenArea}.webp`,
+    origin: rawOrigin ? projectPin(rawOrigin) : null,
+    points: rawPoints.map(projectPin),
+  }
+}
+
+export function resolveRouteFromConfig(
+  config: { area?: string; points: string[]; start?: string },
+  parks: Destination[],
+): ResolvedRouteMap | null {
+  const rawPoints = config.points
+    .map((key) => resolvePointRaw(key, parks))
+    .filter((p): p is RawPointMatch => Boolean(p))
+  if (rawPoints.length === 0) return null
+  const rawOrigin = config.start ? resolvePointRaw(config.start, parks) : null
+  return buildResolvedFromRaw(config.area, rawPoints, rawOrigin)
 }
 
 export function resolveTripRouteMap(trip: Trip, parks: Destination[]): ResolvedRouteMap | null {
-  // Priority 1: Admin custom override saved in Studio
-  if (
-    trip.routeMap &&
-    RELIEF_BOUNDS[trip.routeMap.area] &&
-    Array.isArray(trip.routeMap.points) &&
-    trip.routeMap.points.length > 0
-  ) {
-    const area = trip.routeMap.area
-    const points = trip.routeMap.points
-      .map((key) => resolvePointKey(area, key, parks))
-      .filter((p): p is RoutePin => Boolean(p))
-    if (points.length > 0) {
-      const origin = trip.routeMap.start ? resolvePointKey(area, trip.routeMap.start, parks) : null
-      return {
-        area,
-        imageSrc: `/assets/maps/${area}.webp`,
-        origin,
-        points,
-      }
-    }
+  // Priority 1: Admin custom routeMap saved in PostgreSQL
+  if (trip.routeMap && Array.isArray(trip.routeMap.points) && trip.routeMap.points.length > 0) {
+    const resolved = resolveRouteFromConfig(trip.routeMap, parks)
+    if (resolved) return resolved
   }
 
-  // Priority 2: Built-in verified route map for all 51 safaris
+  // Priority 2: Built-in verified route map for seeded safaris
   const builtIn = SAFARI_ROUTES[trip.id.toUpperCase()]
   if (builtIn) {
     const [area, sequence, start] = builtIn
-    if (RELIEF_BOUNDS[area]) {
-      const keys = sequence.trim().split(/\s+/).filter(Boolean)
-      const points = keys
-        .map((key) => resolvePointKey(area, key, parks))
-        .filter((p): p is RoutePin => Boolean(p))
-      if (points.length > 0) {
-        const origin = start ? resolvePointKey(area, start, parks) : null
-        return {
-          area,
-          imageSrc: `/assets/maps/${area}.webp`,
-          origin,
-          points,
-        }
-      }
-    }
+    const keys = sequence.trim().split(/\s+/).filter(Boolean)
+    const resolved = resolveRouteFromConfig({ area, points: keys, start }, parks)
+    if (resolved) return resolved
   }
 
-  // Priority 3: Automatic fallback for newly created safaris using trip.country + trip.stops
-  const fallbackArea = COUNTRY_DEFAULT_AREA[trip.country] || 'east'
+  // Priority 3: Automatic fit from trip.stops for newly created safaris
   const stops = Array.isArray(trip.stops) ? trip.stops : []
-  const points = stops
-    .map((stop) => resolvePointKey(fallbackArea, stop, parks))
-    .filter((p): p is RoutePin => Boolean(p))
-
-  if (points.length === 0) return null
-
-  return {
-    area: fallbackArea,
-    imageSrc: `/assets/maps/${fallbackArea}.webp`,
-    origin: null,
-    points,
-  }
+  return resolveRouteFromConfig({ area: 'auto', points: stops }, parks)
 }
 
 export function getRouteTransferNote(

@@ -1,18 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createHubItem } from '@/lib/store'
-import { isSafeMediaUrl } from '@/lib/storeDefaults'
+import { parsePic } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
-import type { PicRef } from '@/lib/types'
-
-function parsePic(value: unknown): PicRef | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (/^\d+$/.test(trimmed)) return Number(trimmed)
-    if (isSafeMediaUrl(trimmed)) return trimmed
-  }
-  return undefined
-}
 
 export async function POST(req: Request) {
   const denied = await requireStudioApiAuth()
@@ -26,7 +15,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Name is required.' }, { status: 400 })
     }
 
-    const created = createHubItem(kind, {
+    const created = await createHubItem(kind, {
       name,
       region: typeof body.region === 'string' ? body.region.trim() : 'East Africa',
       summary: typeof body.summary === 'string' ? body.summary.trim() : '',

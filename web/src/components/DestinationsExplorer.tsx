@@ -3,27 +3,15 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CalendarBlank, MagnifyingGlass, MapPin } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import {
+  getCountryFlagSrc,
+  getCountryName,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import { assetPath } from '@/lib/format'
 import type { Destination } from '@/lib/types'
 import { AfricaIcon } from './AfricaIcon'
 import { CustomSelect } from './CustomSelect'
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
 
 interface DestinationsExplorerProps {
   countries: Destination[]
@@ -31,13 +19,12 @@ interface DestinationsExplorerProps {
 }
 
 export function DestinationsExplorer({ countries, parks }: DestinationsExplorerProps) {
-  const orderedCountries = useMemo(() => {
-    const rank = (id: string) => {
-      const idx = COUNTRY_ORDER.indexOf(id as (typeof COUNTRY_ORDER)[number])
-      return idx === -1 ? 99 : idx
-    }
-    return [...countries].sort((a, b) => rank(a.id) - rank(b.id))
-  }, [countries])
+  const orderedCountries = useMemo(() => sortCountriesByPriority(countries), [countries])
+
+  const countryById = useMemo(
+    () => new Map(orderedCountries.map((c) => [c.id, c])),
+    [orderedCountries],
+  )
 
   const [parkCountry, setParkCountry] = useState<string>('all')
   const [parkQuery, setParkQuery] = useState<string>('')
@@ -47,7 +34,7 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
     return parks.filter((p) => {
       if (parkCountry !== 'all' && p.country !== parkCountry) return false
       if (q) {
-        const hay = `${p.name} ${p.region} ${COUNTRY_NAMES[p.country] || p.country} ${p.summary}`.toLowerCase()
+        const hay = `${p.name} ${p.region} ${getCountryName(p.country)} ${p.summary}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
@@ -74,7 +61,8 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
                 All {parks.length} Mapped Reserves
               </h1>
               <span className="tabular-nums text-[12.5px] font-light text-[#867E74]">
-                {filteredParks.length} shown · 6 countries
+                {filteredParks.length} shown · {orderedCountries.length}{' '}
+                {orderedCountries.length === 1 ? 'country' : 'countries'}
               </span>
             </div>
 
@@ -101,11 +89,11 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
                 onChange={setParkCountry}
                 className="w-full sm:w-[190px]"
                 options={[
-                  { value: 'all', label: 'All 6 countries' },
+                  { value: 'all', label: `All ${orderedCountries.length} countries` },
                   ...orderedCountries.map((c) => ({
                     value: c.id,
                     label: c.name,
-                    flagSrc: getFlagSrc(c.id),
+                    flagSrc: getCountryFlagSrc(c.id, c.flag),
                   })),
                 ]}
               />
@@ -154,7 +142,7 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
             {orderedCountries.map((country) => {
               const countryParks = parksByCountry.get(country.id)
               if (!countryParks || countryParks.length === 0) return null
-              const countryFlag = getFlagSrc(country.id)
+              const countryFlag = getCountryFlagSrc(country.id, country.flag)
 
               return (
                 <div key={country.id}>
@@ -206,7 +194,7 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
 
                   <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {countryParks.map((park) => {
-                      const flagSrc = getFlagSrc(park.country)
+                      const flagSrc = getCountryFlagSrc(park.country, countryById.get(park.country)?.flag)
                       return (
                         <article
                           key={park.id}
@@ -239,7 +227,7 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
                                     />
                                   ) : null}
                                   <span className="truncate">
-                                    {COUNTRY_NAMES[park.country] || park.country} · {park.region}
+                                    {getCountryName(park.country)} · {park.region}
                                   </span>
                                 </Link>
                                 <Link
@@ -268,7 +256,7 @@ export function DestinationsExplorer({ countries, parks }: DestinationsExplorerP
                               href={`/destinations/${park.country}`}
                               className="tactile inline-flex items-center gap-1 whitespace-nowrap text-[#262421] hover:text-[#B87352]"
                             >
-                              <span>{COUNTRY_NAMES[park.country] || park.country}</span>
+                              <span>{getCountryName(park.country)}</span>
                               <ArrowRight size={12} />
                             </Link>
                           </div>

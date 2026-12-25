@@ -15,6 +15,8 @@ import type { HubItem, MediaAssetItem, PicRef, Trip } from '@/lib/types'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl, STUDIO_INPUT_CLASS, STUDIO_TEXTAREA_CLASS } from './studioHelpers'
 import { type PhotoChoice, StudioPhotoPicker } from './StudioPhotoPicker'
+import { StudioTripPicker } from './StudioTripPicker'
+import { StudioUnsavedBadge } from './StudioUnsavedBar'
 
 interface StudioHubsProps {
   experiences: HubItem[]
@@ -51,7 +53,7 @@ export function StudioHubs({
   const [pic, setPic] = useState<PicRef>(72)
   const [summary, setSummary] = useState('')
   const [notes, setNotes] = useState('')
-  const [linkedTripsText, setLinkedTripsText] = useState('')
+  const [linkedTrips, setLinkedTrips] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
@@ -73,6 +75,21 @@ export function StudioHubs({
     )
   }, [source, query])
 
+  const isDirty = useMemo(() => {
+    if (!drawerOpen) return false
+    if (editing) {
+      return (
+        name !== editing.name ||
+        region !== editing.region ||
+        String(pic) !== String(editing.pic) ||
+        summary !== editing.summary ||
+        notes !== (editing.notes || '') ||
+        JSON.stringify(linkedTrips) !== JSON.stringify(editing.linkedTrips)
+      )
+    }
+    return Boolean(name.trim() || summary.trim() || notes.trim() || linkedTrips.length > 0)
+  }, [drawerOpen, editing, name, region, pic, summary, notes, linkedTrips])
+
   const openCreate = () => {
     setEditing(null)
     setName('')
@@ -80,7 +97,7 @@ export function StudioHubs({
     setPic(72)
     setSummary('')
     setNotes('')
-    setLinkedTripsText('')
+    setLinkedTrips([])
     setDrawerOpen(true)
   }
 
@@ -91,7 +108,7 @@ export function StudioHubs({
     setPic(item.pic)
     setSummary(item.summary)
     setNotes(item.notes || '')
-    setLinkedTripsText(item.linkedTrips.join(', '))
+    setLinkedTrips([...item.linkedTrips])
     setDrawerOpen(true)
   }
 
@@ -99,10 +116,6 @@ export function StudioHubs({
     e.preventDefault()
     if (name.trim().length < 2) return
     setSaving(true)
-    const linkedTrips = linkedTripsText
-      .split(/[,\s]+/)
-      .map((s) => s.trim().toUpperCase())
-      .filter(Boolean)
 
     try {
       if (editing) {
@@ -190,7 +203,7 @@ export function StudioHubs({
                 : 'font-light text-[#5E5850]'
             }`}
           >
-            Stays <span className="ml-1 tabular-nums text-[11.5px] text-[#867E74]">({stays.length})</span>
+            Stays &amp; Hotels <span className="ml-1 tabular-nums text-[11.5px] text-[#867E74]">({stays.length})</span>
           </button>
         </div>
 
@@ -205,7 +218,9 @@ export function StudioHubs({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={tab === 'experiences' ? 'Search experiences...' : 'Search stays...'}
+              placeholder={
+                tab === 'experiences' ? 'Search experiences...' : 'Search stays, lodges & hotels...'
+              }
               className="h-9 w-full rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC]/55 pr-8 pl-8.5 text-[13px] font-light text-[#262421] placeholder-[#867E74] outline-none focus:border-[#B87352] focus:bg-[#FCFBF8]"
             />
             {query && (
@@ -225,11 +240,14 @@ export function StudioHubs({
             className="tactile inline-flex h-9 items-center gap-1.5 rounded-[3px] bg-[#B87352] px-3.5 text-[12.5px] text-white hover:bg-[#9F5F41]"
           >
             <Plus size={14} />
-            <span>Add {tab === 'experiences' ? 'experience' : 'stay'}</span>
+            <span>Add {tab === 'experiences' ? 'experience' : 'stay / hotel'}</span>
           </button>
 
           <a
-            href={liveSiteUrl(storefrontHref, '/experiences')}
+            href={liveSiteUrl(
+              storefrontHref,
+              tab === 'stays' ? '/experiences?tab=stays' : '/experiences',
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="tactile inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 text-[12.5px] text-[#262421] hover:border-[#B87352]"
@@ -359,11 +377,16 @@ export function StudioHubs({
           <div className="flex items-center justify-between border-b border-[rgba(43,41,38,0.12)] px-6 py-5">
             <div>
               <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8C4E31]">
-                {tab === 'experiences' ? 'Safari Experience' : 'Camp & Stay Style'}
+                {tab === 'experiences' ? 'Safari Experience' : 'Stay, Lodge or Hotel'}
               </span>
-              <h2 className="font-editorial text-[26px] font-light text-[#262421]">
-                {editing ? `Edit ${editing.name}` : `Add ${tab === 'experiences' ? 'Experience' : 'Stay'}`}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-editorial text-[26px] font-light text-[#262421]">
+                  {editing
+                    ? `Edit ${editing.name}`
+                    : `Add ${tab === 'experiences' ? 'Experience' : 'Stay / Hotel'}`}
+                </h2>
+                <StudioUnsavedBadge dirty={isDirty} />
+              </div>
             </div>
             <button
               type="button"
@@ -388,11 +411,12 @@ export function StudioHubs({
 
             <div>
               <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                Region / Tag
+                {tab === 'experiences' ? 'Region / Tag' : 'Region / Location'}
               </label>
               <input
                 type="text"
                 value={region}
+                placeholder={tab === 'stays' ? 'e.g. Tanzania · Central Serengeti' : 'e.g. Wildlife'}
                 onChange={(e) => setRegion(e.target.value)}
                 className={STUDIO_INPUT_CLASS}
               />
@@ -428,35 +452,45 @@ export function StudioHubs({
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                Linked Safari Codes (comma-separated, e.g. T22, T23)
-              </label>
-              <input
-                type="text"
-                value={linkedTripsText}
-                onChange={(e) => setLinkedTripsText(e.target.value)}
-                className={STUDIO_INPUT_CLASS}
-              />
-            </div>
+            <StudioTripPicker
+              mode="multi"
+              label="Linked Safaris"
+              trips={trips}
+              values={linkedTrips}
+              emptyMessage="No safaris linked yet."
+              placeholder="Search and add linked safaris…"
+              onChange={setLinkedTrips}
+            />
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-[rgba(43,41,38,0.12)] bg-[#F4F1EC] px-6 py-4">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              className="tactile rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-4 py-2 text-[13px] text-[#5E5850]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="tactile inline-flex items-center gap-1.5 rounded-[3px] bg-[#B87352] px-5 py-2 text-[13px] text-white hover:bg-[#9F5F41] disabled:opacity-60"
-            >
-              <FloppyDisk size={15} />
-              <span>{saving ? 'Saving...' : 'Save live'}</span>
-            </button>
+            {isDirty || !editing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#9F5F41] disabled:opacity-60"
+                >
+                  <FloppyDisk size={15} />
+                  <span>{saving ? 'Saving...' : 'Save live'}</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="tactile rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-4 py-2 text-[13px] font-medium text-[#46403A] hover:text-[#1F1D1A]"
+              >
+                Close
+              </button>
+            )}
           </div>
         </form>
       </div>

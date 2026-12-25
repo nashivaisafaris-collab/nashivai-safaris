@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Crosshair,
   Eye,
   ListBullets,
   MagnifyingGlass,
@@ -19,8 +20,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import {
-  COUNTRY_ISO,
-  COUNTRY_NAMES,
+  computeCountryViewBox,
   formatCoords,
   loadAfricaMap,
   projectPoint,
@@ -32,6 +32,12 @@ import {
   type AfricaMapData,
   type ScreenBox,
 } from '@/lib/africaMap'
+import {
+  getCountryFlagSrc,
+  getCountryIso,
+  getCountryName,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
 import type { Destination, Trip } from '@/lib/types'
 import { AfricaIcon } from './AfricaIcon'
@@ -86,22 +92,6 @@ interface LabelRenderItem {
   kind: 'ocean' | 'country'
 }
 
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-const COUNTRY_SLUGS = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const ACTIVE_ISO = new Set(Object.values(COUNTRY_ISO))
-const ISO_TO_COUNTRY: Record<string, string> = Object.fromEntries(
-  Object.entries(COUNTRY_ISO).map(([slug, iso]) => [iso, slug]),
-)
-
 const FALLBACK_BOX: ScreenBox = [-1950, -1350, 7200, 9450]
 const DRAG_THRESHOLD_PX = 5
 
@@ -137,13 +127,15 @@ function fitK(box: ScreenBox, W: number, H: number, pad = 44): number {
 }
 
 interface AfricaAtlasClientProps {
+  countries?: Destination[]
   parks: Destination[]
   trips: Trip[]
 }
 
-export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
+export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClientProps) {
   const searchParams = useSearchParams()
   const {
+    catalogue,
     openQuickPeek,
     plannedParkIds,
     plannedParks,
@@ -151,13 +143,38 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
     togglePlannedPark,
   } = useWorkspace()
 
+  const orderedCountries = useMemo(
+    () => sortCountriesByPriority(countries ?? catalogue.countries),
+    [countries, catalogue.countries],
+  )
+  const countryById = useMemo(
+    () => new Map(orderedCountries.map((c) => [c.id, c])),
+    [orderedCountries],
+  )
+  const activeIsoSet = useMemo(() => {
+    const set = new Set<string>()
+    for (const c of orderedCountries) {
+      const iso = getCountryIso(c.id)
+      if (iso) set.add(iso)
+    }
+    return set
+  }, [orderedCountries])
+  const isoToCountry = useMemo(() => {
+    const map: Record<string, string> = {}
+    for (const c of orderedCountries) {
+      const iso = getCountryIso(c.id)
+      if (iso) map[iso] = c.id
+    }
+    return map
+  }, [orderedCountries])
+
   const initialParkParam = searchParams.get('park') || searchParams.get('place') || ''
   const initialCountryParam = searchParams.get('country') || ''
 
   const [mapData, setMapData] = useState<AfricaMapData | null>(null)
   const [mapError, setMapError] = useState('')
   const [countryFilter, setCountryFilter] = useState<string>(
-    initialCountryParam && COUNTRY_NAMES[initialCountryParam] ? initialCountryParam : 'all',
+    initialCountryParam && countryById.has(initialCountryParam) ? initialCountryParam : 'all',
   )
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string>(() => {
@@ -287,7 +304,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       if (countryFilter !== 'all' && p.country !== countryFilter) return false
       if (q) {
         const hay =
-          `${p.name} ${p.region} ${p.country} ${COUNTRY_NAMES[p.country] || ''} ${p.summary}`.toLowerCase()
+          `${p.name} ${p.region} ${p.country} ${getCountryName(p.country)} ${p.summary}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
@@ -331,7 +348,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       const k0 = fitK(allParksBox, W, H, pad)
       const kFull = mapData ? fitK(mapData.view, W, H, 28) : k0 * 0.6
       const kMin = Math.min(kFull * 0.82, k0 * 0.55)
-      const kMax = k0 * 48
+      const kMax = Math.max(k0 * 120, isMobileRef.current ? 11.5 : 10)
       return { k0, kMin, kMax }
     },
     [allParksBox, mapData],
@@ -467,7 +484,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       const { W, H } = stageSizeRef.current
       if (!pt || W < 10 || H < 10) return
 
-      const { k0 } = getZoomBounds(W, H)
+      const { k0, kMax } = getZoomBounds(W, H)
       let nearest = Infinity
       for (const other of projectedParks) {
         if (other.park.id === park.id) continue
@@ -476,11 +493,12 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
         if (d > 0 && d < nearest) nearest = d
       }
 
+      const sepPx = isMobileRef.current ? 56 : 46
       const desiredK = Math.max(
         k0 * 4.2,
         Math.min(
-          k0 * 16,
-          nearest < Infinity ? (isMobileRef.current ? 52 : 40) / Math.max(nearest, 8) : k0 * 6,
+          kMax,
+          nearest < Infinity ? sepPx / Math.max(nearest, 4) : k0 * 6,
         ),
       )
 
@@ -516,7 +534,17 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       }
 
       const countryPoints = projectedParks.filter((item) => item.park.country === cid)
-      if (countryPoints.length === 0) return
+      if (countryPoints.length === 0) {
+        const iso = getCountryIso(cid)
+        const vb = iso ? computeCountryViewBox(mapData, iso) : null
+        if (!vb) return
+        const pad = isMobileRef.current ? 44 : 64
+        const box: ScreenBox = [vb.cx - vb.width / 2, vb.cy - vb.width / 2, vb.width, vb.width]
+        flyTo(vb.cx, vb.cy, fitK(box, W, H, pad), {
+          instant: opts?.instant,
+        })
+        return
+      }
       const box = boxOf(countryPoints)
       const pad = isMobileRef.current ? 54 : 74
       flyTo(box[0] + box[2] / 2, box[1] + box[3] / 2, fitK(box, W, H, pad), {
@@ -585,14 +613,14 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       const match = parks.find((p) => p.id === initialParkParam)
       if (match) {
         const nextCountry =
-          initialCountryParam && COUNTRY_NAMES[initialCountryParam] ? initialCountryParam : 'all'
+          initialCountryParam && countryById.has(initialCountryParam) ? initialCountryParam : 'all'
         setCountryFilter(nextCountry)
         focusPark(match, { instant: isFirstLoad })
         return
       }
     }
 
-    if (initialCountryParam && COUNTRY_NAMES[initialCountryParam]) {
+    if (initialCountryParam && countryById.has(initialCountryParam)) {
       selectCountry(initialCountryParam, { instant: isFirstLoad })
       return
     }
@@ -608,6 +636,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
     )
   }, [
     allParksBox,
+    countryById,
     flyTo,
     focusPark,
     initialCountryParam,
@@ -818,13 +847,50 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       const { W, H } = stageSizeRef.current
       if (W < 10 || H < 10 || members.length === 0) return
       setSelectedId('')
-      const worldPoints = members.map((m) => ({ x: m.wx, y: m.wy }))
-      const box = boxOf(worldPoints)
-      const pad = isMobileRef.current ? 64 : 84
-      const targetK = Math.max(camRef.current.k * 2.2, fitK(box, W, H, pad))
-      flyTo(box[0] + box[2] / 2, box[1] + box[3] / 2, targetK)
+
+      const { kMax } = getZoomBounds(W, H)
+      let minX = Infinity
+      let maxX = -Infinity
+      let minY = Infinity
+      let maxY = -Infinity
+      for (const m of members) {
+        if (m.wx < minX) minX = m.wx
+        if (m.wx > maxX) maxX = m.wx
+        if (m.wy < minY) minY = m.wy
+        if (m.wy > maxY) maxY = m.wy
+      }
+
+      const cx = (minX + maxX) / 2
+      const cy = (minY + maxY) / 2
+      const spanX = maxX - minX
+      const spanY = maxY - minY
+      const pad = isMobileRef.current ? 72 : 108
+      const availW = Math.max(80, W - pad * 2)
+      const availH = Math.max(80, H - pad * 2)
+      const fitMembersK =
+        spanX > 1e-3 || spanY > 1e-3
+          ? Math.min(
+              spanX > 1e-3 ? availW / spanX : Infinity,
+              spanY > 1e-3 ? availH / spanY : Infinity,
+            )
+          : kMax
+
+      let minPairDist = Infinity
+      for (let i = 0; i < members.length; i++) {
+        for (let j = i + 1; j < members.length; j++) {
+          const d = Math.hypot(members[i].wx - members[j].wx, members[i].wy - members[j].wy)
+          if (d > 1e-3 && d < minPairDist) minPairDist = d
+        }
+      }
+
+      const targetSepPx = isMobileRef.current ? 64 : 54
+      const sepK = minPairDist < Infinity ? targetSepPx / minPairDist : kMax
+      const idealK = Math.min(fitMembersK, sepK)
+      const targetK = Math.min(kMax, Math.max(camRef.current.k * 2.2, idealK))
+
+      flyTo(cx, cy, targetK)
     },
-    [flyTo],
+    [flyTo, getZoomBounds],
   )
 
   // Memoize SVG geography so pan/zoom only updates SVG viewBox
@@ -844,8 +910,8 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
 
         <g>
           {mapData.countries.map((c) => {
-            const isSafari = ACTIVE_ISO.has(c.code)
-            const slug = ISO_TO_COUNTRY[c.code]
+            const isSafari = activeIsoSet.has(c.code)
+            const slug = isoToCountry[c.code]
             const isFocused = Boolean(
               slug && (countryFilter === slug || selectedCountrySlug === slug),
             )
@@ -905,7 +971,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
         </g>
       </>
     )
-  }, [countryFilter, hoveredCountry, mapData, selectCountry, selectedCountrySlug])
+  }, [activeIsoSet, countryFilter, hoveredCountry, isoToCountry, mapData, selectCountry, selectedCountrySlug])
 
   // Dynamic screen-space clustering + collision-free labels
   const overlay = useMemo(() => {
@@ -918,15 +984,15 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
     if (!mapData || W < 10 || H < 10) return empty
 
     const { cx, cy, k } = camera
-    const { k0 } = getZoomBounds(W, H)
+    const { k0, kMax } = getZoomBounds(W, H)
     const toScreen = (wx: number, wy: number): [number, number] => [
       (wx - cx) * k + W / 2,
       (wy - cy) * k + H / 2,
     ]
 
     const placed: ScreenBox[] = [
-      // Top-left zoom & reset controls stack
-      [8, 8, 52, 128],
+      // Top-left zoom, focus & reset controls stack
+      [8, 8, 52, 186],
     ]
 
     if (isMobile) {
@@ -959,7 +1025,10 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
     const selectedPin = shown.find((g) => g.park.id === selectedId) || null
     const others = selectedPin ? shown.filter((g) => g !== selectedPin) : shown
 
-    const groups = smCluster(others, isMobile ? 40 : 30, isMobile ? 42 : 0)
+    const atDeepZoom = k >= kMax * 0.88
+    const groups = atDeepZoom
+      ? others.map((pin) => [pin])
+      : smCluster(others, isMobile ? 40 : 30, isMobile ? 42 : 0)
     if (selectedPin) groups.unshift([selectedPin])
 
     const clusters: ClusterRenderItem[] = []
@@ -967,9 +1036,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
 
     for (const group of groups) {
       if (group.length === 1) {
-        const pin = group[0]
-        singlePins.push(pin)
-        placed.push([pin.x - 9, pin.y - 9, 18, 18])
+        singlePins.push(group[0])
       } else {
         const [gx, gy] = smCentre(group)
         const size = Math.min(42, (isMobile ? 32 : 28) + Math.round(group.length * 1.1))
@@ -987,6 +1054,25 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
           members: group,
         })
       }
+    }
+
+    if (atDeepZoom && singlePins.length > 1) {
+      const overlapGroups = smCluster(singlePins, 22, 0)
+      for (const og of overlapGroups) {
+        if (og.length < 2) continue
+        const [gx, gy] = smCentre(og)
+        const sorted = [...og].sort((a, b) => a.park.id.localeCompare(b.park.id))
+        const spreadR = Math.max(18, sorted.length * 6)
+        sorted.forEach((pin, idx) => {
+          const angle = (2 * Math.PI * idx) / sorted.length - Math.PI / 2
+          pin.x = gx + Math.cos(angle) * spreadR
+          pin.y = gy + Math.sin(angle) * spreadR
+        })
+      }
+    }
+
+    for (const pin of singlePins) {
+      placed.push([pin.x - 9, pin.y - 9, 18, 18])
     }
 
     // Place collision-free reserve name labels (selected & flagship reserves first)
@@ -1083,13 +1169,13 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
     const africanCountries = mapData.countries
       .filter((c) => c.africa)
       .sort((a, b) => {
-        const aOp = ACTIVE_ISO.has(a.code) ? 1 : 0
-        const bOp = ACTIVE_ISO.has(b.code) ? 1 : 0
+        const aOp = activeIsoSet.has(a.code) ? 1 : 0
+        const bOp = activeIsoSet.has(b.code) ? 1 : 0
         return bOp - aOp || a.rank - b.rank
       })
 
     for (const c of africanCountries) {
-      const isOp = ACTIVE_ISO.has(c.code)
+      const isOp = activeIsoSet.has(c.code)
       if (!isOp && (k < k0 * 1.35 || c.rank > level)) continue
 
       const [lx0, ly0] = toScreen(c.label[0], c.label[1])
@@ -1117,6 +1203,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
 
     return { clusters, singles, labels }
   }, [
+    activeIsoSet,
     camera,
     getZoomBounds,
     hoveredId,
@@ -1129,6 +1216,23 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
     stageSize,
     visibleProjectedParks,
   ])
+
+  const zoomMultiplierLabel = useMemo(() => {
+    if (stageSize.W < 10 || stageSize.H < 10) return '1×'
+    const { k0 } = getZoomBounds(stageSize.W, stageSize.H)
+    const mult = Math.max(0.5, camera.k / Math.max(1e-6, k0))
+    return mult >= 10 ? `${Math.round(mult)}×` : `${Number(mult.toFixed(1))}×`
+  }, [camera.k, getZoomBounds, stageSize.H, stageSize.W])
+
+  const canFocusActive = Boolean(selectedPark || countryFilter !== 'all')
+
+  const focusActiveTarget = useCallback(() => {
+    if (selectedPark) {
+      focusPark(selectedPark)
+    } else if (countryFilter !== 'all') {
+      selectCountry(countryFilter, { keepSelected: true })
+    }
+  }, [countryFilter, focusPark, selectCountry, selectedPark])
 
   const svgViewBox = useMemo(() => {
     const W = Math.max(1, stageSize.W || 800)
@@ -1206,7 +1310,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
                     ) : null}
                   </div>
                   <span className="mt-0.5 block truncate text-[11.5px] font-light text-[#867E74]">
-                    {COUNTRY_NAMES[park.country] || park.country} · {park.region}
+                    {getCountryName(park.country)} · {park.region}
                   </span>
                 </div>
                 <span
@@ -1228,8 +1332,11 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
 
   const renderDesktopDossierContent = () => {
     if (!selectedPark) {
-      const activeCountryName = countryFilter !== 'all' ? COUNTRY_NAMES[countryFilter] : null
-      const activeCountryFlag = countryFilter !== 'all' ? FLAG_CODE[countryFilter] : null
+      const activeCountryName = countryFilter !== 'all' ? getCountryName(countryFilter) : null
+      const activeCountryFlagSrc =
+        countryFilter !== 'all'
+          ? getCountryFlagSrc(countryFilter, countryById.get(countryFilter)?.flag)
+          : null
       const activeCount = countryFilter !== 'all' ? countryCountMap[countryFilter] || 0 : parks.length
 
       return (
@@ -1237,9 +1344,9 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="inline-flex items-center gap-1.5 text-[11.5px] font-medium tracking-[0.04em] text-[#B87352]">
-                {activeCountryFlag ? (
+                {activeCountryFlagSrc ? (
                   <img
-                    src={`/assets/${activeCountryFlag}.svg`}
+                    src={activeCountryFlagSrc}
                     alt=""
                     className="h-3.5 w-5 rounded-[2px] border border-black/15 object-cover"
                   />
@@ -1278,14 +1385,14 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
             ) : null}
 
             <div className="mt-5 grid grid-cols-2 gap-2">
-              {COUNTRY_SLUGS.map((slug) => {
-                const flag = FLAG_CODE[slug]
-                const active = countryFilter === slug
+              {orderedCountries.map((c) => {
+                const flagSrc = getCountryFlagSrc(c.id, c.flag)
+                const active = countryFilter === c.id
                 return (
                   <button
-                    key={slug}
+                    key={c.id}
                     type="button"
-                    onClick={() => selectCountry(slug)}
+                    onClick={() => selectCountry(c.id)}
                     className={`tactile flex items-center justify-between gap-2 whitespace-nowrap rounded-[4px] border px-3 py-2.5 text-left text-[12.5px] font-normal ${
                       active
                         ? 'border-[#B87352] bg-[#EAE4DA] text-[#262421]'
@@ -1293,17 +1400,17 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      {flag ? (
+                      {flagSrc ? (
                         <img
-                          src={`/assets/${flag}.svg`}
+                          src={flagSrc}
                           alt=""
                           className="h-3.5 w-5 shrink-0 rounded-[2px] border border-black/15 object-cover"
                         />
                       ) : null}
-                      <span className="truncate">{COUNTRY_NAMES[slug]}</span>
+                      <span className="truncate">{c.name}</span>
                     </span>
                     <span className="shrink-0 tabular-nums text-[11.5px] text-[#867E74]">
-                      {countryCountMap[slug] || 0}
+                      {countryCountMap[c.id] || 0}
                     </span>
                   </button>
                 )
@@ -1371,8 +1478,11 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
       )
     }
 
-    const parkFlag = FLAG_CODE[selectedPark.country]
-    const countryTitle = COUNTRY_NAMES[selectedPark.country] || selectedPark.country
+    const parkFlagSrc = getCountryFlagSrc(
+      selectedPark.country,
+      countryById.get(selectedPark.country)?.flag,
+    )
+    const countryTitle = getCountryName(selectedPark.country)
     const planned = isParkPlanned(selectedPark.id)
     const visitCount = directTrips.length
 
@@ -1392,9 +1502,9 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1D1C19]/55 via-transparent to-[#1D1C19]/25"
             />
             <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1D1C19]/82 px-2.5 py-1 text-[11px] font-normal text-[#FCFBF8] backdrop-blur-sm">
-              {parkFlag ? (
+              {parkFlagSrc ? (
                 <img
-                  src={`/assets/${parkFlag}.svg`}
+                  src={parkFlagSrc}
                   alt=""
                   className="h-3 w-4 rounded-[2px] border border-white/20 object-cover"
                 />
@@ -1414,9 +1524,9 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
           <div className="p-5">
             <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#867E74]">
               <span className="flex min-w-0 items-center gap-1.5 truncate font-light">
-                {parkFlag ? (
+                {parkFlagSrc ? (
                   <img
-                    src={`/assets/${parkFlag}.svg`}
+                    src={parkFlagSrc}
                     alt=""
                     className="h-3 w-4 shrink-0 rounded-[2px] border border-black/15 object-cover"
                   />
@@ -1552,8 +1662,11 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
 
   const renderMobileFloatingCard = () => {
     if (!selectedPark) return null
-    const parkFlag = FLAG_CODE[selectedPark.country]
-    const countryTitle = COUNTRY_NAMES[selectedPark.country] || selectedPark.country
+    const parkFlagSrc = getCountryFlagSrc(
+      selectedPark.country,
+      countryById.get(selectedPark.country)?.flag,
+    )
+    const countryTitle = getCountryName(selectedPark.country)
     const planned = isParkPlanned(selectedPark.id)
     const visitCount = directTrips.length
     const topTrip = linkedTrips[0] || null
@@ -1574,9 +1687,9 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-[11px] font-light text-[#867E74]">
-              {parkFlag ? (
+              {parkFlagSrc ? (
                 <img
-                  src={`/assets/${parkFlag}.svg`}
+                  src={parkFlagSrc}
                   alt=""
                   className="h-3 w-4 shrink-0 rounded-[2px] border border-black/15 object-cover"
                 />
@@ -1772,34 +1885,34 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
                 </span>
               </button>
 
-              {COUNTRY_SLUGS.map((slug) => {
-                const active = countryFilter === slug
-                const flag = FLAG_CODE[slug]
+              {orderedCountries.map((c) => {
+                const active = countryFilter === c.id
+                const flagSrc = getCountryFlagSrc(c.id, c.flag)
                 return (
                   <button
-                    key={slug}
+                    key={c.id}
                     type="button"
-                    onClick={() => selectCountry(slug)}
+                    onClick={() => selectCountry(c.id)}
                     className={`tactile inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] ${
                       active
                         ? 'border-[#B87352] bg-[#B87352] font-normal text-white'
                         : 'border-[rgba(43,41,38,0.14)] bg-[#F4F1EC] font-light text-[#5E5850] hover:border-[rgba(43,41,38,0.3)] hover:bg-[#EAE4DA] hover:text-[#262421]'
                     }`}
                   >
-                    {flag ? (
+                    {flagSrc ? (
                       <img
-                        src={`/assets/${flag}.svg`}
+                        src={flagSrc}
                         alt=""
                         className="h-3 w-4 shrink-0 rounded-[2px] border border-black/15 object-cover"
                       />
                     ) : null}
-                    <span>{COUNTRY_NAMES[slug]}</span>
+                    <span>{c.name}</span>
                     <span
                       className={`tabular-nums text-[11px] ${
                         active ? 'text-white/85' : 'text-[#867E74]'
                       }`}
                     >
-                      {countryCountMap[slug] || 0}
+                      {countryCountMap[c.id] || 0}
                     </span>
                   </button>
                 )
@@ -1909,38 +2022,70 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
                 isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
             >
-              {/* Top-Left Zoom & Reset Controls */}
+              {/* Top-Left Zoom, Focus Pin, Reset & Zoom Level Controls */}
               <div
                 data-map-ui="true"
-                className="absolute top-3.5 left-3.5 z-20 flex flex-col divide-y divide-[rgba(43,41,38,0.12)] overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8]/95 shadow-[0_6px_18px_rgba(29,28,25,0.08)] backdrop-blur-sm"
+                className="absolute top-3.5 left-3.5 z-20 flex flex-col gap-0.5 rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8]/95 p-1 shadow-[0_8px_24px_rgba(29,28,25,0.1)] backdrop-blur-sm"
               >
                 <button
                   type="button"
                   onClick={() => zoomStep(1.65)}
                   aria-label="Zoom in"
                   title="Zoom in"
-                  className="tactile flex h-9 w-9 items-center justify-center text-[#262421] hover:bg-[#F4F1EC] hover:text-[#B87352]"
+                  className="tactile flex h-8 w-8 items-center justify-center rounded-[4px] text-[#262421] hover:bg-[#EAE4DA] hover:text-[#B87352]"
                 >
-                  <MagnifyingGlassPlus size={16} weight="light" />
+                  <MagnifyingGlassPlus size={16} weight="regular" />
                 </button>
                 <button
                   type="button"
                   onClick={() => zoomStep(1 / 1.65)}
                   aria-label="Zoom out"
                   title="Zoom out"
-                  className="tactile flex h-9 w-9 items-center justify-center text-[#262421] hover:bg-[#F4F1EC] hover:text-[#B87352]"
+                  className="tactile flex h-8 w-8 items-center justify-center rounded-[4px] text-[#262421] hover:bg-[#EAE4DA] hover:text-[#B87352]"
                 >
-                  <MagnifyingGlassMinus size={16} weight="light" />
+                  <MagnifyingGlassMinus size={16} weight="regular" />
+                </button>
+
+                <div className="my-0.5 h-px bg-[rgba(43,41,38,0.12)]" />
+
+                <button
+                  type="button"
+                  disabled={!canFocusActive}
+                  onClick={focusActiveTarget}
+                  aria-label={
+                    selectedPark
+                      ? `Focus on ${selectedPark.name}`
+                      : countryFilter !== 'all'
+                        ? `Focus on ${getCountryName(countryFilter)}`
+                        : 'Select a reserve or country to focus'
+                  }
+                  title={
+                    selectedPark
+                      ? `Focus on ${selectedPark.name}`
+                      : countryFilter !== 'all'
+                        ? `Focus on ${getCountryName(countryFilter)}`
+                        : 'Select a reserve or country to focus'
+                  }
+                  className="tactile flex h-8 w-8 items-center justify-center rounded-[4px] text-[#B87352] hover:bg-[#EAE4DA] disabled:opacity-35"
+                >
+                  <Crosshair size={16} weight="regular" />
                 </button>
                 <button
                   type="button"
                   onClick={resetCamera}
                   aria-label="Reset map view"
-                  title="Show all of Africa"
-                  className="tactile flex h-9 w-9 items-center justify-center text-[#5E5850] hover:bg-[#F4F1EC] hover:text-[#B87352]"
+                  title="Reset Africa view"
+                  className="tactile flex h-8 w-8 items-center justify-center rounded-[4px] text-[#5E5850] hover:bg-[#EAE4DA] hover:text-[#262421]"
                 >
-                  <ArrowCounterClockwise size={15} weight="light" />
+                  <ArrowCounterClockwise size={15} weight="regular" />
                 </button>
+
+                <div
+                  aria-label={`Map zoom level ${zoomMultiplierLabel}`}
+                  className="pt-0.5 pb-0.5 text-center tabular-nums text-[10.5px] font-medium text-[#635B52]"
+                >
+                  {zoomMultiplierLabel}
+                </div>
               </div>
 
               {/* Map Cartography SVG */}
@@ -2038,7 +2183,7 @@ export function AfricaAtlasClient({ parks, trips }: AfricaAtlasClientProps) {
                             if (shouldIgnoreClick()) return
                             focusPark(pin.park)
                           }}
-                          aria-label={`${pin.park.name}, ${COUNTRY_NAMES[pin.park.country] || pin.park.country}`}
+                          aria-label={`${pin.park.name}, ${getCountryName(pin.park.country)}`}
                           aria-pressed={pin.selected}
                           style={{
                             transform: `translate(${pin.x.toFixed(1)}px, ${pin.y.toFixed(1)}px) translate(-50%, -50%)`,

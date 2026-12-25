@@ -1,13 +1,36 @@
 name: nashivai-safaris
 services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nashivai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nashivai}
+      POSTGRES_DB: ${POSTGRES_DB:-nashivai}
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - nashivai_pgdata:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nashivai} -d ${POSTGRES_DB:-nashivai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   web:
     build:
       context: .
     init: true
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       PORT: "5173"
       NASHIVAI_DATA_DIR: /app/.data
       NEXT_PUBLIC_SITE_URL: http://localhost:5173
+      DATABASE_URL: ${DATABASE_URL:-postgresql://nashivai:nashivai@db:5432/nashivai}
     ports:
       - "127.0.0.1:5173:5173"
     volumes:
@@ -17,6 +40,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 15s
+
 volumes:
   nashivai_data:
+  nashivai_pgdata:

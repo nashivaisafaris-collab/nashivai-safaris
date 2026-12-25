@@ -3,52 +3,9 @@
 import { useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CaretLeft, CaretRight } from '@phosphor-icons/react'
-import { assetPath, MONTH_SHORT } from '@/lib/format'
+import { getCountryFlagSrc, sortCountriesByPriority } from '@/lib/africanCountries'
+import { assetPath, getPeakWindowLabel } from '@/lib/format'
 import type { Destination, Trip } from '@/lib/types'
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
-
-function getPeakWindowLabel(country: Destination): string {
-  const months = country.months || []
-  let indices = months.map((m, i) => (m.tone === 'peak' ? i : -1)).filter((i) => i >= 0)
-  if (indices.length === 0) {
-    indices = months.map((m, i) => (m.tone === 'great' ? i : -1)).filter((i) => i >= 0)
-  }
-  if (indices.length === 0) return 'Year-round'
-
-  const ranges: [number, number][] = []
-  let start = indices[0]
-  let prev = indices[0]
-  for (let i = 1; i < indices.length; i++) {
-    if (indices[i] === prev + 1) {
-      prev = indices[i]
-    } else {
-      ranges.push([start, prev])
-      start = indices[i]
-      prev = indices[i]
-    }
-  }
-  ranges.push([start, prev])
-
-  return ranges
-    .slice(0, 2)
-    .map(([s, e]) => (s === e ? MONTH_SHORT[s] : `${MONTH_SHORT[s]} to ${MONTH_SHORT[e]}`))
-    .join(', ')
-}
 
 interface HomeCountryStripProps {
   countries: Destination[]
@@ -59,13 +16,7 @@ interface HomeCountryStripProps {
 export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripProps) {
   const trackRef = useRef<HTMLDivElement | null>(null)
 
-  const orderedCountries = useMemo(() => {
-    const rank = (id: string) => {
-      const idx = COUNTRY_ORDER.indexOf(id as (typeof COUNTRY_ORDER)[number])
-      return idx === -1 ? 99 : idx
-    }
-    return [...countries].sort((a, b) => rank(a.id) - rank(b.id))
-  }, [countries])
+  const orderedCountries = useMemo(() => sortCountriesByPriority(countries), [countries])
 
   const counts = useMemo(() => {
     const parkCounts: Record<string, number> = {}
@@ -91,14 +42,14 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
 
   return (
     <section
-      aria-label="Six safari countries"
+      aria-label="Safari countries"
       className="bg-[#F4F1EC] py-10 lg:py-12"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[580px]">
             <h2 className="font-editorial text-[32px] font-light leading-[1.08] text-[#262421] sm:text-[40px]">
-              Six countries, distinct landscapes
+              {orderedCountries.length} {orderedCountries.length === 1 ? 'country' : 'countries'}, distinct landscapes
             </h2>
           </div>
 
@@ -137,7 +88,7 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
           className="no-scrollbar mt-6 -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
         >
           {orderedCountries.map((country) => {
-            const flagSrc = getFlagSrc(country.id)
+            const flagSrc = getCountryFlagSrc(country.id, country.flag)
             const reserveCount = counts.parkCounts[country.id] || 0
             const safariCount = counts.tripCounts[country.id] || 0
             const peakLabel = getPeakWindowLabel(country)

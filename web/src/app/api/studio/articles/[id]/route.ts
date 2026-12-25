@@ -1,18 +1,7 @@
 import { NextResponse } from 'next/server'
 import { deleteArticle, updateArticle } from '@/lib/store'
-import { isSafeMediaUrl } from '@/lib/storeDefaults'
+import { parsePic } from '@/lib/storeDefaults'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
-import type { PicRef } from '@/lib/types'
-
-function parsePic(value: unknown): PicRef | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (/^\d+$/.test(trimmed)) return Number(trimmed)
-    if (isSafeMediaUrl(trimmed)) return trimmed
-  }
-  return undefined
-}
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const denied = await requireStudioApiAuth()
@@ -28,7 +17,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const parsedPic = parsePic(body.pic)
     if (parsedPic !== undefined) patch.pic = parsedPic
 
-    const updated = updateArticle(id, patch)
+    const updated = await updateArticle(id, patch)
     if (!updated) return NextResponse.json({ error: 'Journal story not found.' }, { status: 404 })
     return NextResponse.json(updated)
   } catch {
@@ -40,7 +29,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   const denied = await requireStudioApiAuth()
   if (denied) return denied
   const { id } = await ctx.params
-  const ok = deleteArticle(id)
+  const ok = await deleteArticle(id)
   if (!ok) return NextResponse.json({ error: 'Journal story not found.' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }

@@ -91,21 +91,21 @@ export function StudioAuthGate({
             className="h-9 w-9 shrink-0 object-contain"
           />
           <div>
-            <div className="font-editorial text-[24px] font-normal leading-none text-[#262421]">
+            <div className="text-[18px] font-semibold tracking-[-0.015em] leading-none text-[#1F1D1A]">
               Nashivai Admin
             </div>
-            <div className="mt-1 text-[12px] font-light text-[#867E74]">
+            <div className="mt-1 text-[12.5px] font-normal text-[#635B52]">
               Operations &amp; CMS · Arusha, Tanzania
             </div>
           </div>
         </div>
 
-        <div className="mt-6 border-t border-[rgba(43,41,38,0.1)] pt-5">
-          <h1 className="flex items-center gap-2 font-editorial text-[26px] font-light text-[#262421]">
-            <LockSimple size={20} weight="light" className="text-[#B87352]" />
+        <div className="mt-6 border-t border-[rgba(43,41,38,0.12)] pt-5">
+          <h1 className="flex items-center gap-2 text-[20px] font-semibold tracking-[-0.015em] text-[#1F1D1A]">
+            <LockSimple size={20} weight="regular" className="text-[#9A5536]" />
             <span>Sign in to Admin</span>
           </h1>
-          <p className="mt-1.5 text-[13.5px] font-light leading-relaxed text-[#5E5850]">
+          <p className="mt-1.5 text-[13.5px] font-normal leading-relaxed text-[#46403A]">
             {passwordConfigured
               ? 'Enter the Nashivai admin password to manage homepage videos, safaris, destinations, and enquiries.'
               : 'Set the ADMIN_PASSWORD environment variable in Vercel to enable Admin sign-in.'}

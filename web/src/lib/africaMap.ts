@@ -1,3 +1,5 @@
+import { ALL_AFRICAN_COUNTRIES } from './africanCountries'
+
 export interface AfricaMapData {
   projection: { R: number; lon0: number; lat0: number }
   countries: {
@@ -174,22 +176,63 @@ export function smPlaceBox(placed: ScreenBox[], box: ScreenBox): boolean {
   return true
 }
 
-export const COUNTRY_NAMES: Record<string, string> = {
-  tanzania: 'Tanzania',
-  kenya: 'Kenya',
-  rwanda: 'Rwanda',
-  uganda: 'Uganda',
-  botswana: 'Botswana',
-  'south-africa': 'South Africa',
+export const COUNTRY_NAMES: Record<string, string> = Object.fromEntries(
+  ALL_AFRICAN_COUNTRIES.map((c) => [c.slug, c.name]),
+)
+
+export const COUNTRY_ISO: Record<string, string> = Object.fromEntries(
+  ALL_AFRICAN_COUNTRIES.map((c) => [c.slug, c.iso3]),
+)
+
+/**
+ * Computes the projected SVG bounding box [minX, minY, width, height] from an SVG path string.
+ */
+export function computePathBounds(d: string): [number, number, number, number] | null {
+  const nums = d.match(/-?\d+(?:\.\d+)?/g)
+  if (!nums || nums.length < 4) return null
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    const x = Number(nums[i])
+    const y = Number(nums[i + 1])
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+    if (x < minX) minX = x
+    if (x > maxX) maxX = x
+    if (y < minY) minY = y
+    if (y > maxY) maxY = y
+  }
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null
+  return [minX, minY, Math.max(100, maxX - minX), Math.max(100, maxY - minY)]
 }
 
-export const COUNTRY_ISO: Record<string, string> = {
-  tanzania: 'TZA',
-  kenya: 'KEN',
-  rwanda: 'RWA',
-  uganda: 'UGA',
-  botswana: 'BWA',
-  'south-africa': 'ZAF',
+export function computeCountryViewBox(
+  map: AfricaMapData,
+  iso3: string,
+  paddingFactor = 0.28,
+): { viewBox: string; width: number; cx: number; cy: number } | null {
+  const country = map.countries.find((c) => c.code === iso3)
+  if (!country) return null
+  const bounds = computePathBounds(country.d)
+  if (!bounds) return null
+  const [minX, minY, w, h] = bounds
+  const span = Math.max(w, h, 900)
+  const pad = span * paddingFactor
+  const boxW = Math.max(w + pad * 2, 1600)
+  const boxH = Math.max(h + pad * 2, 1500)
+  const size = Math.max(boxW, boxH)
+  const cx = minX + w / 2
+  const cy = minY + h / 2
+  const vx = Math.round(cx - size / 2)
+  const vy = Math.round(cy - size / 2)
+  const vw = Math.round(size)
+  return {
+    viewBox: `${vx} ${vy} ${vw} ${vw}`,
+    width: vw,
+    cx,
+    cy,
+  }
 }
 
 export function formatCoords(lat?: number, lng?: number): string {

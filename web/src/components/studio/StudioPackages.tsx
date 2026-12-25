@@ -2,16 +2,26 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, MagnifyingGlass, PencilSimple, Plus, X } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
+import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { assetPath, formatDaysLabel, formatUsd } from '@/lib/format'
-import type { MediaAssetItem, PackageStatus, Trip } from '@/lib/types'
+import type { Destination, MediaAssetItem, PackageStatus, Trip } from '@/lib/types'
+import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl } from './studioHelpers'
 import { StudioPackageDrawer } from './StudioPackageDrawer'
 import type { PhotoChoice } from './StudioPhotoPicker'
+import { StudioUnsavedBar } from './StudioUnsavedBar'
+
+const STATUS_SELECT_OPTIONS: SelectOption[] = [
+  { value: 'published', label: 'Published', dotClassName: 'bg-[#4B5841]' },
+  { value: 'draft', label: 'Draft', dotClassName: 'bg-[#B87352]' },
+  { value: 'retired', label: 'Retired', dotClassName: 'bg-[#867E74]' },
+]
 
 interface StudioPackagesProps {
   trips: Trip[]
+  countries: Destination[]
+  parks: Destination[]
   photoChoices: PhotoChoice[]
   storefrontHref: string
   onCreated: (trip: Trip) => void
@@ -29,17 +39,10 @@ const STATUS_TABS: { id: 'all' | PackageStatus; label: string }[] = [
   { id: 'retired', label: 'Retired' },
 ]
 
-const COUNTRY_FLAGS: Record<string, string> = {
-  tanzania: '/assets/tz.svg',
-  kenya: '/assets/ke.svg',
-  rwanda: '/assets/rw.svg',
-  uganda: '/assets/ug.svg',
-  botswana: '/assets/bw.svg',
-  'south-africa': '/assets/za.svg',
-}
-
 export function StudioPackages({
   trips,
+  countries,
+  parks,
   photoChoices,
   storefrontHref,
   onCreated,
@@ -55,6 +58,8 @@ export function StudioPackages({
   const [statusFilter, setStatusFilter] = useState<'all' | PackageStatus>('all')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<Trip | null>(null)
+  const [pendingStatuses, setPendingStatuses] = useState<Record<string, PackageStatus>>({})
+  const [savingStatuses, setSavingStatuses] = useState(false)
 
   const openEditor = (trip: Trip) => {
     setEditing(trip)
@@ -86,19 +91,57 @@ export function StudioPackages({
     })
   }, [trips, query, country, statusFilter])
 
-  const updateStatus = async (code: string, status: PackageStatus) => {
+  const pendingEntries = useMemo(
+    () =>
+      Object.entries(pendingStatuses).filter(([code, nextStatus]) => {
+        const orig = trips.find((t) => t.id === code)
+        return orig && orig.status !== nextStatus
+      }),
+    [pendingStatuses, trips],
+  )
+
+  const stageStatus = (code: string, nextStatus: PackageStatus) => {
+    const orig = trips.find((t) => t.id === code)
+    setPendingStatuses((prev) => {
+      if (orig && orig.status === nextStatus) {
+        const copy = { ...prev }
+        delete copy[code]
+        return copy
+      }
+      return { ...prev, [code]: nextStatus }
+    })
+  }
+
+  const discardStatuses = () => {
+    setPendingStatuses({})
+    toast({ title: 'Status changes cancelled', tone: 'info' })
+  }
+
+  const savePendingStatuses = async () => {
+    if (pendingEntries.length === 0) return
+    setSavingStatuses(true)
     try {
-      const res = await fetch(`/api/studio/packages/${code}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+      const results = await Promise.all(
+        pendingEntries.map(async ([code, status]) => {
+          const res = await fetch(`/api/studio/packages/${code}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status }),
+          })
+          if (!res.ok) throw new Error(code)
+          return (await res.json()) as Trip
+        }),
+      )
+      results.forEach((updated) => onUpdated(updated))
+      setPendingStatuses({})
+      toast({
+        title: `Updated ${results.length} ${results.length === 1 ? 'package' : 'packages'} live`,
+        tone: 'success',
       })
-      if (!res.ok) throw new Error('Failed')
-      const updated = (await res.json()) as Trip
-      onUpdated(updated)
-      toast({ title: `${code} set to ${status}`, tone: 'success' })
     } catch {
-      toast({ title: `Failed to update ${code}`, tone: 'error' })
+      toast({ title: 'Failed to save package status changes', tone: 'error' })
+    } finally {
+      setSavingStatuses(false)
     }
   }
 
@@ -176,27 +219,39 @@ export function StudioPackages({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(43,41,38,0.08)] pt-3">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            {['all', 'tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'].map((c) => {
-              const active = country === c
+            <button
+              type="button"
+              onClick={() => setCountry('all')}
+              className={`tactile inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border px-3 py-1.5 text-[12px] ${
+                country === 'all'
+                  ? 'border-[#B87352] bg-[#B87352] font-normal text-white'
+                  : 'border-[rgba(43,41,38,0.14)] bg-[#F4F1EC]/55 font-light text-[#5E5850]'
+              }`}
+            >
+              <span>All countries</span>
+            </button>
+            {countries.map((c) => {
+              const active = country === c.id
+              const flag = getCountryFlagSrc(c.id, c.flag)
               return (
                 <button
-                  key={c}
+                  key={c.id}
                   type="button"
-                  onClick={() => setCountry(c)}
+                  onClick={() => setCountry(c.id)}
                   className={`tactile inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border px-3 py-1.5 text-[12px] ${
                     active
                       ? 'border-[#B87352] bg-[#B87352] font-normal text-white'
                       : 'border-[rgba(43,41,38,0.14)] bg-[#F4F1EC]/55 font-light text-[#5E5850]'
                   }`}
                 >
-                  {c !== 'all' && COUNTRY_FLAGS[c] && (
+                  {flag && (
                     <img
-                      src={COUNTRY_FLAGS[c]}
+                      src={flag}
                       alt=""
                       className="h-2.5 w-3.5 rounded-[1px] border border-black/15 object-cover"
                     />
                   )}
-                  <span>{c === 'all' ? 'All countries' : COUNTRY_NAMES[c]}</span>
+                  <span>{c.name}</span>
                 </button>
               )
             })}
@@ -229,8 +284,14 @@ export function StudioPackages({
                 </td>
               </tr>
             ) : (
-              filtered.map((trip) => (
-                <tr key={trip.id} className="hover:bg-[#F4F1EC]/55">
+              filtered.map((trip) => {
+                const effectiveStatus = pendingStatuses[trip.id] ?? trip.status
+                const rowDirty = effectiveStatus !== trip.status
+                return (
+                <tr
+                  key={trip.id}
+                  className={rowDirty ? 'bg-[#B87352]/[0.06]' : 'hover:bg-[#F4F1EC]/55'}
+                >
                   <td className="max-w-[360px] px-4 py-3">
                     <div className="flex items-center gap-3">
                       <img
@@ -258,14 +319,14 @@ export function StudioPackages({
                   </td>
                   <td className="px-3 py-3 font-light text-[#5E5850]">
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      {COUNTRY_FLAGS[trip.country] && (
+                      {getCountryFlagSrc(trip.country) && (
                         <img
-                          src={COUNTRY_FLAGS[trip.country]}
+                          src={getCountryFlagSrc(trip.country)!}
                           alt=""
                           className="h-3 w-4 rounded-[2px] border border-black/10 object-cover"
                         />
                       )}
-                      {COUNTRY_NAMES[trip.country] || trip.country}
+                      {getCountryName(trip.country)}
                     </span>
                   </td>
                   <td className="px-3 py-3 tabular-nums font-light text-[#262421]">
@@ -275,22 +336,21 @@ export function StudioPackages({
                     {formatUsd(trip.fromPrice)}
                   </td>
                   <td className="px-3 py-3">
-                    <select
-                      aria-label={`Status for ${trip.id}`}
-                      value={trip.status}
-                      onChange={(e) => updateStatus(trip.id, e.target.value as PackageStatus)}
-                      className={`h-8 rounded-[3px] border px-2.5 text-[12px] outline-none ${
-                        trip.status === 'published'
-                          ? 'border-[#6B7A5E]/40 bg-[#6B7A5E]/12 text-[#4B5841]'
-                          : trip.status === 'draft'
-                            ? 'border-[#B87352]/40 bg-[#B87352]/12 text-[#8C4E31]'
-                            : 'border-[rgba(43,41,38,0.14)] bg-[#F4F1EC] text-[#867E74]'
-                      }`}
-                    >
-                      <option value="published">Published</option>
-                      <option value="draft">Draft</option>
-                      <option value="retired">Retired</option>
-                    </select>
+                    <CustomSelect
+                      size="sm"
+                      ariaLabel={`Status for ${trip.id}`}
+                      value={effectiveStatus}
+                      options={STATUS_SELECT_OPTIONS}
+                      onChange={(next) => stageStatus(trip.id, next as PackageStatus)}
+                      className="w-[126px]"
+                      triggerClassName={
+                        effectiveStatus === 'published'
+                          ? 'border-[#6B7A5E]/40 bg-[#6B7A5E]/12 text-[#3F4D35] font-medium'
+                          : effectiveStatus === 'draft'
+                            ? 'border-[#B87352]/40 bg-[#B87352]/12 text-[#8C4E31] font-medium'
+                            : 'border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] text-[#635B52] font-medium'
+                      }
+                    />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-1.5">
@@ -314,15 +374,27 @@ export function StudioPackages({
                     </div>
                   </td>
                 </tr>
-              ))
+                )
+              })
             )}
           </tbody>
         </table>
       </div>
 
+      <StudioUnsavedBar
+        dirty={pendingEntries.length > 0}
+        saving={savingStatuses}
+        message={`${pendingEntries.length} ${pendingEntries.length === 1 ? 'package status' : 'package statuses'} updated`}
+        saveLabel="Save live"
+        onCancel={discardStatuses}
+        onSave={savePendingStatuses}
+      />
+
       <StudioPackageDrawer
         open={drawerOpen}
         editing={editing}
+        countries={countries}
+        parks={parks}
         photoChoices={photoChoices}
         storefrontHref={storefrontHref}
         onClose={() => setDrawerOpen(false)}

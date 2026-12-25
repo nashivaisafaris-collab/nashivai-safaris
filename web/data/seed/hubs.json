@@ -49,6 +49,228 @@
         "T38",
         "T41"
       ]
+    },
+    {
+      "id": "four-seasons-serengeti",
+      "name": "Four Seasons Safari Lodge Serengeti",
+      "pic": "/assets/hotels/four-seasons-serengeti.webp",
+      "region": "Tanzania · Central Serengeti",
+      "summary": "Elevated luxury lodge set along raised walkways in the heart of the Serengeti with a free-form infinity pool overlooking an active elephant watering hole.",
+      "notes": "77 rooms, terrace suites, and private villas with Kani Spa, Discovery Centre naturalists, and Boma Grill dining beside the savanna.",
+      "linkedTrips": [
+        "T22",
+        "T23",
+        "T02"
+      ]
+    },
+    {
+      "id": "ngorongoro-crater-lodge",
+      "name": "&Beyond Ngorongoro Crater Lodge",
+      "pic": "/assets/hotels/ngorongoro-crater-lodge.webp",
+      "region": "Tanzania · Ngorongoro Crater Rim",
+      "summary": "Dramatic stilted rim-top suites with roaring stone fireplaces, freestanding baths, and personal butler service directly above the world’s largest intact caldera.",
+      "notes": "Divided into three intimate camps (North, South, and Tree Camp) for rapid dawn descents onto the Ngorongoro Crater floor.",
+      "linkedTrips": [
+        "T02",
+        "T22",
+        "T21"
+      ]
+    },
+    {
+      "id": "tarangire-treetops",
+      "name": "Elewana Tarangire Treetops",
+      "pic": "/assets/hotels/tarangire-treetops.webp",
+      "region": "Tanzania · Tarangire",
+      "summary": "Twenty elevated timber treehouse suites woven into thousand-year-old baobab and marula trees along Tarangire’s wildlife corridor.",
+      "notes": "Located inside a private conservation area allowing guided walking safaris, night game drives, and lantern-lit boma dinners.",
+      "linkedTrips": [
+        "T01",
+        "T02",
+        "T22"
+      ]
+    },
+    {
+      "id": "gibbs-farm",
+      "name": "Gibb's Farm Sanctuary",
+      "pic": "/assets/hotels/gibbs-farm.webp",
+      "region": "Tanzania · Karatu & Ngorongoro Highlands",
+      "summary": "Historic 1929 organic coffee estate and farm-to-table sanctuary nestled on the verdant outer slopes of the Ngorongoro Conservation Area.",
+      "notes": "Seventeen fireplace cottages surrounded by ten acres of organic gardens, roasting Arabica fields, African Living Spa, and waterfall walks.",
+      "linkedTrips": [
+        "T01",
+        "T02",
+        "T05"
+      ]
+    },
+    {
+      "id": "zuri-zanzibar",
+      "name": "Zuri Zanzibar",
+      "pic": "/assets/hotels/zuri-zanzibar.webp",
+      "region": "Tanzania · Kendwa Beach, Zanzibar",
+      "summary": "Design-forward Indian Ocean beach resort on Zanzibar’s non-tidal northwest shore with private spice gardens and sunset infinity pool.",
+      "notes": "56 thatched bungalows and beachfront villas along 300 meters of white sand where swimming is possible at every tide, plus Maua Spa and dhow cruises.",
+      "linkedTrips": [
+        "T10",
+        "T15",
+        "T23"
+      ]
+    },
+    {
+      "id": "arusha-coffee-lodge",
+      "name": "Elewana Arusha Coffee Lodge",
+      "pic": "/assets/hotels/arusha-coffee-lodge.webp",
+      "region": "Tanzania · Arusha",
+      "summary": "Tranquil plantation suites tucked inside one of Tanzania’s largest working coffee estates—an ideal arrival or departure base for Northern Circuit safaris.",
+      "notes": "Minutes from Arusha Airport with log fireplaces, bean-to-cup estate tours, heated garden pool, and Shanga artisan workshops.",
+      "linkedTrips": [
+        "T01",
+        "T02",
+        "T22"
+      ]
+    },
+    {
+      "id": "angama-mara",
+      "name": "Angama Mara",
+      "pic": "/assets/hotels/angama-mara.webp",
+      "region": "Kenya · Maasai Mara",
+      "summary": "Glass-fronted tented suites suspended high on the Oloololo Escarpment with sweeping panoramic views over Kenya’s Mara Triangle.",
+      "notes": "Two intimate camps of fifteen suites with 10-meter glass walls, rim-flow pool, on-site photographic studio, and private access straight into the Mara Triangle.",
+      "linkedTrips": [
+        "K01",
+        "K02",
+        "K03"
+      ]
+    },
+    {
+      "id": "giraffe-manor",
+      "name": "Giraffe Manor",
+      "pic": "/assets/hotels/giraffe-manor.webp",
+      "region": "Kenya · Nairobi",
+      "summary": "Iconic 1930s ivy-clad boutique manor house set in 140 acres of indigenous Nairobi forest where endangered Rothschild’s giraffes join guests at breakfast.",
+      "notes": "Twelve period suites with full access to The Retreat spa and pool; reserve well in advance as an unforgettable start or end to a Kenya safari.",
+      "linkedTrips": [
+        "K01",
+        "K04"
+      ]
+    },
+    {
+      "id": "finch-hattons",
+      "name": "Finch Hattons Luxury Tented Camp",
+      "pic": "/assets/hotels/finch-hattons.webp",
+      "region": "Kenya · Tsavo West",
+      "summary": "Golden-age luxury canvas suites built around crystal-clear natural hippo springs beneath Mount Kilimanjaro and the Chyulu Hills.",
+      "notes": "Seventeen spacious tented suites on a private 35-acre spring-fed concession with copper bathtubs, savanna infinity pool, and Chyulu bush spa.",
+      "linkedTrips": [
+        "K02",
+        "K05"
+      ]
+    },
+    {
+      "id": "bisate-lodge",
+      "name": "Wilderness Bisate Lodge",
+      "pic": "/assets/hotels/bisate-lodge.webp",
+      "region": "Rwanda · Volcanoes National Park",
+      "summary": "Six sculptural woven-thatch forest villas nestled inside an eroded volcanic amphitheater with views of Mount Bisoke and mountain gorilla trails.",
+      "notes": "Each villa includes a central fireplace, heated floors, and Virunga volcano terrace just minutes from gorilla trekking briefings.",
+      "linkedTrips": [
+        "R01",
+        "R02"
+      ]
+    },
+    {
+      "id": "nyungwe-house",
+      "name": "One&Only Nyungwe House",
+      "pic": "/assets/hotels/nyungwe-house.webp",
+      "region": "Rwanda · Nyungwe Forest",
+      "summary": "Luxury forest retreat tucked inside the emerald Gisakura tea plantation bordering Africa’s oldest montane rainforest.",
+      "notes": "Base for chimpanzee tracking, hanging canopy walks, colobus monkey treks, tea ceremonies, and swims in a heated rainforest infinity pool.",
+      "linkedTrips": [
+        "R01",
+        "R03"
+      ]
+    },
+    {
+      "id": "clouds-bwindi",
+      "name": "Clouds Mountain Gorilla Lodge",
+      "pic": "/assets/hotels/clouds-bwindi.webp",
+      "region": "Uganda · Bwindi Impenetrable Forest",
+      "summary": "Uganda’s highest-altitude stone-cottage lodge on Nkuringo Ridge with personal butlers and sweeping Virunga Volcano views steps from the gorilla trailhead.",
+      "notes": "Walk directly from the lodge to southern Bwindi’s gorilla briefing point and return to roaring fireplaces and complimentary post-trek massages.",
+      "linkedTrips": [
+        "U01",
+        "U02"
+      ]
+    },
+    {
+      "id": "kyambura-gorge-lodge",
+      "name": "Kyambura Gorge Lodge",
+      "pic": "/assets/hotels/kyambura-gorge-lodge.webp",
+      "region": "Uganda · Queen Elizabeth NP",
+      "summary": "Converted historic coffee store turned eco-luxury lodge overlooking Queen Elizabeth’s rolling savanna plains and sunken chimpanzee gorge.",
+      "notes": "Eight crafted bandas ideally positioned for Kyambura chimpanzee tracking, Kazinga Channel boat safaris, and community coffee walks.",
+      "linkedTrips": [
+        "U01",
+        "U03"
+      ]
+    },
+    {
+      "id": "mombo-camp",
+      "name": "Wilderness Mombo Camp",
+      "pic": "/assets/hotels/mombo-camp.webp",
+      "region": "Botswana · Okavango Delta",
+      "summary": "Legendary solar-powered tented sanctuary on Chief’s Island celebrated across Africa for unmatched big-cat and floodplain wildlife densities.",
+      "notes": "Eight elevated canvas suites with private plunge pools, sunken outdoor lounges, wildlife photography hides, and 100% solar power.",
+      "linkedTrips": [
+        "B01",
+        "B02"
+      ]
+    },
+    {
+      "id": "chobe-chilwero",
+      "name": "Sanctuary Chobe Chilwero",
+      "pic": "/assets/hotels/chobe-chilwero.webp",
+      "region": "Botswana · Chobe River",
+      "summary": "Intimate hilltop safari lodge overlooking the Chobe River floodplains where Africa’s largest elephant herds gather at sunset.",
+      "notes": "Fifteen brick-and-thatch cottages paired with custom 4x4 game drives, sunset photographic river cruises, treetop spa, and easy Victoria Falls connections.",
+      "linkedTrips": [
+        "B01",
+        "B03"
+      ]
+    },
+    {
+      "id": "singita-boulders",
+      "name": "Singita Boulders Lodge",
+      "pic": "/assets/hotels/singita-boulders.webp",
+      "region": "South Africa · Sabi Sand, Greater Kruger",
+      "summary": "Iconic glass-and-stone suites sculpted around ancient granite boulders along the Sand River in South Africa’s premier leopard territory.",
+      "notes": "Twelve architectural suites with heated plunge pools, specialist Big-Five guiding across 45,000 private acres, and a premier South African wine cellar.",
+      "linkedTrips": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "mount-nelson-cape-town",
+      "name": "Mount Nelson, A Belmond Hotel",
+      "pic": "/assets/hotels/mount-nelson-cape-town.webp",
+      "region": "South Africa · Cape Town",
+      "summary": "Cape Town’s storied blush-pink landmark hotel set in nine acres of lush gardens directly beneath Table Mountain.",
+      "notes": "Two heated outdoor pools, Librisa Spa, garden cottages, and legendary Afternoon Tea minutes from Table Mountain and the Cape Winelands.",
+      "linkedTrips": [
+        "S01",
+        "S03"
+      ]
+    },
+    {
+      "id": "grootbos-nature-reserve",
+      "name": "Grootbos Private Nature Reserve",
+      "pic": "/assets/hotels/grootbos-nature-reserve.webp",
+      "region": "South Africa · Hermanus, Western Cape",
+      "summary": "Coastal fynbos and milkwood-forest eco sanctuary overlooking Walker Bay’s southern right whale calving grounds.",
+      "notes": "Forest and Garden Lodge suites with ocean terraces, guided botanical 4x4 safaris, coastal horseback rides, and seasonal whale watching.",
+      "linkedTrips": [
+        "S03"
+      ]
     }
   ],
   "experiences": [

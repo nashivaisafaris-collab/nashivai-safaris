@@ -1,23 +1,15 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowRight } from '@phosphor-icons/react/dist/ssr'
+import { ArrowLeft, ArrowRight, MapPin } from '@phosphor-icons/react/dist/ssr'
 import { AfricaIcon } from '@/components/AfricaIcon'
 import { CountryMonthTabs } from '@/components/CountryMonthTabs'
 import { TripCard } from '@/components/TripCard'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
-import { assetPath, flagPath } from '@/lib/format'
+import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
+import { slimTripForListing } from '@/lib/catalogueSlim'
+import { assetPath } from '@/lib/format'
 import { getCatalogue, getDestinationBySlug } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
 
 export default async function DestinationDetailPage({
   params,
@@ -25,23 +17,43 @@ export default async function DestinationDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const dest = getDestinationBySlug(slug)
+  const dest = await getDestinationBySlug(slug)
   if (!dest) notFound()
 
-  const { trips, parks } = getCatalogue()
+  const { trips, parks, stays } = await getCatalogue()
   const isCountry = Array.isArray(dest.months) && dest.months.length > 0
-  const countryName = COUNTRY_NAMES[dest.country] || dest.country
-  const flag = flagPath(dest.flag || FLAG_CODE[dest.country])
+  const countryName = getCountryName(dest.country)
+  const flag = getCountryFlagSrc(dest.country, dest.flag)
 
   const countryParks = isCountry
     ? parks.filter((p) => p.country === dest.id)
     : parks.filter((p) => p.country === dest.country && p.id !== dest.id).slice(0, 6)
 
-  const matchingTrips = isCountry
-    ? trips.filter((t) => t.country === dest.id)
-    : dest.linkedTrips.length > 0
-      ? trips.filter((t) => dest.linkedTrips.includes(t.id))
-      : trips.filter((t) => t.country === dest.country).slice(0, 6)
+  const matchingTrips = (
+    isCountry
+      ? trips.filter((t) => t.country === dest.id)
+      : dest.linkedTrips.length > 0
+        ? trips.filter((t) => dest.linkedTrips.includes(t.id))
+        : trips.filter((t) => t.country === dest.country).slice(0, 6)
+  ).map(slimTripForListing)
+
+  const destLower = dest.name.toLowerCase()
+  const countryLower = countryName.toLowerCase()
+  const matchingTripCodes = new Set(matchingTrips.map((t) => t.id.toUpperCase()))
+
+  const directStays = stays.filter((s) => {
+    const hay = `${s.name} ${s.region} ${s.summary}`.toLowerCase()
+    if (isCountry) return hay.includes(countryLower)
+    return hay.includes(destLower)
+  })
+  const countryStays = stays.filter((s) => {
+    const hay = `${s.name} ${s.region}`.toLowerCase()
+    return (
+      hay.includes(countryLower) ||
+      s.linkedTrips.some((c) => matchingTripCodes.has(c.toUpperCase()))
+    )
+  })
+  const matchingStays = (directStays.length > 0 ? directStays : countryStays).slice(0, 6)
 
   return (
     <div className="bg-[#F4F1EC] pb-14 text-[#262421]">
@@ -193,6 +205,65 @@ export default async function DestinationDetailPage({
             <div className="mt-6 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
               {matchingTrips.slice(0, 9).map((trip) => (
                 <TripCard key={trip.id} trip={trip} variant="editorial" showCompare />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Matching Stays, Lodges & Hotels */}
+        {matchingStays.length > 0 && (
+          <section className="mt-10 border-t border-[rgba(43,41,38,0.12)] pt-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-editorial text-[30px] font-light text-[#262421] sm:text-[36px]">
+                {directStays.length > 0
+                  ? `Lodges & Hotels in ${dest.name}`
+                  : `Where to Stay in ${countryName}`}
+              </h2>
+              <Link
+                href="/experiences?tab=stays"
+                className="tactile inline-flex items-center gap-1.5 text-[13.5px] text-[#B87352] hover:text-[#9F5F41]"
+              >
+                <span>All stays &amp; hotels</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {matchingStays.map((stay) => (
+                <Link
+                  key={stay.id}
+                  href={`/experiences?tab=stays#${stay.id}`}
+                  className="editorial-card hover-hairline group flex flex-col overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE4DA]">
+                    <img
+                      src={assetPath(stay.pic)}
+                      alt={stay.name}
+                      loading="lazy"
+                      className="editorial-img h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    {stay.region ? (
+                      <div className="flex items-center gap-1 truncate text-[11.5px] font-light text-[#867E74]">
+                        <MapPin size={11} className="shrink-0 text-[#B87352]" />
+                        <span className="truncate">{stay.region}</span>
+                      </div>
+                    ) : null}
+                    <h3 className="mt-1 font-editorial text-[22px] font-normal text-[#262421] group-hover:text-[#B87352]">
+                      {stay.name}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-[13px] font-light leading-relaxed text-[#5E5850]">
+                      {stay.summary}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between border-t border-[rgba(43,41,38,0.1)] pt-3 text-[12.5px]">
+                      <span className="text-[#867E74]">Stays &amp; Hotels</span>
+                      <span className="inline-flex items-center gap-1 text-[#B87352]">
+                        <span>View</span>
+                        <ArrowRight size={12} />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
               ))}
             </div>
           </section>

@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
+import { checkDatabaseHealth } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
-export function GET() {
+export async function GET() {
+  const database = await checkDatabaseHealth()
   return NextResponse.json(
-    { ok: true, service: 'nashivai-safaris' },
-    { headers: { 'Cache-Control': 'no-store' } },
+    { ok: database.connected, service: 'nashivai-safaris', database },
+    { status: database.connected ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
   )
 }

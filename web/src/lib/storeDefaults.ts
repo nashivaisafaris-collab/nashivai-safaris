@@ -5,6 +5,7 @@ import type {
   FooterResource,
   HomeContent,
   MediaAssetItem,
+  PicRef,
   Review,
 } from './types'
 
@@ -53,9 +54,9 @@ export const HERO_MEDIA_DEFAULTS = [
   {
     id: 'slide-zanzibar',
     label: 'Zanzibar',
-    video: '/media/hero-zanzibar.mp4',
-    videoMobile: '/media/hero-zanzibar-mobile.mp4',
-    poster: '/media/posters/hero-zanzibar.webp',
+    video: '/media/hero-zanzibar-coast.mp4',
+    videoMobile: '/media/hero-zanzibar-coast-mobile.mp4',
+    poster: '/media/posters/hero-zanzibar-coast.webp',
     coords: '6.16°S, 39.20°E',
     location: 'Zanzibar Archipelago',
   },
@@ -191,13 +192,12 @@ const VIDEO_LABELS: Record<string, string> = {
   'hero-serengeti': 'Serengeti Plains (Hero Film)',
   'hero-tarangire': 'Tarangire Elephants (Hero Film)',
   'hero-mara': 'Mara River Crossing (Hero Film)',
-  'hero-zanzibar': 'Zanzibar Coastline (Hero Film)',
+  'hero-zanzibar-coast': 'Zanzibar Coastline (Hero Film)',
   cats: 'Big Cats in Golden Light',
   elephants: 'Elephant Herd Crossing',
   'elephants-wide': 'Elephant Herd (Wide Panorama)',
   herds: 'Migration Herds on the Move',
   journey: 'Safari 4x4 Journey',
-  ocean: 'Indian Ocean Waves',
   plains: 'Open Savanna Plains',
 }
 
@@ -276,4 +276,21 @@ export function isSafeMediaUrl(url: string): boolean {
   if (!trimmed) return false
   if (trimmed.startsWith('/')) return !trimmed.startsWith('//')
   return /^https?:\/\//i.test(trimmed)
+}
+
+export function parsePic(value: unknown): PicRef | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (/^\d+$/.test(trimmed)) return Number(trimmed)
+    if (isSafeMediaUrl(trimmed)) return trimmed
+  }
+  return undefined
+}
+
+export function cleanStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+    .map((x) => x.trim())
 }

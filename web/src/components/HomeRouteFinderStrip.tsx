@@ -4,20 +4,10 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight } from '@phosphor-icons/react'
+import { getCountryFlagSrc, sortCountriesByPriority } from '@/lib/africanCountries'
 import type { Destination, Trip } from '@/lib/types'
 import { AfricaIcon } from './AfricaIcon'
 import { CustomSelect } from './CustomSelect'
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
 
 const GROUP_OPTIONS = [
   { value: '', label: 'Any group' },
@@ -28,11 +18,6 @@ const GROUP_OPTIONS = [
   { value: 'Honeymoon', label: 'Honeymoon' },
   { value: 'Private Photographic Group', label: 'Small group (6+)' },
 ]
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
 
 interface HomeRouteFinderStripProps {
   countries: Destination[]
@@ -45,13 +30,7 @@ export function HomeRouteFinderStrip({ countries, trips }: HomeRouteFinderStripP
   const [selectedStyle, setSelectedStyle] = useState('')
   const [selectedGroup, setSelectedGroup] = useState('')
 
-  const orderedCountries = useMemo(() => {
-    const rank = (id: string) => {
-      const idx = COUNTRY_ORDER.indexOf(id as (typeof COUNTRY_ORDER)[number])
-      return idx === -1 ? 99 : idx
-    }
-    return [...countries].sort((a, b) => rank(a.id) - rank(b.id))
-  }, [countries])
+  const orderedCountries = useMemo(() => sortCountriesByPriority(countries), [countries])
 
   const availableStyles = useMemo(() => {
     const set = new Set<string>()
@@ -93,36 +72,40 @@ export function HomeRouteFinderStrip({ countries, trips }: HomeRouteFinderStripP
       aria-label="Safari finder"
       className="border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]"
     >
-      <div className="mx-auto max-w-[1320px] px-5 py-5 sm:px-8 lg:px-10 lg:py-6">
+      <div className="mx-auto max-w-[1320px] px-4 py-5 sm:px-8 lg:px-10 lg:py-6">
         <form
           onSubmit={handleSubmit}
-          className="grid items-end gap-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:gap-4"
+          className="grid grid-cols-3 items-end gap-x-2 gap-y-3 sm:gap-3.5 lg:grid-cols-12 lg:gap-4"
         >
           <div className="min-w-0 lg:col-span-3">
-            <span className="mb-1.5 block text-[11.5px] font-medium tracking-[0.03em] text-[#867E74]">
+            <span className="mb-1.5 block truncate text-[11px] font-medium tracking-[0.02em] text-[#867E74] sm:text-[11.5px] sm:tracking-[0.03em]">
               Country
             </span>
             <CustomSelect
               ariaLabel="Filter safaris by country"
+              compactMobile
+              menuAlign="left"
               value={selectedCountry}
               onChange={setSelectedCountry}
               options={[
-                { value: '', label: 'All 6 countries' },
+                { value: '', label: `All ${orderedCountries.length} countries` },
                 ...orderedCountries.map((c) => ({
                   value: c.id,
                   label: c.name,
-                  flagSrc: getFlagSrc(c.id),
+                  flagSrc: getCountryFlagSrc(c.id, c.flag),
                 })),
               ]}
             />
           </div>
 
           <div className="min-w-0 lg:col-span-3">
-            <span className="mb-1.5 block text-[11.5px] font-medium tracking-[0.03em] text-[#867E74]">
+            <span className="mb-1.5 block truncate text-[11px] font-medium tracking-[0.02em] text-[#867E74] sm:text-[11.5px] sm:tracking-[0.03em]">
               Safari style
             </span>
             <CustomSelect
               ariaLabel="Filter safaris by style"
+              compactMobile
+              menuAlign="center"
               value={selectedStyle}
               onChange={setSelectedStyle}
               options={[
@@ -135,19 +118,21 @@ export function HomeRouteFinderStrip({ countries, trips }: HomeRouteFinderStripP
             />
           </div>
 
-          <div className="min-w-0 sm:col-span-2 lg:col-span-3">
-            <span className="mb-1.5 block text-[11.5px] font-medium tracking-[0.03em] text-[#867E74]">
+          <div className="min-w-0 lg:col-span-3">
+            <span className="mb-1.5 block truncate text-[11px] font-medium tracking-[0.02em] text-[#867E74] sm:text-[11.5px] sm:tracking-[0.03em]">
               Who&apos;s going
             </span>
             <CustomSelect
               ariaLabel="Select who is travelling"
+              compactMobile
+              menuAlign="right"
               value={selectedGroup}
               onChange={setSelectedGroup}
               options={GROUP_OPTIONS}
             />
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:col-span-2 sm:flex-row sm:items-center lg:col-span-3 lg:justify-end">
+          <div className="col-span-3 flex flex-col gap-2.5 sm:flex-row sm:items-center lg:col-span-3 lg:justify-end">
             <button
               type="submit"
               className="tactile inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-[3px] bg-[#B87352] px-4 text-[13.5px] font-normal text-white hover:bg-[#9F5F41] sm:w-auto sm:flex-1 lg:flex-initial"

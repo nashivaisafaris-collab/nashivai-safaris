@@ -17,8 +17,12 @@ import {
   WhatsappLogo,
   X,
 } from '@phosphor-icons/react'
-import { COUNTRY_NAMES } from '@/lib/africaMap'
-import { assetPath, formatUsd, MONTH_FULL, MONTH_SHORT } from '@/lib/format'
+import {
+  getCountryFlagSrc,
+  getCountryName,
+  sortCountriesByPriority,
+} from '@/lib/africanCountries'
+import { assetPath, formatUsd, getPeakWindowLabel, MONTH_FULL, MONTH_SHORT } from '@/lib/format'
 import type { ContactInfo, Destination, Enquiry, Trip } from '@/lib/types'
 import { CustomSelect } from './CustomSelect'
 import { useToast } from './ToastProvider'
@@ -29,50 +33,6 @@ interface ExpeditionPlannerProps {
   countries: Destination[]
   parks: Destination[]
   contact: ContactInfo
-}
-
-const COUNTRY_ORDER = ['tanzania', 'kenya', 'rwanda', 'uganda', 'botswana', 'south-africa'] as const
-
-const FLAG_CODE: Record<string, string> = {
-  tanzania: 'tz',
-  kenya: 'ke',
-  rwanda: 'rw',
-  uganda: 'ug',
-  botswana: 'bw',
-  'south-africa': 'za',
-}
-
-function getFlagSrc(countryId: string): string | null {
-  const code = FLAG_CODE[countryId]
-  return code ? `/assets/${code}.svg` : null
-}
-
-function getPeakWindowLabel(country: Destination): string {
-  const months = country.months || []
-  let indices = months.map((m, i) => (m.tone === 'peak' ? i : -1)).filter((i) => i >= 0)
-  if (indices.length === 0) {
-    indices = months.map((m, i) => (m.tone === 'great' ? i : -1)).filter((i) => i >= 0)
-  }
-  if (indices.length === 0) return 'Year-round'
-
-  const ranges: [number, number][] = []
-  let start = indices[0]
-  let prev = indices[0]
-  for (let i = 1; i < indices.length; i++) {
-    if (indices[i] === prev + 1) {
-      prev = indices[i]
-    } else {
-      ranges.push([start, prev])
-      start = indices[i]
-      prev = indices[i]
-    }
-  }
-  ranges.push([start, prev])
-
-  return ranges
-    .slice(0, 2)
-    .map(([s, e]) => (s === e ? MONTH_SHORT[s] : `${MONTH_SHORT[s]} to ${MONTH_SHORT[e]}`))
-    .join(', ')
 }
 
 const DURATIONS = ['4 to 5 days', '6 to 8 days', '9 to 12 days', '13+ days'] as const
@@ -162,19 +122,18 @@ export function ExpeditionPlanner({
     [trips],
   )
 
-  const orderedCountries = useMemo(() => {
-    const rank = (id: string) => {
-      const idx = COUNTRY_ORDER.indexOf(id as (typeof COUNTRY_ORDER)[number])
-      return idx === -1 ? 99 : idx
-    }
-    return [...countries].sort((a, b) => rank(a.id) - rank(b.id))
-  }, [countries])
+  const orderedCountries = useMemo(() => sortCountriesByPriority(countries), [countries])
+  const validCountryIds = useMemo(() => new Set(orderedCountries.map((c) => c.id)), [orderedCountries])
+  const countryById = useMemo(
+    () => new Map(orderedCountries.map((c) => [c.id, c])),
+    [orderedCountries],
+  )
 
   const countryCards = useMemo(
     () =>
       orderedCountries.map((c) => ({
         country: c,
-        flagSrc: getFlagSrc(c.id),
+        flagSrc: getCountryFlagSrc(c.id, c.flag),
         peakWindow: getPeakWindowLabel(c),
         parkCount: parks.filter((p) => p.country === c.id).length,
       })),
@@ -209,7 +168,7 @@ export function ExpeditionPlanner({
       const valid = countryParam
         .split(',')
         .map((c) => c.trim().toLowerCase())
-        .filter((c) => COUNTRY_ORDER.includes(c as (typeof COUNTRY_ORDER)[number]))
+        .filter((c) => validCountryIds.has(c))
       if (valid.length > 0) return Array.from(new Set(valid))
     }
     if (matchedParkParam) return [matchedParkParam.country]
@@ -218,7 +177,7 @@ export function ExpeditionPlanner({
       .filter((c): c is string => Boolean(c))
     if (fromAttached.length > 0) return Array.from(new Set(fromAttached))
     return ['tanzania']
-  }, [searchParams, matchedParkParam, initialAttached, tripById])
+  }, [searchParams, matchedParkParam, initialAttached, tripById, validCountryIds])
 
   const initialPlaces = useMemo(() => {
     if (matchedParkParam) return [matchedParkParam.name]
@@ -264,7 +223,7 @@ export function ExpeditionPlanner({
       new Set(
         plannedParks
           .map((p) => p.country)
-          .filter((c) => COUNTRY_ORDER.includes(c as (typeof COUNTRY_ORDER)[number])),
+          .filter((c) => validCountryIds.has(c)),
       ),
     )
     const mapParkNames = plannedParks.map((p) => p.name)
@@ -280,7 +239,7 @@ export function ExpeditionPlanner({
       setSelectedPlaces((prev) => Array.from(new Set([...prev, ...mapParkNames])))
       setImportedMapParkNames(mapParkNames)
     }
-  }, [plannedParks, hasUrlLocationOverride, initialAttached.length])
+  }, [plannedParks, hasUrlLocationOverride, initialAttached.length, validCountryIds])
   const [selectedMonths, setSelectedMonths] = useState<string[]>(initialMonths)
   const [duration, setDuration] = useState<string>(() =>
     firstAttachedTrip ? durationFromDays(firstAttachedTrip.days) : '6 to 8 days',
@@ -327,13 +286,13 @@ export function ExpeditionPlanner({
 
   const availableParks = useMemo(() => {
     const target =
-      selectedCountries.length > 0 ? new Set(selectedCountries) : new Set<string>(COUNTRY_ORDER)
+      selectedCountries.length > 0 ? new Set(selectedCountries) : validCountryIds
     const matching = parks.filter((p) => target.has(p.country))
     const pinned = matching.filter((p) => selectedPlaces.includes(p.name))
     const pinnedIds = new Set(pinned.map((p) => p.id))
     const rest = matching.filter((p) => !pinnedIds.has(p.id))
     return [...pinned, ...rest].slice(0, Math.max(20, pinned.length))
-  }, [parks, selectedCountries, selectedPlaces])
+  }, [parks, selectedCountries, selectedPlaces, validCountryIds])
 
   const activeMapImportedCount = useMemo(
     () => importedMapParkNames.filter((parkName) => selectedPlaces.includes(parkName)).length,
@@ -342,9 +301,8 @@ export function ExpeditionPlanner({
 
   // Months that are "peak" in at least one selected country
   const peakMonthIndices = useMemo(() => {
-    const activeSet = new Set(
-      selectedCountries.length > 0 ? selectedCountries : Array.from(COUNTRY_ORDER),
-    )
+    const activeSet =
+      selectedCountries.length > 0 ? new Set(selectedCountries) : validCountryIds
     const peakSet = new Set<number>()
     orderedCountries.forEach((c) => {
       if (!activeSet.has(c.id)) return
@@ -353,7 +311,7 @@ export function ExpeditionPlanner({
       })
     })
     return peakSet
-  }, [orderedCountries, selectedCountries])
+  }, [orderedCountries, selectedCountries, validCountryIds])
 
   const toggleCountry = (cid: string) => {
     setSelectedCountries((prev) =>
@@ -549,7 +507,7 @@ export function ExpeditionPlanner({
   if (confirmation) {
     const countryList = confirmation.preferences.countries || []
     const countriesText =
-      countryList.map((c) => COUNTRY_NAMES[c] || c).join(', ') || 'East & Southern Africa'
+      countryList.map((c) => getCountryName(c)).join(', ') || 'East & Southern Africa'
 
     const waLines = [
       `Hello Nashivai Safaris, I just submitted safari brief ${confirmation.refCode}.`,
@@ -610,7 +568,7 @@ export function ExpeditionPlanner({
                 <dd className="mt-1 flex flex-wrap gap-1.5">
                   {countryList.length > 0 ? (
                     countryList.map((cid) => {
-                      const f = getFlagSrc(cid)
+                      const f = getCountryFlagSrc(cid, countryById.get(cid)?.flag)
                       return (
                         <span
                           key={cid}
@@ -623,7 +581,7 @@ export function ExpeditionPlanner({
                               className="h-3 w-4 rounded-[1px] border border-black/10 object-cover"
                             />
                           ) : null}
-                          <span>{COUNTRY_NAMES[cid] || cid}</span>
+                          <span>{getCountryName(cid)}</span>
                         </span>
                       )
                     })
@@ -1213,7 +1171,7 @@ export function ExpeditionPlanner({
               <ul className="grid divide-y divide-[rgba(43,41,38,0.08)] sm:grid-cols-2 sm:gap-px sm:divide-y-0 sm:bg-[rgba(43,41,38,0.08)]">
                 {matchingRoutes.map((trip) => {
                   const isAttached = attachedCodes.includes(trip.id.toUpperCase())
-                  const flagSrc = getFlagSrc(trip.country)
+                  const flagSrc = getCountryFlagSrc(trip.country, countryById.get(trip.country)?.flag)
                   return (
                     <li
                       key={trip.id}
@@ -1298,7 +1256,7 @@ export function ExpeditionPlanner({
                     {selectedCountries.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
                         {selectedCountries.map((cid) => {
-                          const flagSrc = getFlagSrc(cid)
+                          const flagSrc = getCountryFlagSrc(cid, countryById.get(cid)?.flag)
                           return (
                             <span
                               key={cid}
@@ -1312,7 +1270,7 @@ export function ExpeditionPlanner({
                                   className="h-3 w-4 rounded-[1px] border border-black/10 object-cover"
                                 />
                               ) : null}
-                              <span>{COUNTRY_NAMES[cid] || cid}</span>
+                              <span>{getCountryName(cid)}</span>
                             </span>
                           )
                         })}

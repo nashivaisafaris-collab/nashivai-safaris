@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr'
+import { ArrowRight, MapPin } from '@phosphor-icons/react/dist/ssr'
 import { AfricaIcon } from '@/components/AfricaIcon'
 import { EditorialReveal } from '@/components/EditorialReveal'
 import { HomeAtlasPreview } from '@/components/HomeAtlasPreview'
@@ -9,15 +9,18 @@ import { HomeHero } from '@/components/HomeHero'
 import { HomeRouteFinderStrip } from '@/components/HomeRouteFinderStrip'
 import { HomeSeasonalDusk } from '@/components/HomeSeasonalDusk'
 import { TripCard } from '@/components/TripCard'
+import { slimArticleForCard, slimTripForListing } from '@/lib/catalogueSlim'
 import { assetPath } from '@/lib/format'
 import { getCatalogue } from '@/lib/store'
 import { getJournalCoverSrc } from '@/lib/travelGuide'
 
 export const dynamic = 'force-dynamic'
 
-export default function HomePage() {
-  const catalogue = getCatalogue()
-  const { trips, countries, parks, heroSlides, homeContent, reviews, articles } = catalogue
+export default async function HomePage() {
+  const catalogue = await getCatalogue()
+  const { countries, parks, stays, heroSlides, homeContent, reviews } = catalogue
+  const trips = catalogue.trips.map(slimTripForListing)
+  const articles = catalogue.articles.map((a) => slimArticleForCard(a))
 
   const preferredCodes =
     homeContent.featuredTripCodes.length > 0
@@ -34,6 +37,14 @@ export default function HomePage() {
 
   const [leadTrip, ...portraitTrips] = signature
   const featuredStories = articles.slice(0, 3)
+  const stayById = new Map(stays.map((s) => [s.id, s]))
+  const preferredStays = ['four-seasons-serengeti', 'angama-mara', 'zuri-zanzibar']
+    .map((id) => stayById.get(id))
+    .filter((s): s is (typeof stays)[number] => Boolean(s))
+  const featuredStays =
+    preferredStays.length >= 3
+      ? preferredStays
+      : [...preferredStays, ...stays.filter((s) => !preferredStays.some((p) => p.id === s.id))].slice(0, 3)
 
   return (
     <div>
@@ -96,7 +107,76 @@ export default function HomePage() {
       <HomeSeasonalDusk countries={countries} trips={trips} />
 
       {/* 6. Warm Cartographic Africa Map Band (Unbleached Linen) */}
-      <HomeAtlasPreview parks={parks} trips={trips} />
+      <HomeAtlasPreview countries={countries} parks={parks} trips={trips} />
+
+      {/* 6b. Hand-Picked Stays, Lodges & Hotels */}
+      {featuredStays.length > 0 && (
+        <section className="border-t border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] py-9 lg:py-11">
+          <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-editorial text-[32px] font-light leading-[1.1] text-[#262421] sm:text-[38px]">
+                  Safari Lodges &amp; Hotels
+                </h2>
+                <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">
+                  Hand-picked camps, lodges &amp; coastal stays.
+                </p>
+              </div>
+              <Link
+                href="/experiences?tab=stays"
+                className="tactile inline-flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-normal text-[#B87352] hover:text-[#9F5F41]"
+              >
+                <span>Explore all {stays.length} stays</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="mt-6 grid gap-6 md:grid-cols-3">
+              {featuredStays.map((stay) => (
+                <Link
+                  key={stay.id}
+                  href={`/experiences?tab=stays#${stay.id}`}
+                  className="editorial-card hover-hairline group flex flex-col overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC]/55"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE4DA]">
+                    <img
+                      src={assetPath(stay.pic)}
+                      alt={stay.name}
+                      loading="lazy"
+                      className="editorial-img h-full w-full object-cover"
+                    />
+                    {stay.region ? (
+                      <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#1D1C19]/80 px-2.5 py-0.5 text-[11px] font-normal text-[#FCFBF8] backdrop-blur-sm">
+                        <MapPin size={10} className="shrink-0 text-[#E3A98A]" />
+                        <span className="max-w-[190px] truncate">{stay.region}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="font-editorial text-[22px] font-normal leading-snug text-[#262421] transition-colors group-hover:text-[#B87352]">
+                      {stay.name}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-[13px] font-light leading-relaxed text-[#5E5850]">
+                      {stay.summary}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between border-t border-[rgba(43,41,38,0.1)] pt-3 text-[12.5px]">
+                      <span className="tabular-nums font-light text-[#867E74]">
+                        {stay.linkedTrips.length > 0
+                          ? `${stay.linkedTrips.length} paired ${stay.linkedTrips.length === 1 ? 'safari' : 'safaris'}`
+                          : 'Tailored stay'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-normal text-[#B87352]">
+                        <span>View stay</span>
+                        <ArrowRight size={12} />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 7. Sanctuary Promise, Guest Voices, Field Journal & Closing Invitation */}
       <section className="bg-[#F4F1EC] py-10 lg:py-14">
