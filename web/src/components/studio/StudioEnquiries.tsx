@@ -3,22 +3,35 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowUpRight,
+  CalendarBlank,
   Check,
   Copy,
   DownloadSimple,
   Envelope,
   EnvelopeOpen,
   EnvelopeSimple,
+  FilePdf,
   FloppyDisk,
   MagnifyingGlass,
+  MapPin,
   Phone,
+  Sparkle,
   Trash,
+  Users,
   WhatsappLogo,
   X,
 } from '@phosphor-icons/react'
-import { getCountryName } from '@/lib/africanCountries'
+import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { formatDateShort } from '@/lib/format'
-import type { Enquiry, EnquiryStatus, NewsletterSignup } from '@/lib/types'
+import { printEnquiryBriefPdf } from '@/lib/printPdf'
+import type {
+  ContactInfo,
+  Destination,
+  Enquiry,
+  EnquiryStatus,
+  NewsletterSignup,
+  Trip,
+} from '@/lib/types'
 import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl } from './studioHelpers'
@@ -34,6 +47,9 @@ const ENQUIRY_STATUS_OPTIONS: SelectOption[] = [
 interface StudioEnquiriesProps {
   enquiries: Enquiry[]
   newsletter: NewsletterSignup[]
+  contact?: ContactInfo
+  countries?: Destination[]
+  trips?: Trip[]
   storefrontHref: string
   initialEnquiryId?: string | null
   initialTab?: 'enquiries' | 'newsletter'
@@ -89,6 +105,9 @@ function downloadCsv(filename: string, rows: string[][]) {
 export function StudioEnquiries({
   enquiries,
   newsletter,
+  contact: officeContact,
+  countries = [],
+  trips = [],
   storefrontHref,
   initialEnquiryId,
   initialTab = 'enquiries',
@@ -108,6 +127,27 @@ export function StudioEnquiries({
   const [saving, setSaving] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+
+  const countryById = useMemo(
+    () => new Map(countries.map((c) => [c.id, c])),
+    [countries],
+  )
+  const tripById = useMemo(
+    () => new Map(trips.map((t) => [t.id.toUpperCase(), t])),
+    [trips],
+  )
+
+  const copyQuick = async (text: string, key: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedKey(key)
+      toast({ title: `Copied ${label}`, description: text, tone: 'success' })
+      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1600)
+    } catch {
+      toast({ title: 'Could not copy to clipboard', tone: 'error' })
+    }
+  }
 
   useEffect(() => {
     if (initialEnquiryId) {
@@ -395,17 +435,18 @@ export function StudioEnquiries({
               <div className="space-y-1.5">
                 {filteredEnquiries.map((enq) => {
                   const active = enq.id === selected?.id
+                  const enqCountries = enq.preferences?.countries || []
                   return (
                     <button
                       key={enq.id}
                       type="button"
                       onClick={() => setSelectedId(enq.id)}
-                      className={`tactile w-full rounded-[4px] border p-3.5 text-left transition-colors duration-150 ${
+                      className={`tactile relative w-full overflow-hidden rounded-[4px] border p-3.5 text-left transition-colors duration-150 ${
                         active
-                          ? 'border-[#B87352]/55 bg-[#F4F1EC]'
+                          ? 'border-[#B87352]/65 bg-[#F4F1EC] shadow-[inset_3px_0_0_#B87352]'
                           : !enq.isRead
-                            ? 'border-[#B87352]/20 bg-[#FCFBF8] hover:bg-[#F4F1EC]/70'
-                            : 'border-transparent bg-transparent hover:bg-[#F4F1EC]/60'
+                            ? 'border-[#B87352]/25 bg-[#FCFBF8] hover:bg-[#F4F1EC]/70'
+                            : 'border-[rgba(43,41,38,0.08)] bg-transparent hover:bg-[#F4F1EC]/60'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -413,24 +454,60 @@ export function StudioEnquiries({
                           {!enq.isRead && (
                             <span className="h-2 w-2 shrink-0 rounded-full bg-[#B87352]" />
                           )}
-                          <span className="truncate text-[14px] font-medium text-[#262421]">
+                          <span className="truncate text-[14px] font-semibold text-[#1F1D1A]">
                             {enq.name}
                           </span>
                         </div>
                         <span
-                          className={`shrink-0 rounded-[2px] border px-2 py-0.5 text-[10.5px] capitalize ${statusPillClasses(enq.status)}`}
+                          className={`shrink-0 rounded-[2px] border px-2 py-0.5 text-[10.5px] font-medium capitalize ${statusPillClasses(enq.status)}`}
                         >
                           {enq.status.replace('_', ' ')}
                         </span>
                       </div>
-                      <div className="mt-1 flex items-center justify-between gap-2 tabular-nums text-[11.5px] font-light text-[#867E74]">
-                        <span className="font-mono">
-                          {enq.refCode}
-                          {enq.packageCode ? ` · ${enq.packageCode}` : ''}
-                        </span>
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 tabular-nums text-[11.5px] text-[#635B52]">
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-[2px] bg-[#EAE4DA]/80 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#46403A]">
+                            {enq.refCode}
+                          </span>
+                          <span className="text-[11px] text-[#635B52]">
+                            {enq.kind === 'planner' ? 'Safari brief' : 'Contact'}
+                          </span>
+                          {enq.packageCode && (
+                            <span className="rounded-[2px] bg-[#B87352]/12 px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[#8C4E31]">
+                              {enq.packageCode}
+                            </span>
+                          )}
+                        </div>
                         <span>{formatDateShort(enq.submittedAt)}</span>
                       </div>
-                      <p className="mt-1.5 line-clamp-2 text-[12.5px] font-light text-[#5E5850]">
+                      {enqCountries.length > 0 && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {enqCountries.slice(0, 3).map((cid) => {
+                            const f = getCountryFlagSrc(cid, countryById.get(cid)?.flag)
+                            return (
+                              <span
+                                key={cid}
+                                className="inline-flex items-center gap-1 rounded-[2px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] px-1.5 py-0.5 text-[11px] text-[#46403A]"
+                              >
+                                {f ? (
+                                  <img
+                                    src={f}
+                                    alt=""
+                                    className="h-2.5 w-3.5 rounded-[1px] object-cover"
+                                  />
+                                ) : null}
+                                <span>{getCountryName(cid)}</span>
+                              </span>
+                            )
+                          })}
+                          {enq.preferences?.month && (
+                            <span className="text-[11px] text-[#635B52]">
+                              · {enq.preferences.month}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <p className="mt-1.5 line-clamp-2 text-[12.5px] text-[#46403A]">
                         {enq.message || enq.reply}
                       </p>
                     </button>
@@ -441,70 +518,101 @@ export function StudioEnquiries({
           </div>
 
           {/* Right Detail & Triage Reader */}
-          <div className="min-w-0 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-6 lg:col-span-7">
+          <div className="min-w-0 overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] lg:col-span-7">
             {!selected ? (
-              <div className="py-16 text-center text-[14px] font-light text-[#867E74]">
+              <div className="py-16 text-center text-[14px] text-[#635B52]">
                 Select an enquiry to view details.
               </div>
             ) : (
               (() => {
                 const contact = parseReplyContact(selected.reply)
+                const attachedTrip = selected.packageCode
+                  ? tripById.get(selected.packageCode.toUpperCase())
+                  : undefined
+                const prefCountries = selected.preferences.countries || []
+                const prefPlaces = selected.preferences.places || []
+                const mailSubject = `Your Nashivai Safaris ${selected.kind === 'planner' ? 'Safari Brief' : 'Enquiry'} (${selected.refCode})`
+                const mailBody = `Hello ${selected.name.split(/\s+/)[0] || selected.name},\n\nAsante for reaching out to Nashivai Safaris regarding reference ${selected.refCode}.\n\n`
+
                 return (
-                  <div className="space-y-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[rgba(43,41,38,0.1)] pb-5">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-editorial text-[28px] font-light leading-tight text-[#262421]">
+                  <div>
+                    {/* Elevated Top Guest Identity & Triage Header */}
+                    <div className="border-b border-[rgba(43,41,38,0.1)] bg-[#F4F1EC]/75 p-5 sm:p-6">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-[2px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.04em] text-[#46403A]">
+                              {selected.kind === 'planner' ? 'Safari Brief' : 'Contact Message'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => copyQuick(selected.refCode, 'ref', 'reference')}
+                              title="Copy reference code"
+                              className="tactile inline-flex items-center gap-1 rounded-[2px] border border-[#B87352]/40 bg-[#B87352]/12 px-2 py-0.5 font-mono text-[11.5px] font-semibold text-[#8C4E31] hover:border-[#B87352]"
+                            >
+                              <span>{selected.refCode}</span>
+                              {copiedKey === 'ref' ? <Check size={11} /> : <Copy size={11} />}
+                            </button>
+                            <span className="tabular-nums text-[12px] text-[#635B52]">
+                              {formatDateShort(selected.submittedAt)}
+                            </span>
+                          </div>
+
+                          <h2 className="mt-2 font-editorial text-[24px] font-semibold leading-tight text-[#1F1D1A]">
                             {selected.name}
                           </h2>
-                          <span className="rounded-[2px] border border-[#B87352]/35 bg-[#B87352]/10 px-2 py-0.5 font-mono text-[11.5px] text-[#8C4E31]">
-                            {selected.refCode}
-                          </span>
-                          <span className="rounded-[2px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC] px-2 py-0.5 text-[11px] font-light text-[#5E5850]">
-                            {selected.kind === 'planner' ? 'Safari plan' : 'Contact'}
-                          </span>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-[#46403A]">
+                            <span>{selected.reply}</span>
+                            <button
+                              type="button"
+                              onClick={() => copyQuick(selected.reply, 'reply', 'contact')}
+                              className="tactile inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 text-[11.5px] text-[#635B52] hover:bg-[#EAE4DA] hover:text-[#1F1D1A]"
+                            >
+                              {copiedKey === 'reply' ? (
+                                <Check size={12} className="text-[#4B5841]" />
+                              ) : (
+                                <Copy size={12} />
+                              )}
+                              <span>{copiedKey === 'reply' ? 'Copied' : 'Copy'}</span>
+                            </button>
+                          </div>
                         </div>
-                        <div className="mt-1 text-[13px] font-light text-[#5E5850]">
-                          {selected.reply} · {formatDateShort(selected.submittedAt)}
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <CustomSelect
+                            size="md"
+                            ariaLabel="Enquiry status"
+                            value={statusDraft}
+                            disabled={saving}
+                            options={ENQUIRY_STATUS_OPTIONS}
+                            onChange={(val) => setStatusDraft(val as EnquiryStatus)}
+                            className="w-[152px]"
+                          />
+
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() =>
+                              patchEnquiry(
+                                selected.id,
+                                { isRead: !selected.isRead },
+                                selected.isRead ? 'Marked unread' : 'Marked read',
+                              )
+                            }
+                            className="tactile inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 text-[12.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
+                          >
+                            {selected.isRead ? <Envelope size={14} /> : <EnvelopeOpen size={14} />}
+                            {selected.isRead ? 'Mark unread' : 'Mark read'}
+                          </button>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <CustomSelect
-                          size="md"
-                          ariaLabel="Enquiry status"
-                          value={statusDraft}
-                          disabled={saving}
-                          options={ENQUIRY_STATUS_OPTIONS}
-                          onChange={(val) => setStatusDraft(val as EnquiryStatus)}
-                          className="w-[152px]"
-                        />
-
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() =>
-                            patchEnquiry(
-                              selected.id,
-                              { isRead: !selected.isRead },
-                              selected.isRead ? 'Marked unread' : 'Marked read',
-                            )
-                          }
-                          className="tactile inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 text-[12.5px] text-[#262421] hover:border-[#B87352]"
-                        >
-                          {selected.isRead ? <Envelope size={14} /> : <EnvelopeOpen size={14} />}
-                          {selected.isRead ? 'Mark unread' : 'Mark read'}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Quick Reply Actions */}
-                    {(contact.isEmail || contact.isPhone || selected.packageCode) && (
-                      <div className="flex flex-wrap items-center gap-2">
+                      {/* Quick Specialist Action Bar */}
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[rgba(43,41,38,0.08)] pt-4">
                         {contact.isEmail && (
                           <a
-                            href={`mailto:${encodeURIComponent(contact.clean)}?subject=${encodeURIComponent(`Nashivai Safaris · ${selected.refCode}`)}`}
-                            className="tactile inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
+                            href={`mailto:${encodeURIComponent(contact.clean)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`}
+                            className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#9F5F41]"
                           >
                             <EnvelopeSimple size={14} />
                             <span>Reply by email</span>
@@ -513,112 +621,191 @@ export function StudioEnquiries({
                         {contact.isPhone && (
                           <>
                             <a
-                              href={`https://wa.me/${contact.digits}`}
+                              href={`https://wa.me/${contact.digits}?text=${encodeURIComponent(mailBody)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="tactile inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
+                              className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#9F5F41]"
                             >
                               <WhatsappLogo size={14} />
-                              <span>WhatsApp</span>
+                              <span>Reply on WhatsApp</span>
                             </a>
                             <a
                               href={`tel:${contact.clean}`}
-                              className="tactile inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12px] text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
+                              className="tactile inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 py-2 text-[12.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
                             >
                               <Phone size={14} />
                               <span>Call</span>
                             </a>
                           </>
                         )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            printEnquiryBriefPdf({
+                              enquiry: {
+                                ...selected,
+                                status: statusDraft,
+                                adminNotes: notesDraft,
+                              },
+                              contact: officeContact,
+                              tripTitle: attachedTrip?.title,
+                              includeAdminNotes: true,
+                            })
+                          }
+                          className="tactile inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(43,41,38,0.18)] bg-[#FCFBF8] px-3.5 py-2 text-[12.5px] font-medium text-[#1F1D1A] hover:border-[#B87352] hover:text-[#B87352]"
+                        >
+                          <FilePdf size={15} className="text-[#B87352]" />
+                          <span>Print / Save PDF</span>
+                        </button>
                         {selected.packageCode && (
                           <a
                             href={liveSiteUrl(storefrontHref, `/safaris/${selected.packageCode}`)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="tactile inline-flex items-center gap-1 rounded-[3px] border border-[#B87352]/30 bg-[#B87352]/10 px-3 py-1.5 font-mono text-[12px] text-[#8C4E31] hover:border-[#B87352]"
+                            className="tactile inline-flex items-center gap-1 rounded-[4px] border border-[#B87352]/35 bg-[#B87352]/10 px-3 py-2 font-mono text-[12px] font-medium text-[#8C4E31] hover:border-[#B87352]"
                           >
                             <span>View {selected.packageCode}</span>
                             <ArrowUpRight size={12} />
                           </a>
                         )}
                       </div>
-                    )}
+                    </div>
 
-                    {selected.message && (
-                      <div>
-                        <div className="mb-1.5 text-[11.5px] font-medium tracking-[0.04em] uppercase text-[#867E74]">
-                          Guest Message
-                        </div>
-                        <div className="rounded-[4px] border border-[rgba(43,41,38,0.08)] bg-[#F4F1EC] p-4 text-[14px] font-light leading-relaxed text-[#262421]">
-                          {selected.message}
-                        </div>
-                      </div>
-                    )}
-
-                    {selected.kind === 'planner' && (
-                      <div>
-                        <div className="mb-1.5 text-[11.5px] font-medium tracking-[0.04em] uppercase text-[#867E74]">
-                          Safari Preferences
-                        </div>
-                        <div className="grid gap-3.5 rounded-[4px] bg-[#EAE4DA]/65 p-4 text-[13px] sm:grid-cols-2">
-                          <div>
-                            <div className="text-[11.5px] font-light text-[#867E74]">Countries</div>
-                            <div className="mt-0.5 text-[#262421]">
-                              {(selected.preferences.countries || [])
-                                .map((c) => getCountryName(c))
-                                .join(', ') || 'None'}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[11.5px] font-light text-[#867E74]">Places</div>
-                            <div className="mt-0.5 text-[#262421]">
-                              {(selected.preferences.places || []).join(', ') || 'None'}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[11.5px] font-light text-[#867E74]">
-                              Window &amp; length
-                            </div>
-                            <div className="mt-0.5 text-[#262421]">
-                              {selected.preferences.month || 'Flexible'} ·{' '}
-                              {selected.preferences.duration || 'Flexible'}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[11.5px] font-light text-[#867E74]">
-                              Style &amp; budget
-                            </div>
-                            <div className="mt-0.5 text-[#262421]">
-                              {selected.preferences.style || 'Flexible'} ·{' '}
-                              {selected.preferences.budget || 'Flexible'}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[11.5px] font-light text-[#867E74]">Travellers</div>
-                            <div className="mt-0.5 tabular-nums text-[#262421]">
-                              {selected.preferences.group || 'Private'} (
-                              {selected.preferences.adults ?? 2}A
-                              {selected.preferences.children
-                                ? ` / ${selected.preferences.children}C`
-                                : ''}
-                              )
-                            </div>
-                          </div>
-                          {selected.packageCode && (
+                    {/* Structured Detail Content */}
+                    <div className="space-y-5 p-5 sm:p-6">
+                      {selected.kind === 'planner' && (
+                        <div className="space-y-4">
+                          {/* Countries & Reserves Visual Chips */}
+                          <div className="grid gap-4 rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#F4F1EC]/55 p-4 sm:grid-cols-2">
                             <div>
-                              <div className="text-[11.5px] font-light text-[#867E74]">
-                                Base safari
+                              <div className="text-[11px] font-semibold tracking-[0.05em] uppercase text-[#635B52]">
+                                Countries
                               </div>
-                              <div className="mt-0.5 font-mono font-medium text-[#8C4E31]">
-                                {selected.packageCode}
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {prefCountries.length > 0 ? (
+                                  prefCountries.map((cid) => {
+                                    const f = getCountryFlagSrc(cid, countryById.get(cid)?.flag)
+                                    return (
+                                      <span
+                                        key={cid}
+                                        className="inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] px-2.5 py-1 text-[12.5px] font-medium text-[#1F1D1A]"
+                                      >
+                                        {f ? (
+                                          <img
+                                            src={f}
+                                            alt=""
+                                            className="h-3 w-4.5 rounded-[1px] border border-black/10 object-cover"
+                                          />
+                                        ) : null}
+                                        <span>{getCountryName(cid)}</span>
+                                      </span>
+                                    )
+                                  })
+                                ) : (
+                                  <span className="text-[13px] text-[#635B52]">Flexible</span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="text-[11px] font-semibold tracking-[0.05em] uppercase text-[#635B52]">
+                                Parks &amp; Reserves
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {prefPlaces.length > 0 ? (
+                                  prefPlaces.map((place) => (
+                                    <span
+                                      key={place}
+                                      className="inline-flex items-center gap-1 rounded-[3px] border border-[#B87352]/30 bg-[#B87352]/10 px-2.5 py-1 text-[12.5px] font-medium text-[#8C4E31]"
+                                    >
+                                      <MapPin size={11} className="shrink-0 text-[#B87352]" />
+                                      <span>{place}</span>
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="text-[13px] text-[#635B52]">
+                                    Specialist curated
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 3-Column Structured Trip Specs */}
+                          <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] p-3.5">
+                              <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.05em] uppercase text-[#635B52]">
+                                <CalendarBlank size={12} className="text-[#B87352]" />
+                                <span>Window &amp; length</span>
+                              </div>
+                              <div className="mt-1.5 text-[13.5px] font-medium text-[#1F1D1A]">
+                                {selected.preferences.month || 'Flexible'}
+                              </div>
+                              <div className="mt-0.5 text-[12.5px] text-[#46403A]">
+                                {selected.preferences.duration || 'Flexible duration'}
+                              </div>
+                            </div>
+
+                            <div className="rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] p-3.5">
+                              <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.05em] uppercase text-[#635B52]">
+                                <Users size={12} className="text-[#B87352]" />
+                                <span>Travellers</span>
+                              </div>
+                              <div className="mt-1.5 text-[13.5px] font-medium text-[#1F1D1A]">
+                                {selected.preferences.group || 'Private'}
+                              </div>
+                              <div className="mt-0.5 tabular-nums text-[12.5px] text-[#46403A]">
+                                {selected.preferences.adults ?? 2} adults
+                                {selected.preferences.children
+                                  ? `, ${selected.preferences.children} children`
+                                  : ''}
+                              </div>
+                            </div>
+
+                            <div className="rounded-[4px] border border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] p-3.5">
+                              <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.05em] uppercase text-[#635B52]">
+                                <Sparkle size={12} className="text-[#B87352]" />
+                                <span>Style &amp; budget</span>
+                              </div>
+                              <div className="mt-1.5 text-[13.5px] font-medium text-[#1F1D1A]">
+                                {selected.preferences.style || 'Flexible'}
+                              </div>
+                              <div className="mt-0.5 tabular-nums text-[12.5px] text-[#46403A]">
+                                {selected.preferences.budget || 'Flexible'}
+                              </div>
+                            </div>
+                          </div>
+
+                          {selected.packageCode && (
+                            <div className="flex items-center justify-between gap-2 rounded-[4px] border border-[#B87352]/25 bg-[#B87352]/[0.06] px-4 py-2.5 text-[13px]">
+                              <div>
+                                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#8C4E31]">
+                                  Base safari:{' '}
+                                </span>
+                                <span className="font-mono font-semibold text-[#1F1D1A]">
+                                  {selected.packageCode}
+                                </span>
+                                {attachedTrip ? (
+                                  <span className="text-[#46403A]"> · {attachedTrip.title}</span>
+                                ) : null}
                               </div>
                             </div>
                           )}
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    <div className="border-t border-[rgba(43,41,38,0.1)] pt-5">
+                      {selected.message && (
+                        <div>
+                          <div className="mb-1.5 text-[11px] font-semibold tracking-[0.05em] uppercase text-[#635B52]">
+                            Guest Message
+                          </div>
+                          <div className="rounded-[4px] border border-[rgba(43,41,38,0.1)] border-l-[3px] border-l-[#B87352] bg-[#F4F1EC]/75 p-4 text-[14px] leading-relaxed text-[#1F1D1A] whitespace-pre-line">
+                            {selected.message}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="border-t border-[rgba(43,41,38,0.1)] pt-5">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
                         <label
                           htmlFor="studio-admin-notes"
@@ -697,6 +884,7 @@ export function StudioEnquiries({
                           </button>
                         )}
                       </div>
+                    </div>
                     </div>
                   </div>
                 )

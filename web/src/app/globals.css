@@ -314,3 +314,34 @@ body {
     transform: none !important;
   }
 }
+
+/* Clean luxury A4 fallback stylesheet for direct Ctrl+P printing */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+  }
+
+  header,
+  footer,
+  .print\:hidden,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  article,
+  section,
+  figure,
+  table {
+    break-inside: avoid;
+  }
+}

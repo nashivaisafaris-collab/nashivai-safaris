@@ -55,7 +55,7 @@ export function HomeRouteFinderStrip({ countries, trips }: HomeRouteFinderStripP
     if (selectedGroup) params.set('group', selectedGroup)
     const qs = params.toString()
     if (matchingCount === 0) {
-      return qs ? `/plan?${qs}` : '/plan'
+      return qs ? `/plan?${qs}` : '/plan?new=1'
     }
     return qs ? `/safaris?${qs}` : '/safaris'
   }, [matchingCount, selectedCountry, selectedStyle, selectedGroup])

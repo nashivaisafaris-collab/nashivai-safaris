@@ -886,6 +886,9 @@ export function StudioCockpit({
             <StudioEnquiries
               enquiries={data.enquiries}
               newsletter={data.newsletter}
+              contact={data.contact}
+              countries={data.countries}
+              trips={data.allTrips}
               storefrontHref={storefrontHref}
               initialEnquiryId={pendingEnquiryId}
               initialTab={pendingInboxTab}

@@ -1424,7 +1424,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
                     Selected for your trip ({plannedParks.length})
                   </span>
                   <Link
-                    href="/plan"
+                    href="/plan?from=map"
                     className="tactile inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-medium text-[#B87352] hover:text-[#9F5F41]"
                   >
                     <span>Open Plan</span>
@@ -1461,7 +1461,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
 
           <div className="shrink-0 border-t border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-4">
             <Link
-              href={activeCountryName ? `/plan?country=${countryFilter}` : '/plan'}
+              href={activeCountryName ? `/plan?country=${countryFilter}&from=map` : '/plan?from=map'}
               className="tactile inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[3px] bg-[#B87352] px-4 py-2.5 text-[13px] font-normal text-white hover:bg-[#9F5F41]"
             >
               <span>
@@ -1640,7 +1640,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
           {planned ? (
             <div className="flex items-center justify-between gap-2 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC] px-3 py-2">
               <Link
-                href="/plan"
+                href="/plan?from=map"
                 className="tactile inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium text-[#B87352] hover:text-[#9F5F41]"
               >
                 <span>Open Plan ({plannedParkIds.length})</span>
@@ -1765,7 +1765,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
         ) : (
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <Link
-              href="/plan"
+              href="/plan?from=map"
               className="tactile inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[3px] bg-[#B87352] px-3 py-2 text-[12.5px] font-medium text-white hover:bg-[#9F5F41]"
             >
               <span>Open Plan ({plannedParkIds.length})</span>
@@ -1799,7 +1799,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
 
               {plannedParkIds.length > 0 ? (
                 <Link
-                  href="/plan"
+                  href="/plan?from=map"
                   className="tactile inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#B87352]/40 bg-[#B87352]/12 px-3 py-1 text-[12px] font-medium text-[#9F5F41] hover:border-[#B87352] hover:bg-[#B87352] hover:text-white lg:hidden"
                 >
                   <span>Trip stops ({plannedParkIds.length})</span>
@@ -1920,7 +1920,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
 
               {plannedParkIds.length > 0 ? (
                 <Link
-                  href="/plan"
+                  href="/plan?from=map"
                   className="tactile ml-1 hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#B87352]/40 bg-[#B87352]/12 px-3 py-1.5 text-[12px] font-medium text-[#9F5F41] hover:border-[#B87352] hover:bg-[#B87352] hover:text-white lg:inline-flex"
                 >
                   <span>Trip stops ({plannedParkIds.length})</span>
@@ -2243,7 +2243,7 @@ export function AfricaAtlasClient({ countries, parks, trips }: AfricaAtlasClient
               {/* Mobile Bottom Floating Trip Stops Pill (< lg, when no reserve selected) */}
               {!selectedPark && plannedParkIds.length > 0 ? (
                 <Link
-                  href="/plan"
+                  href="/plan?from=map"
                   data-map-ui="true"
                   className="tactile absolute bottom-3 left-1/2 z-20 inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#B87352]/40 bg-[#1D1C19]/92 px-4 py-2 text-[12px] font-normal text-[#FCFBF8] shadow-[0_10px_28px_rgba(29,28,25,0.26)] backdrop-blur-md lg:hidden"
                 >

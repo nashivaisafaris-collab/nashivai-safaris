@@ -11,6 +11,7 @@ import {
   CaretDown,
   Check,
   Eye,
+  FilePdf,
   Files,
   MagnifyingGlass,
   Phone,
@@ -26,6 +27,7 @@ import {
   MONTH_SHORT,
   seasonToneClasses,
 } from '@/lib/format'
+import { printPackingListPdf } from '@/lib/printPdf'
 import {
   BOOKING_POLICY,
   FAQ_CATEGORY_GROUPS,
@@ -477,23 +479,39 @@ export function TravelGuideTopicClient({
           {/* Contextual Hero Control */}
           <div className="mt-7">
             {slug === 'packing' && (
-              <div className="max-w-[420px] rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-4">
-                <div className="flex items-center justify-between gap-3">
+              <div className="max-w-[460px] rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <output
                     aria-live="polite"
                     className="tabular-nums text-[13.5px] font-medium text-[#262421]"
                   >
                     {packedItems.length} of {totalPackingItems} packed
                   </output>
-                  <button
-                    type="button"
-                    disabled={packedItems.length === 0}
-                    onClick={resetPackingList}
-                    className="tactile inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12px] font-normal text-[#262421] hover:border-[#B87352] hover:text-[#B87352] disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    <ArrowCounterClockwise size={13} />
-                    <span>Reset list</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        printPackingListPdf({
+                          topics: GUIDE_PAGES.packing.topics,
+                          packedItems,
+                          contact,
+                        })
+                      }
+                      className="tactile inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 py-1.5 text-[12px] font-normal text-[#262421] hover:border-[#B87352] hover:text-[#B87352]"
+                    >
+                      <FilePdf size={13} className="text-[#B87352]" />
+                      <span>Print PDF</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={packedItems.length === 0}
+                      onClick={resetPackingList}
+                      className="tactile inline-flex items-center gap-1.5 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12px] font-normal text-[#262421] hover:border-[#B87352] hover:text-[#B87352] disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <ArrowCounterClockwise size={13} />
+                      <span>Reset list</span>
+                    </button>
+                  </div>
                 </div>
                 <div
                   aria-hidden="true"

@@ -931,7 +931,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
                     <span>Reset filters</span>
                   </button>
                   <Link
-                    href="/plan"
+                    href="/plan?new=1"
                     className="tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13px] font-normal text-white hover:bg-[#9F5F41]"
                   >
                     <span>Plan a custom safari</span>

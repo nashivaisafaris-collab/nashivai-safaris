@@ -199,7 +199,7 @@ export function ShortlistDrawer() {
               href={
                 savedTrips.length > 0
                   ? `/plan?trips=${encodeURIComponent(savedTrips.map((t) => t.id).join(','))}`
-                  : '/plan'
+                  : '/plan?new=1'
               }
               onClick={() => setShortlistOpen(false)}
               tabIndex={shortlistOpen ? 0 : -1}

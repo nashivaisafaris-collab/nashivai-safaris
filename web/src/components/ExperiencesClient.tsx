@@ -214,7 +214,7 @@ export function ExperiencesClient({ experiences, stays, trips }: ExperiencesClie
                   <div className="mt-auto pt-4">
                     <div className="flex items-center justify-between border-t border-[rgba(43,41,38,0.1)] pt-3">
                       <Link
-                        href="/plan"
+                        href={`/plan?stay=${encodeURIComponent(item.name)}`}
                         className="tactile inline-flex items-center gap-1.5 text-[13px] font-normal text-[#B87352] hover:text-[#9F5F41]"
                       >
                         <span>Include in safari plan</span>
@@ -296,7 +296,7 @@ export function ExperiencesClient({ experiences, stays, trips }: ExperiencesClie
 
                   <div className="mt-6">
                     <Link
-                      href="/plan"
+                      href={`/plan?experience=${encodeURIComponent(item.name)}`}
                       className="tactile inline-flex items-center gap-1.5 text-[13.5px] text-[#B87352] hover:text-[#9F5F41]"
                     >
                       Plan around {item.name.toLowerCase()}

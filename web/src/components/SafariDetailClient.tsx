@@ -23,6 +23,7 @@ import {
 } from '@phosphor-icons/react'
 import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { assetPath, estimateTripCost, formatDaysLabel, formatUsd } from '@/lib/format'
+import { printSafariItineraryPdf } from '@/lib/printPdf'
 import type { Destination, Trip } from '@/lib/types'
 import { SafariRouteMap } from './SafariRouteMap'
 import { useToast } from './ToastProvider'
@@ -178,7 +179,7 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
   }
 
   const handlePrint = () => {
-    if (typeof window !== 'undefined') window.print()
+    printSafariItineraryPdf({ trip, contact: catalogue.contact })
   }
 
   return (
@@ -358,7 +359,7 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
                   className="tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 py-2 text-[12.5px] font-normal text-[#5E5850] hover:border-[rgba(43,41,38,0.34)] hover:text-[#262421]"
                 >
                   <Printer size={14} />
-                  <span>Print</span>
+                  <span>Print PDF</span>
                 </button>
               </div>
             </div>

@@ -1,17 +1,37 @@
 'use client'
 
-import { useState } from 'react'
-import { ArrowRight, CheckCircle } from '@phosphor-icons/react'
+import { useEffect, useState } from 'react'
+import { ArrowRight } from '@phosphor-icons/react'
+import {
+  clearSubmittedEnquiry,
+  loadSubmittedEnquiry,
+  saveSubmittedEnquiry,
+} from '@/lib/submissionStorage'
+import type { ContactInfo, Enquiry } from '@/lib/types'
+import { SubmissionConfirmation } from './SubmissionConfirmation'
 import { useToast } from './ToastProvider'
 
-export function ContactFormClient() {
+interface ContactFormClientProps {
+  contact: ContactInfo
+}
+
+export function ContactFormClient({ contact }: ContactFormClientProps) {
   const { toast } = useToast()
   const [name, setName] = useState('')
   const [reply, setReply] = useState('')
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [refCode, setRefCode] = useState<string | null>(null)
+  const [confirmation, setConfirmation] = useState<Enquiry | null>(null)
+  const [savedAt, setSavedAt] = useState<number | undefined>(undefined)
+
+  useEffect(() => {
+    const stored = loadSubmittedEnquiry('contact')
+    if (stored) {
+      setConfirmation(stored.enquiry)
+      setSavedAt(stored.savedAt)
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -46,12 +66,29 @@ export function ContactFormClient() {
         setError(data?.error || 'Could not send your message right now.')
         return
       }
-      setRefCode(data.refCode)
+      const enquiry: Enquiry = data.enquiry || {
+        id: data.refCode || 'contact',
+        refCode: data.refCode,
+        submittedAt: new Date().toISOString(),
+        kind: 'contact',
+        packageCode: null,
+        name: name.trim(),
+        reply: reply.trim(),
+        message: message.trim(),
+        preferences: {},
+        status: 'new',
+        isRead: false,
+        adminNotes: '',
+        updatedAt: new Date().toISOString(),
+      }
+      const stored = saveSubmittedEnquiry('contact', enquiry)
+      setConfirmation(stored.enquiry)
+      setSavedAt(stored.savedAt)
       setName('')
       setReply('')
       setMessage('')
       toast({
-        title: `Message received (${data.refCode})`,
+        title: `Message received (${enquiry.refCode})`,
         description: 'Our Nashivai team will respond shortly.',
         tone: 'success',
       })
@@ -62,28 +99,23 @@ export function ContactFormClient() {
     }
   }
 
-  if (refCode) {
+  if (confirmation) {
     return (
-      <div className="rounded-[3px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-7 sm:p-9">
-        <div className="flex items-start gap-3.5">
-          <CheckCircle size={24} weight="fill" className="mt-1 shrink-0 text-[#B87352]" />
-          <div>
-            <h2 className="font-editorial text-[30px] font-light text-[#262421]">
-              Thank you, your note is with us
-            </h2>
-            <p className="mt-1.5 text-[14.5px] font-light text-[#5E5850]">
-              Reference <span className="tabular-nums font-medium text-[#8C4E31]">{refCode}</span> has been logged with our Nashivai specialists.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setRefCode(null)}
-          className="tactile mt-6 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-4 py-2.5 text-[13px] text-[#262421] hover:border-[#B87352]"
-        >
-          Send another message
-        </button>
-      </div>
+      <SubmissionConfirmation
+        enquiry={confirmation}
+        contact={contact}
+        savedAt={savedAt}
+        variant="compact"
+        onStartAnother={() => {
+          clearSubmittedEnquiry('contact')
+          setConfirmation(null)
+          setSavedAt(undefined)
+          setName('')
+          setReply('')
+          setMessage('')
+          setError('')
+        }}
+      />
     )
   }
 
