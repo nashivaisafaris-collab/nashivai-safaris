@@ -152,7 +152,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
               <span>Safari Calendar</span>
             </h1>
             <span className="tabular-nums text-[12.5px] font-light text-[#867E74]">
-              12 months · {orderedCountries.length} countries
+              {`12 months · ${orderedCountries.length} countries`}
             </span>
           </div>
 
@@ -161,7 +161,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
               href="/destinations"
               className="tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3.5 py-2 text-[12.5px] font-normal text-[#262421] hover:border-[#B87352]"
             >
-              <span>All {parks.length} reserves</span>
+              <span>{`All ${parks.length} reserves`}</span>
             </Link>
             <Link
               href="/map"
@@ -174,7 +174,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
               href={`/plan?month=${encodeURIComponent(MONTH_FULL[selectedMonth])}&country=${activeCountry?.id || 'tanzania'}`}
               className="tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] bg-[#B87352] px-4 py-2 text-[12.5px] font-normal text-white hover:bg-[#9F5F41]"
             >
-              <span>Plan for {MONTH_SHORT[selectedMonth]}</span>
+              <span>{`Plan for ${MONTH_SHORT[selectedMonth]}`}</span>
               <ArrowRight size={13} />
             </Link>
           </div>
@@ -233,7 +233,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
                   {MONTH_FULL[selectedMonth]}
                 </h2>
                 <span className="tabular-nums rounded-[2px] border border-[#E3A98A]/40 bg-[#B87352]/20 px-2 py-0.5 text-[11px] text-[#E3A98A]">
-                  {monthSummary.peak} peak · {monthSummary.great} great
+                  {`${monthSummary.peak} peak · ${monthSummary.great} great`}
                 </span>
               </div>
               <p className="mt-1.5 text-[13.5px] font-light text-[#C8C1B6]">
@@ -416,7 +416,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
                     <span>{activeCountry.area || activeCountry.region}</span>
                   </div>
                   <div className="mt-1 font-editorial text-[30px] font-light leading-none">
-                    {activeCountry.name} · {MONTH_FULL[selectedMonth]}
+                    {`${activeCountry.name} · ${MONTH_FULL[selectedMonth]}`}
                   </div>
                 </div>
               </div>
@@ -429,7 +429,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
                       <span
                         className={`rounded-[2px] border px-2.5 py-0.5 text-[11.5px] font-medium ${activeTone.bg} ${activeTone.border} ${activeTone.text}`}
                       >
-                        {activeMonthDetail.tag} · {activeTone.label}
+                        {`${activeMonthDetail.tag} · ${activeTone.label}`}
                       </span>
                       <span className="text-[12px] font-light text-[#867E74]">
                         {activeCountry.region}
@@ -441,13 +441,13 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
                         href={`/destinations/${activeCountry.id}`}
                         className="tactile inline-flex items-center gap-1 rounded-[3px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12px] text-[#262421] hover:border-[#B87352]"
                       >
-                        <span>{activeCountry.name} guide</span>
+                        <span>{`${activeCountry.name} guide`}</span>
                       </Link>
                       <Link
                         href={`/plan?country=${activeCountry.id}&month=${encodeURIComponent(MONTH_FULL[selectedMonth])}`}
                         className="tactile inline-flex items-center gap-1 rounded-[3px] bg-[#B87352] px-3.5 py-1.5 text-[12px] text-white hover:bg-[#9F5F41]"
                       >
-                        <span>Plan {MONTH_SHORT[selectedMonth]}</span>
+                        <span>{`Plan for ${MONTH_SHORT[selectedMonth]}`}</span>
                         <ArrowRight size={12} />
                       </Link>
                     </div>
@@ -472,7 +472,7 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
                   <div className="mt-4 border-t border-[rgba(43,41,38,0.1)] pt-3.5">
                     <div className="mb-2 flex items-center justify-between text-[11.5px]">
                       <span className="font-medium uppercase tracking-[0.05em] text-[#867E74]">
-                        Key reserves in {activeCountry.name}
+                        {`Key reserves in ${activeCountry.name}`}
                       </span>
                       <Link
                         href={`/map?country=${activeCountry.id}`}
@@ -503,13 +503,14 @@ export function SafariCalendarClient({ countries, parks, trips }: SafariCalendar
               <div className="p-5">
                 <div className="mb-3 flex items-baseline justify-between gap-2">
                   <span className="text-[11.5px] font-medium uppercase tracking-[0.05em] text-[#867E74]">
-                    Timed routes · {activeCountry.name} in {MONTH_FULL[selectedMonth]}
+                    {`Timed routes · ${activeCountry.name} · ${MONTH_FULL[selectedMonth]}`}
                   </span>
                   <Link
                     href={`/safaris?country=${activeCountry.id}`}
-                    className="tactile text-[12.5px] text-[#8C4E31] hover:text-[#B87352]"
+                    className="tactile inline-flex items-center gap-1 text-[12.5px] text-[#8C4E31] hover:text-[#B87352]"
                   >
-                    All {activeCountry.name} safaris →
+                    <span>{`All ${activeCountry.name} safaris`}</span>
+                    <ArrowRight size={12} />
                   </Link>
                 </div>
 

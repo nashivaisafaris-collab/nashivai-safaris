@@ -49,7 +49,7 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[580px]">
             <h2 className="font-editorial text-[32px] font-light leading-[1.08] text-[#262421] sm:text-[40px]">
-              {orderedCountries.length} {orderedCountries.length === 1 ? 'country' : 'countries'}, distinct landscapes
+              {`${orderedCountries.length} ${orderedCountries.length === 1 ? 'country' : 'countries'}, distinct landscapes`}
             </h2>
           </div>
 
@@ -114,7 +114,7 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
                 {/* Top row: flag + counts */}
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <span className="tabular-nums rounded-[3px] border border-white/18 bg-[#1D1C19]/70 px-2.5 py-1 text-[11px] font-light text-[#F4F1EC] backdrop-blur-xs">
-                    {reserveCount} reserves · {safariCount} {safariCount === 1 ? 'safari' : 'safaris'}
+                    {`${reserveCount} reserves · ${safariCount} ${safariCount === 1 ? 'safari' : 'safaris'}`}
                   </span>
 
                   {flagSrc ? (
@@ -130,7 +130,7 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
                 {/* Bottom country editorial details */}
                 <div className="relative z-10 min-w-0">
                   <span className="inline-block rounded-[2px] border border-[#E3A98A]/35 bg-[#1D1C19]/70 px-2 py-0.5 text-[11px] font-light text-[#E3A98A] backdrop-blur-xs">
-                    Peak: {peakLabel}
+                    {`Peak: ${peakLabel}`}
                   </span>
 
                   <h3 className="mt-2.5 font-editorial text-[32px] font-light leading-[1.04] text-white">
@@ -142,7 +142,7 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
                   </p>
 
                   <span className="mt-3.5 inline-flex items-center gap-1.5 text-[12.5px] font-light text-[#E3A98A] transition-colors group-hover:text-white">
-                    <span>Explore {country.name}</span>
+                    <span>{`Explore ${country.name}`}</span>
                     <ArrowRight
                       size={13}
                       className="transition-transform duration-200 group-hover:translate-x-0.5"

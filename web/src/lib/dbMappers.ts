@@ -183,6 +183,15 @@ CREATE TABLE IF NOT EXISTS media_assets (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_media_created ON media_assets (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS translations (
+  lang TEXT NOT NULL,
+  source_text TEXT NOT NULL,
+  translated_text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (lang, source_text)
+);
+CREATE INDEX IF NOT EXISTS idx_translations_lang ON translations (lang);
 `
 
 type Row = Record<string, unknown>

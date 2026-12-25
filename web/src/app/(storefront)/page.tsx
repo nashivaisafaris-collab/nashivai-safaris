@@ -88,7 +88,7 @@ export default async function HomePage() {
               href="/safaris"
               className="tactile inline-flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-normal text-[#B87352] hover:text-[#9F5F41]"
             >
-              <span>Explore all {trips.length} safaris</span>
+              <span>{`Explore all ${trips.length} safaris`}</span>
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -137,7 +137,7 @@ export default async function HomePage() {
                 href="/experiences?tab=stays"
                 className="tactile inline-flex items-center gap-1.5 whitespace-nowrap text-[13.5px] font-normal text-[#B87352] hover:text-[#9F5F41]"
               >
-                <span>Explore all {stays.length} stays</span>
+                <span>{`Explore all ${stays.length} stays`}</span>
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -286,7 +286,7 @@ export default async function HomePage() {
                     />
                   </div>
                   <div className="mt-4 text-[12.5px] font-light text-[#867E74]">
-                    {story.category} · {story.readMinutes} min read
+                    {`${story.category} · ${story.readMinutes} min read`}
                   </div>
                   <h3 className="mt-1.5 font-editorial text-[24px] font-normal leading-[1.2] text-[#262421] transition-colors group-hover:text-[#B87352]">
                     {story.title}

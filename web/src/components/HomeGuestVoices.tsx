@@ -21,16 +21,28 @@ export function HomeGuestVoices({ reviews }: { reviews: Review[] }) {
 
       <blockquote className="mt-4">
         <p className="pb-1 font-editorial text-[24px] font-light italic leading-[1.32] text-[#262421] sm:text-[32px] lg:text-[36px]">
-          “{current.quote}”
+          <span aria-hidden="true">“</span>
+          <span>{current.quote}</span>
+          <span aria-hidden="true">”</span>
         </p>
 
         <footer className="mt-4 text-[14px] font-light text-[#5E5850]">
           <span className="font-normal text-[#262421]">{current.guestName}</span>
-          {current.country && <span> · {current.country}</span>}
+          {current.country && (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span>{current.country}</span>
+            </>
+          )}
           {current.tripTitle && (
             <span className="mt-1 block text-[13px] text-[#867E74]">
-              {current.tripTitle}
-              {current.travelDate ? ` · ${current.travelDate}` : ''}
+              <span>{current.tripTitle}</span>
+              {current.travelDate ? (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span>{current.travelDate}</span>
+                </>
+              ) : null}
             </span>
           )}
         </footer>

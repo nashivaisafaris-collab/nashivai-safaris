@@ -134,10 +134,7 @@ export function AboutClient({ contact, countries, reviews, stats }: AboutClientP
               </h1>
 
               <p className="mt-4 max-w-[48ch] text-[15.5px] font-light leading-[1.72] text-[#5E5850]">
-                Nashivai began in 2019 with a single Land Cruiser and small private safaris in
-                northern Tanzania. Today we design tailor-made journeys across{' '}
-                {stats.countriesCount} African countries, still starting by asking what you would
-                wake up early to see.
+                {`Nashivai began in 2019 with a single Land Cruiser and small private safaris in northern Tanzania. Today we design tailor-made journeys across ${stats.countriesCount} African countries, still starting by asking what you would wake up early to see.`}
               </p>
 
               {/* Quiet Editorial Fact Ledger (No boxed dashboard cards) */}
@@ -629,8 +626,7 @@ export function AboutClient({ contact, countries, reviews, stats }: AboutClientP
                 Where we guide across Africa
               </h2>
               <p className="mt-1 text-[14px] font-light text-[#5E5850]">
-                {stats.parksCount} mapped reserves and {stats.staysCount} curated camps &amp;
-                lodges.
+                {`${stats.parksCount} mapped reserves and ${stats.staysCount} curated camps & lodges.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -71,6 +71,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/assets/languages/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=300, must-revalidate',
+          },
+        ],
+      },
+      {
         source: '/media/:path*',
         headers: [
           {

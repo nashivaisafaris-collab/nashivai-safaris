@@ -101,9 +101,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
               When the wilderness moves
             </h2>
             <p className="mt-1.5 text-[14px] font-light text-[#C8C1B6]">
-              Wildlife highlights across {orderedCountries.length}{' '}
-              {orderedCountries.length === 1 ? 'country' : 'countries'} in{' '}
-              <span className="text-[#F4F1EC]">{MONTH_FULL[monthIdx]}</span>.
+              {`Wildlife highlights across ${orderedCountries.length} ${orderedCountries.length === 1 ? 'country' : 'countries'} in ${MONTH_FULL[monthIdx]}.`}
             </p>
           </div>
 
@@ -220,7 +218,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
                     onClick={(e) => e.stopPropagation()}
                     className="tactile inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-light text-[#E3A98A] hover:text-white"
                   >
-                    <span>Explore {country.name}</span>
+                    <span>{`Explore ${country.name}`}</span>
                     <ArrowRight
                       size={13}
                       className="transition-transform duration-200 group-hover:translate-x-0.5"
@@ -242,8 +240,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h3 className="font-editorial text-[24px] font-light text-[#F4F1EC] sm:text-[30px]">
-                  Safaris timed for {MONTH_FULL[monthIdx]}
-                  {focusedCountryId ? ` in ${getCountryName(focusedCountryId)}` : ''}
+                  {`Safaris timed for ${MONTH_FULL[monthIdx]}${focusedCountryId ? ` in ${getCountryName(focusedCountryId)}` : ''}`}
                 </h3>
               </div>
 
@@ -261,7 +258,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
                   href={`/plan?month=${encodeURIComponent(MONTH_FULL[monthIdx])}${focusedCountryId ? `&country=${focusedCountryId}` : ''}`}
                   className="tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] bg-[#B87352] px-4 py-2 text-[12.5px] font-normal text-white hover:bg-[#9F5F41]"
                 >
-                  <span>Plan for {MONTH_SHORT[monthIdx]}</span>
+                  <span>{`Plan for ${MONTH_SHORT[monthIdx]}`}</span>
                   <ArrowRight size={13} />
                 </Link>
               </div>
@@ -296,7 +293,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
                           />
                         ) : null}
                         <span>
-                          {getCountryName(trip.country)} · {formatDaysLabel(trip.days)}
+                          {`${getCountryName(trip.country)} · ${formatDaysLabel(trip.days)}`}
                         </span>
                       </span>
 

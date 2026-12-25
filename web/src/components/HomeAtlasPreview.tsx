@@ -161,8 +161,9 @@ export function HomeAtlasPreview({ countries, parks, trips }: HomeAtlasPreviewPr
               Across Africa&apos;s Great Reserves
             </h2>
             <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">
-              {parks.length} mapped reserves across {orderedCountries.length} safari{' '}
-              {orderedCountries.length === 1 ? 'country' : 'countries'}.
+              {`${parks.length} mapped reserves across ${orderedCountries.length} safari ${
+                orderedCountries.length === 1 ? 'country' : 'countries'
+              }.`}
             </p>
           </div>
 
