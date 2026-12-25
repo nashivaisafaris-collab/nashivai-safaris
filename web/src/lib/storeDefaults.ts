@@ -124,8 +124,7 @@ export const HOME_CONTENT_DEFAULTS: HomeContent = {
     'Every route is shaped around your pace and the seasonal pulse of wildlife, with private guides who know when to linger by a river crossing and when to take the quiet track back to camp.',
   promiseImage: '/assets/130.webp',
   closingHeading: 'Ready to shape a route around your dates?',
-  closingBody:
-    'Choose your countries, target months, and travel rhythm in four quick steps. Our Nashivai specialists reply personally within 24 hours.',
+  closingBody: 'Personal replies from our Nashivai specialists within 24 hours.',
   closingCtaLabel: 'Start your trip brief',
   footerResourcesHeading: 'Tourism, conservation & travel resources',
   footerResourcesNote:

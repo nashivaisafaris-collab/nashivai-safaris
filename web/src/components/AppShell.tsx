@@ -34,10 +34,12 @@ const DESKTOP_LINKS = [
   { href: '/safaris', label: 'Safaris' },
   { href: '/map', label: 'Map' },
   { href: '/destinations', label: 'Destinations' },
+  { href: '/calendar', label: 'Calendar' },
 ]
 
 const GUIDE_DROPDOWN_LINKS = [
   { href: '/guide', label: 'Plan your visit', exact: true },
+  { href: '/calendar', label: 'Safari calendar' },
   { href: '/guide/seasons', label: 'When to go' },
   { href: '/guide/flights', label: 'Getting here' },
   { href: '/guide/entry', label: 'Entry & visas' },
@@ -51,7 +53,8 @@ const MENU_PRIMARY_LINKS_BEFORE_GUIDE = [
   { href: '/', label: 'Home' },
   { href: '/safaris', label: 'Safaris' },
   { href: '/map', label: 'Map' },
-  { href: '/destinations', label: 'Destinations & Seasons' },
+  { href: '/destinations', label: 'Destinations' },
+  { href: '/calendar', label: 'Safari Calendar' },
   { href: '/experiences', label: 'Experiences & Camps' },
 ]
 
@@ -378,9 +381,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             veinColor="#F4F1EC"
             shadeColor="#1D1C19"
           />
-          <div className="relative z-20 mx-auto max-w-[1320px] px-5 pt-14 pb-10 sm:px-8 lg:px-10 lg:pt-18">
+          <div className="relative z-20 mx-auto max-w-[1320px] px-5 pt-10 pb-8 sm:px-8 lg:px-10 lg:pt-12">
             {/* Top 3 Columns: Travel With Confidence | Talk To Our Team | Safari Notes By Email */}
-            <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
+            <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
               {/* Column 1: Travel with confidence */}
               <div className="min-w-0 lg:col-span-4">
                 <h3 className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#C8C1B6]">
@@ -506,11 +509,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             />
 
             {/* Bottom Bar */}
-            <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6 text-[12.5px] font-light text-[#968E83]">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[12.5px] font-light text-[#968E83]">
               <span>© {new Date().getFullYear()} Nashivai Safaris · Arusha, Tanzania</span>
               <div className="flex flex-wrap items-center gap-5">
                 <Link href="/safaris" className="hover:text-[#F4F1EC]">
                   Safaris
+                </Link>
+                <Link href="/calendar" className="hover:text-[#F4F1EC]">
+                  Calendar
                 </Link>
                 <Link href="/contact" className="hover:text-[#F4F1EC]">
                   Privacy

@@ -103,7 +103,7 @@ export function FooterResourcesSlider({
   if (resources.length === 0) return null
 
   return (
-    <div className="mt-12 border-t border-white/12 pt-9">
+    <div className="mt-8 border-t border-white/12 pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#C8C1B6]">
           {heading}

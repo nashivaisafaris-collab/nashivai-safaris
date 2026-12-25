@@ -142,15 +142,15 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
   const mapHref = focusCountry !== 'all' ? `/map?country=${focusCountry}` : '/map'
 
   return (
-    <section className="bg-[#EAE4DA] py-20 lg:py-28">
+    <section className="bg-[#EAE4DA] py-10 lg:py-14">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[580px]">
-            <h2 className="font-editorial text-[36px] font-light leading-[1.1] text-[#262421] sm:text-[46px]">
+            <h2 className="font-editorial text-[34px] font-light leading-[1.1] text-[#262421] sm:text-[42px]">
               Across East &amp; Southern Africa
             </h2>
-            <p className="mt-3 text-[15px] font-light leading-relaxed text-[#5E5850]">
-              Explore {parks.length} mapped reserves from the volcanic highlands of northern Tanzania and Rwanda’s misty bamboo forests to the channels of the Okavango Delta.
+            <p className="mt-1.5 text-[14px] font-light text-[#5E5850]">
+              {parks.length} mapped reserves across six safari countries.
             </p>
           </div>
 
@@ -168,7 +168,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
         <div
           role="group"
           aria-label="Zoom map to country"
-          className="mt-7 flex flex-wrap items-center gap-2"
+          className="mt-5 flex flex-wrap items-center gap-2"
         >
           <button
             type="button"
@@ -212,7 +212,7 @@ export function HomeAtlasPreview({ parks, trips }: HomeAtlasPreviewProps) {
           })}
         </div>
 
-        <div className="mt-9 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-6 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left: Tightly Framed 6-Country Warm Linen Cartographic Africa SVG */}
           <div className="min-w-0 lg:col-span-7">
             <div className="relative overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#E5DFD4]">

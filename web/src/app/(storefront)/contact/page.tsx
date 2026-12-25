@@ -11,12 +11,12 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-[1320px] px-5 pt-6 pb-12 sm:px-8 lg:flex lg:min-h-[calc(100dvh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-8">
       {/* Compact Header Row */}
-      <div className="flex flex-col justify-between gap-2 border-b border-[rgba(43,41,38,0.12)] pb-5 lg:flex-row lg:items-end">
-        <h1 className="font-editorial text-[36px] font-light leading-none text-[#262421] sm:text-[44px]">
+      <div className="flex flex-col justify-between gap-2 border-b border-[rgba(43,41,38,0.12)] pb-4 lg:flex-row lg:items-end">
+        <h1 className="font-editorial text-[34px] font-light leading-none text-[#262421] sm:text-[42px]">
           Contact Us
         </h1>
-        <p className="max-w-[540px] text-[14px] font-light leading-relaxed text-[#5E5850]">
-          Speak directly with our Nashivai safari specialists or our coordination office in Washington State.
+        <p className="text-[13.5px] font-light text-[#5E5850]">
+          Arusha, Tanzania &amp; Washington State, USA.
         </p>
       </div>
 

@@ -24,14 +24,14 @@ export function ExperiencesClient({ experiences, stays, trips }: ExperiencesClie
   const items = tab === 'experiences' ? experiences : stays
 
   return (
-    <div className="mx-auto max-w-[1320px] px-5 pt-12 pb-24 sm:px-8 lg:px-10 lg:pt-16">
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[rgba(43,41,38,0.12)] pb-10">
-        <div className="max-w-[620px]">
-          <h1 className="font-editorial text-[42px] font-light leading-[1.06] text-[#262421] sm:text-[56px]">
+    <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-14 sm:px-8 lg:px-10 lg:pt-9">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(43,41,38,0.12)] pb-5">
+        <div className="max-w-[540px]">
+          <h1 className="font-editorial text-[36px] font-light leading-[1.06] text-[#262421] sm:text-[46px]">
             Experiences &amp; Stays
           </h1>
-          <p className="mt-4 text-[15.5px] font-light leading-[1.7] text-[#5E5850]">
-            Choose how you wish to spend your days in the bush, from unhurried migration tracking and forest primate treks to canvas mobile camps and Indian Ocean villas.
+          <p className="mt-1.5 text-[14px] font-light text-[#5E5850]">
+            Wildlife drives, primate treks, canvas camps &amp; coastal stays.
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export function ExperiencesClient({ experiences, stays, trips }: ExperiencesClie
       </div>
 
       {/* Editorial Photography Spreads */}
-      <div className="mt-14 space-y-20">
+      <div className="mt-8 space-y-10">
         {items.map((item, idx) => {
           const linked = item.linkedTrips
             .map((code) => tripById.get(code))
@@ -92,7 +92,7 @@ export function ExperiencesClient({ experiences, stays, trips }: ExperiencesClie
           return (
             <article
               key={item.id}
-              className="editorial-card grid items-center gap-8 border-b border-[rgba(43,41,38,0.1)] pb-16 last:border-b-0 last:pb-0 lg:grid-cols-12 lg:gap-14"
+              className="editorial-card grid items-center gap-7 border-b border-[rgba(43,41,38,0.1)] pb-10 last:border-b-0 last:pb-0 lg:grid-cols-12 lg:gap-10"
             >
               <div className={`min-w-0 lg:col-span-7 ${reversed ? 'lg:order-2' : ''}`}>
                 <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] bg-[#EAE4DA]">

@@ -50,9 +50,9 @@ export function JournalClient({ articles, faq, reviews }: JournalClientProps) {
   const hero = GUIDE_INTROS.journal
 
   return (
-    <div className="mx-auto max-w-[1320px] px-5 pt-10 pb-24 sm:px-8 lg:px-10 lg:pt-14">
+    <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-14 sm:px-8 lg:px-10 lg:pt-9">
       {/* Split Travel Guide Style Hero */}
-      <section className="grid items-center gap-8 border-b border-[rgba(43,41,38,0.12)] pb-12 lg:grid-cols-12 lg:gap-12">
+      <section className="grid items-center gap-7 border-b border-[rgba(43,41,38,0.12)] pb-8 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-6">
           <Link
             href="/guide"
@@ -209,7 +209,7 @@ export function JournalClient({ articles, faq, reviews }: JournalClientProps) {
 
       {/* Remaining Photography-Led Stories */}
       {restArticles.length > 0 && (
-        <section className="mt-16 grid gap-x-8 gap-y-12 border-t border-[rgba(43,41,38,0.12)] pt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
+        <section className="mt-10 grid gap-x-8 gap-y-9 border-t border-[rgba(43,41,38,0.12)] pt-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
           {restArticles.map((article) => (
             <Link
               key={article.id}
@@ -239,15 +239,12 @@ export function JournalClient({ articles, faq, reviews }: JournalClientProps) {
       )}
 
       {/* Calm Hairline FAQ Accordion */}
-      <section id="faq" className="mt-24 scroll-mt-24 border-t border-[rgba(43,41,38,0.12)] pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-5">
+      <section id="faq" className="mt-12 scroll-mt-24 border-t border-[rgba(43,41,38,0.12)] pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[540px]">
-            <h2 className="font-editorial text-[36px] font-light text-[#262421] sm:text-[44px]">
+            <h2 className="font-editorial text-[32px] font-light text-[#262421] sm:text-[38px]">
               Frequently Asked Questions
             </h2>
-            <p className="mt-2 text-[14.5px] font-light text-[#5E5850]">
-              Visas, luggage weights, park fees, family travel, and what to expect in camp.
-            </p>
           </div>
 
           <div className="relative w-full sm:w-[300px]">
@@ -321,16 +318,13 @@ export function JournalClient({ articles, faq, reviews }: JournalClientProps) {
       {/* Unboxed Guest Voices */}
       <section
         id="reviews"
-        className="mt-24 scroll-mt-24 border-t border-[rgba(43,41,38,0.12)] pt-16"
+        className="mt-12 scroll-mt-24 border-t border-[rgba(43,41,38,0.12)] pt-10"
       >
-        <h2 className="font-editorial text-[36px] font-light text-[#262421] sm:text-[44px]">
+        <h2 className="font-editorial text-[32px] font-light text-[#262421] sm:text-[38px]">
           Guest Voices
         </h2>
-        <p className="mt-2 text-[14.5px] font-light text-[#5E5850]">
-          Notes shared by travellers after returning home from East and Southern Africa.
-        </p>
 
-        <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+        <div className="mt-7 grid gap-x-10 gap-y-7 md:grid-cols-2">
           {reviews.map((rev) => (
             <blockquote
               key={rev.id}

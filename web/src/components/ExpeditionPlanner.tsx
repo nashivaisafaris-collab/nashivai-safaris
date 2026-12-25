@@ -708,7 +708,7 @@ export function ExpeditionPlanner({
   }
 
   return (
-    <div className="bg-[#F4F1EC] pb-20 text-[#262421]">
+    <div className="bg-[#F4F1EC] pb-14 text-[#262421]">
       {/* Compact Single-Row Top Header Bar (Fits all 6 country cards cleanly above the fold) */}
       <div className="border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8 lg:px-10">

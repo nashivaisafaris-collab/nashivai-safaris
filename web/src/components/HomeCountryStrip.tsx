@@ -92,17 +92,14 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
   return (
     <section
       aria-label="Six safari countries"
-      className="bg-[#F4F1EC] py-16 lg:py-22"
+      className="bg-[#F4F1EC] py-10 lg:py-12"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[580px]">
-            <h2 className="font-editorial text-[34px] font-light leading-[1.08] text-[#262421] sm:text-[44px]">
+            <h2 className="font-editorial text-[32px] font-light leading-[1.08] text-[#262421] sm:text-[40px]">
               Six countries, distinct landscapes
             </h2>
-            <p className="mt-2.5 text-[15px] font-light leading-relaxed text-[#5E5850]">
-              From volcanic crater floors and open savanna river crossings to misty bamboo ridges and calm delta channels.
-            </p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -137,7 +134,7 @@ export function HomeCountryStrip({ countries, parks, trips }: HomeCountryStripPr
 
         <div
           ref={trackRef}
-          className="no-scrollbar mt-8 -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
+          className="no-scrollbar mt-6 -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
         >
           {orderedCountries.map((country) => {
             const flagSrc = getFlagSrc(country.id)

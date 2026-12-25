@@ -19,12 +19,12 @@ export function HomeGuestVoices({ reviews }: { reviews: Review[] }) {
         Words from recent travellers
       </div>
 
-      <blockquote className="mt-6">
-        <p className="pb-1 font-editorial text-[26px] font-light italic leading-[1.34] text-[#262421] sm:text-[34px] lg:text-[40px]">
+      <blockquote className="mt-4">
+        <p className="pb-1 font-editorial text-[24px] font-light italic leading-[1.32] text-[#262421] sm:text-[32px] lg:text-[36px]">
           “{current.quote}”
         </p>
 
-        <footer className="mt-7 text-[14px] font-light text-[#5E5850]">
+        <footer className="mt-4 text-[14px] font-light text-[#5E5850]">
           <span className="font-normal text-[#262421]">{current.guestName}</span>
           {current.country && <span> · {current.country}</span>}
           {current.tripTitle && (
@@ -37,7 +37,7 @@ export function HomeGuestVoices({ reviews }: { reviews: Review[] }) {
       </blockquote>
 
       {reviews.length > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-5">
+        <div className="mt-5 flex items-center justify-center gap-5">
           <button
             type="button"
             onClick={prev}

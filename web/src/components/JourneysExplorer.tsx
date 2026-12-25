@@ -236,7 +236,7 @@ export function JourneysExplorer({ trips }: { trips: Trip[] }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[#F4F1EC] pb-24 text-[#262421]">
+    <div className="min-h-dvh bg-[#F4F1EC] pb-14 text-[#262421]">
       {/* Compact Single-Row Top Header Bar */}
       <section className="border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
         <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 lg:px-8">

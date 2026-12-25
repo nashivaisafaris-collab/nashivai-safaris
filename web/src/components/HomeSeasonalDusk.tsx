@@ -111,21 +111,21 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
   }, [orderedCountries, monthIdx, focusedCountryId, tripMap, allTrips])
 
   return (
-    <section className="bg-[#1D1C19] py-20 text-[#F4F1EC] lg:py-28">
+    <section className="bg-[#1D1C19] py-10 text-[#F4F1EC] lg:py-14">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[600px]">
-            <h2 className="font-editorial text-[36px] font-light leading-[1.08] text-[#F4F1EC] sm:text-[48px]">
+            <h2 className="font-editorial text-[34px] font-light leading-[1.08] text-[#F4F1EC] sm:text-[42px]">
               When the wilderness moves
             </h2>
-            <p className="mt-3 text-[15px] font-light leading-relaxed text-[#C8C1B6]">
-              Rains, calving plains, river crossings, and Delta floodwaters follow their own calendar. Choose a month to see where Africa comes alive in{' '}
+            <p className="mt-1.5 text-[14px] font-light text-[#C8C1B6]">
+              Wildlife highlights across six countries in{' '}
               <span className="text-[#F4F1EC]">{MONTH_FULL[monthIdx]}</span>.
             </p>
           </div>
 
           <Link
-            href="/destinations"
+            href="/calendar"
             className="tactile inline-flex items-center gap-2 whitespace-nowrap text-[13.5px] font-light text-[#E3A98A] hover:text-white"
           >
             <span>Full 12-month calendar</span>
@@ -134,7 +134,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
         </div>
 
         {/* Desktop 12-month ribbon with GPU sliding active pill */}
-        <div className="mt-10 hidden md:block">
+        <div className="mt-6 hidden md:block">
           <div className="relative grid grid-cols-12 border-y border-white/14 py-1.5">
             <div
               aria-hidden="true"
@@ -164,7 +164,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
         </div>
 
         {/* Mobile scrollable 12-month ribbon */}
-        <div className="mt-8 flex items-center gap-1.5 overflow-x-auto border-y border-white/14 py-2.5 no-scrollbar md:hidden">
+        <div className="mt-5 flex items-center gap-1.5 overflow-x-auto border-y border-white/14 py-2 no-scrollbar md:hidden">
           {MONTH_SHORT.map((m, idx) => {
             const active = idx === monthIdx
             return (
@@ -185,7 +185,7 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
         </div>
 
         {/* Live 6-country seasonal movement spread */}
-        <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {orderedCountries.map((country) => {
             const m = country.months?.[monthIdx] || country.months?.[0]
             if (!m) return null
@@ -255,16 +255,13 @@ export function HomeSeasonalDusk({ countries, trips }: HomeSeasonalDuskProps) {
 
         {/* Featured Seasonal Safaris with Quick Peek */}
         {featuredSeasonalTrips.length > 0 && (
-          <div className="mt-14 border-t border-white/14 pt-10">
+          <div className="mt-9 border-t border-white/14 pt-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h3 className="font-editorial text-[26px] font-light text-[#F4F1EC] sm:text-[32px]">
+                <h3 className="font-editorial text-[24px] font-light text-[#F4F1EC] sm:text-[30px]">
                   Safaris timed for {MONTH_FULL[monthIdx]}
                   {focusedCountryId ? ` in ${COUNTRY_NAMES[focusedCountryId] || focusedCountryId}` : ''}
                 </h3>
-                <p className="mt-1 text-[13.5px] font-light text-[#B8B0A4]">
-                  Preview day-by-day outlines right here or save them for your Nashivai brief.
-                </p>
               </div>
 
               <div className="flex items-center gap-3">

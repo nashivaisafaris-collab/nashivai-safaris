@@ -71,7 +71,7 @@ export default async function ArticleDetailPage({
   const relatedTrips = pickRelatedTrips(article, trips)
 
   return (
-    <div className="mx-auto max-w-[1320px] px-5 pt-10 pb-24 sm:px-8 lg:px-10 lg:pt-14">
+    <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-14 sm:px-8 lg:px-10 lg:pt-9">
       <div className="mx-auto max-w-[68ch]">
         <nav
           aria-label="Breadcrumb"
@@ -204,11 +204,11 @@ export default async function ArticleDetailPage({
       </div>
 
       {relatedTrips.length > 0 && (
-        <section className="mt-20 border-t border-[rgba(43,41,38,0.12)] pt-14">
-          <h2 className="font-editorial text-[32px] font-light text-[#262421] sm:text-[38px]">
+        <section className="mt-12 border-t border-[rgba(43,41,38,0.12)] pt-9">
+          <h2 className="font-editorial text-[30px] font-light text-[#262421] sm:text-[36px]">
             Related Safaris
           </h2>
-          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
+          <div className="mt-6 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
             {relatedTrips.map((t) => (
               <TripCard key={t.id} trip={t} variant="editorial" />
             ))}

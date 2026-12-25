@@ -239,13 +239,22 @@ export function GuideNavSheet({ open, onClose }: GuideNavSheetProps) {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(43,41,38,0.1)] pt-4">
             <div className="flex flex-wrap items-center gap-4 text-[12.5px] font-light text-[#5E5850]">
               <Link
+                href="/calendar"
+                tabIndex={open ? 0 : -1}
+                onClick={onClose}
+                className="tactile text-[#262421] hover:text-[#B87352]"
+              >
+                12-Month Safari Calendar
+              </Link>
+              <span className="text-[#C8C1B6]">·</span>
+              <Link
                 href="/map"
                 tabIndex={open ? 0 : -1}
                 onClick={onClose}
                 className="tactile inline-flex items-center gap-1.5 text-[#262421] hover:text-[#B87352]"
               >
                 <AfricaIcon size={14} className="text-[#B87352]" />
-                <span>Explore the interactive Africa map</span>
+                <span>Interactive Africa map</span>
               </Link>
               <span className="text-[#C8C1B6]">·</span>
               <Link

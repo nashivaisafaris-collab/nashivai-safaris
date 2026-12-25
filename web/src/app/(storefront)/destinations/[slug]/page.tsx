@@ -44,10 +44,10 @@ export default async function DestinationDetailPage({
       : trips.filter((t) => t.country === dest.country).slice(0, 6)
 
   return (
-    <div className="bg-[#F4F1EC] pb-24 text-[#262421]">
+    <div className="bg-[#F4F1EC] pb-14 text-[#262421]">
       {/* Framed Editorial Split Hero: Native 16:10 Photography with Zero Awkward Cropping */}
       <section className="border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
-        <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-10 sm:px-8 lg:px-10 lg:pt-10 lg:pb-14">
+        <div className="mx-auto max-w-[1320px] px-5 pt-6 pb-8 sm:px-8 lg:px-10 lg:pt-8 lg:pb-10">
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left Editorial Column */}
             <div className="min-w-0 lg:col-span-5">
@@ -119,7 +119,7 @@ export default async function DestinationDetailPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1320px] px-5 pt-10 sm:px-8 lg:px-10 lg:pt-14">
+      <div className="mx-auto max-w-[1320px] px-5 pt-7 sm:px-8 lg:px-10 lg:pt-9">
         {/* Specialist Field Notes + Quick Facts */}
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:col-span-8">
@@ -170,16 +170,16 @@ export default async function DestinationDetailPage({
 
         {/* 12-Month Seasonal Breakdown (Countries) */}
         {isCountry && dest.months && (
-          <div className="mt-12">
+          <div className="mt-8">
             <CountryMonthTabs countryName={dest.name} months={dest.months} />
           </div>
         )}
 
         {/* Linked Safaris */}
         {matchingTrips.length > 0 && (
-          <section className="mt-16 border-t border-[rgba(43,41,38,0.12)] pt-12">
+          <section className="mt-10 border-t border-[rgba(43,41,38,0.12)] pt-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-editorial text-[32px] font-light text-[#262421] sm:text-[40px]">
+              <h2 className="font-editorial text-[30px] font-light text-[#262421] sm:text-[36px]">
                 Safaris featuring {dest.name}
               </h2>
               <Link
@@ -190,7 +190,7 @@ export default async function DestinationDetailPage({
                 <ArrowRight size={14} />
               </Link>
             </div>
-            <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
+            <div className="mt-6 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
               {matchingTrips.slice(0, 9).map((trip) => (
                 <TripCard key={trip.id} trip={trip} variant="editorial" showCompare />
               ))}
@@ -200,11 +200,11 @@ export default async function DestinationDetailPage({
 
         {/* Parks in Country / Nearby */}
         {countryParks.length > 0 && (
-          <section className="mt-16 border-t border-[rgba(43,41,38,0.12)] pt-12">
-            <h2 className="font-editorial text-[32px] font-light text-[#262421] sm:text-[38px]">
+          <section className="mt-10 border-t border-[rgba(43,41,38,0.12)] pt-8">
+            <h2 className="font-editorial text-[30px] font-light text-[#262421] sm:text-[36px]">
               {isCountry ? `Parks & Reserves in ${dest.name}` : `More reserves in ${countryName}`}
             </h2>
-            <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {countryParks.map((p) => (
                 <Link
                   key={p.id}

@@ -29,6 +29,14 @@ const GUIDE_SEARCH_ITEMS: SearchItem[] = [
     href: '/guide',
   },
   {
+    id: 'guide-calendar',
+    group: 'Travel Guide',
+    title: 'Safari Calendar (12 months)',
+    subtitle: 'Peak wildlife seasons, Great Migration, rains & best months by country',
+    imgSrc: '/assets/travel/seasons-small.webp',
+    href: '/calendar',
+  },
+  {
     id: 'guide-seasons',
     group: 'Travel Guide',
     title: 'When to go',

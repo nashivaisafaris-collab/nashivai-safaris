@@ -190,7 +190,7 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
   }
 
   return (
-    <div className="min-h-dvh bg-[#F4F1EC] pb-24 text-[#262421] lg:pb-16">
+    <div className="min-h-dvh bg-[#F4F1EC] pb-14 text-[#262421] lg:pb-12">
       {/* Split Poster Header Band */}
       <section className="border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
         <div className="mx-auto max-w-[1360px] px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-7 lg:pb-12">
@@ -963,15 +963,12 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
 
         {/* Related Safaris */}
         {relatedTrips.length > 0 ? (
-          <section className="mt-20 border-t border-[rgba(43,41,38,0.12)] pt-12">
+          <section className="mt-10 border-t border-[rgba(43,41,38,0.12)] pt-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-editorial text-[32px] font-light leading-tight text-[#262421] sm:text-[38px]">
+                <h2 className="font-editorial text-[30px] font-light leading-tight text-[#262421] sm:text-[36px]">
                   Related Safaris in {countryName}
                 </h2>
-                <p className="mt-1.5 text-[14px] font-light text-[#5E5850]">
-                  Compare neighbouring routes, camp styles, and lengths alongside {trip.id}.
-                </p>
               </div>
               <Link
                 href={`/safaris?country=${encodeURIComponent(trip.country)}`}

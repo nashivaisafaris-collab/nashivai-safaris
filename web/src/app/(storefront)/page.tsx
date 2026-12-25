@@ -51,15 +51,15 @@ export default function HomePage() {
       <HomeCountryStrip countries={countries} parks={parks} trips={trips} />
 
       {/* 4. Signature Safaris: Asymmetric Editorial Magazine Spread */}
-      <section className="border-t border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] py-20 lg:py-28">
+      <section className="border-t border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] py-10 lg:py-14">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[540px]">
-              <h2 className="font-editorial text-[36px] font-light leading-[1.1] text-[#262421] sm:text-[46px]">
+              <h2 className="font-editorial text-[34px] font-light leading-[1.1] text-[#262421] sm:text-[42px]">
                 Signature Safaris
               </h2>
-              <p className="mt-3 text-[15px] font-light leading-relaxed text-[#5E5850]">
-                Thoughtfully paced private itineraries, each ready to stand as designed or be reshaped around your dates.
+              <p className="mt-1.5 text-[14px] font-light text-[#5E5850]">
+                Private itineraries tailored around your dates.
               </p>
             </div>
             <Link
@@ -73,13 +73,13 @@ export default function HomePage() {
 
           {/* Lead Horizontal Feature */}
           {leadTrip && (
-            <div className="mt-12">
+            <div className="mt-7">
               <TripCard trip={leadTrip} variant="featured" />
             </div>
           )}
 
           {/* 3 Tall Portrait Safaris */}
-          <div className="mt-14 -mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-3 no-scrollbar sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-20 lg:grid lg:grid-cols-3 lg:gap-10 lg:overflow-visible lg:px-0 lg:pb-0">
+          <div className="mt-8 -mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-2 no-scrollbar sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-10 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0">
             {portraitTrips.map((trip) => (
               <div
                 key={trip.id}
@@ -99,23 +99,23 @@ export default function HomePage() {
       <HomeAtlasPreview parks={parks} trips={trips} />
 
       {/* 7. Sanctuary Promise, Guest Voices, Field Journal & Closing Invitation */}
-      <section className="bg-[#F4F1EC] py-20 lg:py-28">
+      <section className="bg-[#F4F1EC] py-10 lg:py-14">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           {/* Sanctuary Promise Editorial Spread */}
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-5">
-              <h2 className="font-editorial text-[36px] font-light leading-[1.08] text-[#262421] sm:text-[46px] lg:text-[50px]">
+              <h2 className="font-editorial text-[34px] font-light leading-[1.08] text-[#262421] sm:text-[44px] lg:text-[46px]">
                 {homeContent.promiseHeading}
               </h2>
-              <p className="mt-5 max-w-[52ch] text-[15.5px] font-light leading-[1.76] text-[#5E5850]">
+              <p className="mt-4 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#5E5850]">
                 {homeContent.promiseBody1}
               </p>
               {homeContent.promiseBody2 && (
-                <p className="mt-4 max-w-[52ch] text-[15.5px] font-light leading-[1.76] text-[#5E5850]">
+                <p className="mt-3 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#5E5850]">
                   {homeContent.promiseBody2}
                 </p>
               )}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   href="/plan"
                   className="tactile inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] bg-[#B87352] px-6 py-3 text-[13.5px] font-normal tracking-[0.02em] text-white hover:bg-[#9F5F41]"
@@ -148,19 +148,19 @@ export default function HomePage() {
           </div>
 
           {/* Guest Voices */}
-          <div className="mt-20 border-t border-[rgba(43,41,38,0.12)] pt-16 lg:mt-24 lg:pt-20">
+          <div className="mt-10 border-t border-[rgba(43,41,38,0.12)] pt-10 lg:mt-12 lg:pt-12">
             <HomeGuestVoices reviews={reviews} />
           </div>
 
           {/* Field Journal Stories */}
-          <div className="mt-20 border-t border-[rgba(43,41,38,0.12)] pt-16 lg:mt-24 lg:pt-20">
+          <div className="mt-10 border-t border-[rgba(43,41,38,0.12)] pt-10 lg:mt-12 lg:pt-12">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-editorial text-[34px] font-light leading-[1.1] text-[#262421] sm:text-[44px]">
+                <h2 className="font-editorial text-[32px] font-light leading-[1.1] text-[#262421] sm:text-[40px]">
                   From the Field Journal
                 </h2>
-                <p className="mt-2 text-[15px] font-light text-[#5E5850]">
-                  Notes on migration timing, quiet camps, and travelling lightly across East Africa.
+                <p className="mt-1 text-[14px] font-light text-[#5E5850]">
+                  Migration timing, quiet camps &amp; field notes.
                 </p>
               </div>
               <Link
@@ -172,7 +172,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-10 grid gap-9 md:grid-cols-3 lg:gap-10">
+            <div className="mt-7 grid gap-7 md:grid-cols-3 lg:gap-8">
               {featuredStories.map((story) => (
                 <Link
                   key={story.id}
@@ -202,14 +202,16 @@ export default function HomePage() {
           </div>
 
           {/* Closing Arusha Desk Invitation */}
-          <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-7 sm:flex-row sm:items-center sm:p-10">
-            <div className="max-w-[580px]">
-              <h2 className="font-editorial text-[30px] font-light leading-[1.15] text-[#262421] sm:text-[36px]">
+          <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="max-w-[540px]">
+              <h2 className="font-editorial text-[28px] font-light leading-[1.15] text-[#262421] sm:text-[34px]">
                 {homeContent.closingHeading}
               </h2>
-              <p className="mt-2 text-[14.5px] font-light leading-relaxed text-[#5E5850]">
-                {homeContent.closingBody}
-              </p>
+              {homeContent.closingBody && (
+                <p className="mt-1.5 text-[14px] font-light leading-relaxed text-[#5E5850]">
+                  {homeContent.closingBody}
+                </p>
+              )}
             </div>
             <Link
               href="/plan"

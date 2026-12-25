@@ -455,9 +455,9 @@ export function TravelGuideTopicClient({
   }
 
   return (
-    <div className="mx-auto max-w-[1320px] px-5 pt-10 pb-24 sm:px-8 lg:px-10 lg:pt-14">
+    <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-14 sm:px-8 lg:px-10 lg:pt-9">
       {/* Split Hero */}
-      <section className="grid items-center gap-8 border-b border-[rgba(43,41,38,0.12)] pb-12 lg:grid-cols-12 lg:gap-12">
+      <section className="grid items-center gap-7 border-b border-[rgba(43,41,38,0.12)] pb-8 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-6">
           <Link
             href="/guide"
@@ -878,7 +878,7 @@ export function TravelGuideTopicClient({
       {/* Bottom Cross-Links Bar */}
       <nav
         aria-label="Continue exploring"
-        className="mt-16 grid gap-3 border-t border-[rgba(43,41,38,0.12)] pt-8 sm:grid-cols-3"
+        className="mt-10 grid gap-3 border-t border-[rgba(43,41,38,0.12)] pt-7 sm:grid-cols-3"
       >
         <Link
           href={slug === 'faq' ? '/guide/booking' : '/guide/faq'}

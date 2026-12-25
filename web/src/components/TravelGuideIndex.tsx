@@ -7,21 +7,21 @@ export function TravelGuideIndex() {
   const hero = GUIDE_INTROS.guide
 
   return (
-    <div className="mx-auto max-w-[1320px] px-5 pt-12 pb-24 sm:px-8 lg:px-10 lg:pt-16">
+    <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-14 sm:px-8 lg:px-10 lg:pt-9">
       {/* Split Hero */}
-      <section className="grid items-center gap-8 border-b border-[rgba(43,41,38,0.12)] pb-14 lg:grid-cols-12 lg:gap-12">
+      <section className="grid items-center gap-7 border-b border-[rgba(43,41,38,0.12)] pb-8 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-6">
           <div className="text-[12px] font-medium tracking-[0.08em] uppercase text-[#8C4E31]">
             Travel guide
           </div>
-          <h1 className="mt-3 font-editorial text-[42px] font-light leading-[1.06] text-[#262421] sm:text-[54px] lg:text-[58px]">
+          <h1 className="mt-2 font-editorial text-[38px] font-light leading-[1.06] text-[#262421] sm:text-[48px]">
             {hero.title}
           </h1>
-          <p className="mt-4 max-w-[50ch] text-[15.5px] font-light leading-[1.72] text-[#5E5850]">
-            {hero.intro}
+          <p className="mt-2.5 max-w-[46ch] text-[14.5px] font-light leading-relaxed text-[#5E5850]">
+            Seasons, flights, entry rules, packing &amp; camp preparation.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
               href="/map"
               className="tactile inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] bg-[#B87352] px-5 py-2.5 text-[13.5px] font-normal tracking-[0.02em] text-white hover:bg-[#9F5F41]"
@@ -51,7 +51,7 @@ export function TravelGuideIndex() {
       </section>
 
       {/* Three Editorial Guide Groups */}
-      <div className="mt-14 space-y-16">
+      <div className="mt-9 space-y-10">
         {GUIDE_GROUPS.map((group) => (
           <section key={group.id}>
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[rgba(43,41,38,0.12)] pb-3.5">
@@ -101,16 +101,13 @@ export function TravelGuideIndex() {
       </div>
 
       {/* Quiet Closing Invitation Band */}
-      <section className="mt-20 flex flex-col items-start justify-between gap-6 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-7 sm:flex-row sm:items-center sm:p-10">
-        <div className="max-w-[580px]">
-          <div className="text-[12px] font-medium tracking-[0.08em] uppercase text-[#8C4E31]">
-            Plan your trip
-          </div>
-          <h2 className="mt-2 font-editorial text-[30px] font-light leading-[1.15] text-[#262421] sm:text-[36px]">
+      <section className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="max-w-[540px]">
+          <h2 className="font-editorial text-[28px] font-light leading-[1.15] text-[#262421] sm:text-[34px]">
             Ready to match seasons, flights and camps to your dates?
           </h2>
-          <p className="mt-2 text-[14.5px] font-light leading-relaxed text-[#5E5850]">
-            Share when you hope to travel and what you want to see. Our Nashivai specialists reply personally with a tailored route and written schedule.
+          <p className="mt-1.5 text-[14px] font-light text-[#5E5850]">
+            Personal replies from our Nashivai specialists with a written schedule.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-3">

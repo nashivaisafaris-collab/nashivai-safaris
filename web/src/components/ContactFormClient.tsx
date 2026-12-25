@@ -94,12 +94,9 @@ export function ContactFormClient() {
       className="space-y-4 rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 sm:p-7"
     >
       <div>
-        <h2 className="font-editorial text-[28px] font-light leading-tight text-[#262421]">
+        <h2 className="font-editorial text-[26px] font-light leading-tight text-[#262421]">
           Write to Nashivai
         </h2>
-        <p className="mt-1 text-[13.5px] font-light text-[#5E5850]">
-          Ask about permit availability, private vehicles, family travel, or press enquiries.
-        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
