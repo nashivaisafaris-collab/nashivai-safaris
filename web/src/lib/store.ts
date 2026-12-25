@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { revalidatePath } from 'next/cache'
 import { isPostgresConfigured } from './db'
 import * as fileStore from './fileStore'
+import { pingIndexNow } from './indexNow'
 import {
   pgCreateArticle,
   pgCreateDestination,
@@ -91,12 +92,15 @@ export function invalidateCatalogueCache() {
   c.inFlight = null
 }
 
-export function revalidateLiveSite() {
+export function revalidateLiveSite(changedPaths?: string[]) {
   invalidateCatalogueCache()
   try {
     revalidatePath('/', 'layout')
   } catch {
     // Safe no-op outside Next.js request lifecycle (e.g. CLI scripts)
+  }
+  if (changedPaths && changedPaths.length > 0) {
+    pingIndexNow(changedPaths)
   }
 }
 
@@ -238,7 +242,7 @@ export async function updateHomeAndHero(patch: {
   const result = isPostgresConfigured()
     ? await pgUpdateHomeAndHero(patch, seedBuilder)
     : fileStore.updateHomeAndHero(patch)
-  revalidateLiveSite()
+  revalidateLiveSite(['/', '/llms.txt'])
   return result
 }
 
@@ -304,7 +308,7 @@ export async function createTrip(input: {
   const created = isPostgresConfigured()
     ? await pgCreateTrip(input, seedBuilder)
     : fileStore.createTrip(input)
-  revalidateLiveSite()
+  revalidateLiveSite(['/', '/safaris', `/safaris/${created.id}`, '/sitemap.xml', '/llms-full.txt'])
   return created
 }
 
@@ -338,7 +342,9 @@ export async function updateTrip(
   const updated = isPostgresConfigured()
     ? await pgUpdateTrip(code, patch, seedBuilder)
     : fileStore.updateTrip(code, patch)
-  if (updated) revalidateLiveSite()
+  if (updated) {
+    revalidateLiveSite(['/safaris', `/safaris/${updated.id}`, '/llms-full.txt'])
+  }
   return updated
 }
 
@@ -346,7 +352,7 @@ export async function deleteTrip(code: string): Promise<boolean> {
   const deleted = isPostgresConfigured()
     ? await pgDeleteTrip(code, seedBuilder)
     : fileStore.deleteTrip(code)
-  if (deleted) revalidateLiveSite()
+  if (deleted) revalidateLiveSite(['/safaris', '/sitemap.xml', '/llms-full.txt'])
   return deleted
 }
 
@@ -370,7 +376,14 @@ export async function createDestination(input: {
   const created = isPostgresConfigured()
     ? await pgCreateDestination(input, seedBuilder)
     : fileStore.createDestination(input)
-  revalidateLiveSite()
+  revalidateLiveSite([
+    '/destinations',
+    `/destinations/${created.id}`,
+    '/map',
+    '/calendar',
+    '/sitemap.xml',
+    '/llms-full.txt',
+  ])
   return created
 }
 
@@ -397,7 +410,9 @@ export async function updateDestination(
   const updated = isPostgresConfigured()
     ? await pgUpdateDestination(id, patch, seedBuilder)
     : fileStore.updateDestination(id, patch)
-  if (updated) revalidateLiveSite()
+  if (updated) {
+    revalidateLiveSite(['/destinations', `/destinations/${updated.id}`, '/calendar', '/llms-full.txt'])
+  }
   return updated
 }
 
@@ -405,7 +420,7 @@ export async function deleteDestination(id: string): Promise<boolean> {
   const deleted = isPostgresConfigured()
     ? await pgDeleteDestination(id, seedBuilder)
     : fileStore.deleteDestination(id)
-  if (deleted) revalidateLiveSite()
+  if (deleted) revalidateLiveSite(['/destinations', '/map', '/sitemap.xml'])
   return deleted
 }
 
@@ -418,7 +433,7 @@ export async function createHubItem(
   const created = isPostgresConfigured()
     ? await pgCreateHubItem(kind, input, seedBuilder)
     : fileStore.createHubItem(kind, input)
-  revalidateLiveSite()
+  revalidateLiveSite(['/experiences', '/llms-full.txt'])
   return created
 }
 
@@ -430,7 +445,7 @@ export async function updateHubItem(
   const updated = isPostgresConfigured()
     ? await pgUpdateHubItem(kind, id, patch, seedBuilder)
     : fileStore.updateHubItem(kind, id, patch)
-  if (updated) revalidateLiveSite()
+  if (updated) revalidateLiveSite(['/experiences', '/llms-full.txt'])
   return updated
 }
 
@@ -438,7 +453,7 @@ export async function deleteHubItem(kind: 'experiences' | 'stays', id: string): 
   const deleted = isPostgresConfigured()
     ? await pgDeleteHubItem(kind, id, seedBuilder)
     : fileStore.deleteHubItem(kind, id)
-  if (deleted) revalidateLiveSite()
+  if (deleted) revalidateLiveSite(['/experiences', '/llms-full.txt'])
   return deleted
 }
 
@@ -453,7 +468,7 @@ export async function createArticle(input: {
   const created = isPostgresConfigured()
     ? await pgCreateArticle(input, seedBuilder)
     : fileStore.createArticle(input)
-  revalidateLiveSite()
+  revalidateLiveSite(['/journal', `/journal/${created.id}`, '/sitemap.xml', '/llms-full.txt'])
   return created
 }
 
@@ -464,7 +479,7 @@ export async function updateArticle(
   const updated = isPostgresConfigured()
     ? await pgUpdateArticle(id, patch, seedBuilder)
     : fileStore.updateArticle(id, patch)
-  if (updated) revalidateLiveSite()
+  if (updated) revalidateLiveSite(['/journal', `/journal/${updated.id}`, '/llms-full.txt'])
   return updated
 }
 
@@ -472,7 +487,7 @@ export async function deleteArticle(id: string): Promise<boolean> {
   const deleted = isPostgresConfigured()
     ? await pgDeleteArticle(id, seedBuilder)
     : fileStore.deleteArticle(id)
-  if (deleted) revalidateLiveSite()
+  if (deleted) revalidateLiveSite(['/journal', '/sitemap.xml'])
   return deleted
 }
 
@@ -482,7 +497,7 @@ export async function replaceFaqs(faqs: FaqItem[]): Promise<FaqItem[]> {
   const updated = isPostgresConfigured()
     ? await pgReplaceFaqs(faqs, seedBuilder)
     : fileStore.replaceFaqs(faqs)
-  revalidateLiveSite()
+  revalidateLiveSite(['/guide/faq', '/journal', '/llms-full.txt'])
   return updated
 }
 
@@ -490,7 +505,7 @@ export async function createReview(input: Omit<Review, 'id' | 'createdAt'>): Pro
   const created = isPostgresConfigured()
     ? await pgCreateReview(input, seedBuilder)
     : fileStore.createReview(input)
-  revalidateLiveSite()
+  revalidateLiveSite(['/', '/journal', '/llms-full.txt'])
   return created
 }
 
@@ -501,7 +516,7 @@ export async function updateReview(
   const updated = isPostgresConfigured()
     ? await pgUpdateReview(id, patch, seedBuilder)
     : fileStore.updateReview(id, patch)
-  if (updated) revalidateLiveSite()
+  if (updated) revalidateLiveSite(['/', '/journal', '/llms-full.txt'])
   return updated
 }
 
@@ -509,7 +524,7 @@ export async function deleteReview(id: string): Promise<boolean> {
   const deleted = isPostgresConfigured()
     ? await pgDeleteReview(id, seedBuilder)
     : fileStore.deleteReview(id)
-  if (deleted) revalidateLiveSite()
+  if (deleted) revalidateLiveSite(['/', '/journal'])
   return deleted
 }
 
@@ -517,6 +532,6 @@ export async function updateContact(patch: Partial<ContactInfo>): Promise<Contac
   const updated = isPostgresConfigured()
     ? await pgUpdateContact(patch, seedBuilder)
     : fileStore.updateContact(patch)
-  revalidateLiveSite()
+  revalidateLiveSite(['/', '/contact', '/llms.txt', '/llms-full.txt'])
   return updated
 }

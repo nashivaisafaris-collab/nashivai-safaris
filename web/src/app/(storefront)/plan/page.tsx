@@ -1,9 +1,19 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { ExpeditionPlanner } from '@/components/ExpeditionPlanner'
 import { slimTripForListing } from '@/lib/catalogueSlim'
+import { buildPageMetadata } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Plan Your Custom Private Safari',
+  description:
+    'Design a tailor-made African safari with our Arusha specialists. Choose countries, parks, travel month, accommodation style, and receive a bespoke itinerary.',
+  path: '/plan',
+  image: '/media/posters/hero-tarangire.webp',
+})
 
 export default async function PlanPage() {
   const { trips, countries, parks, contact } = await getCatalogue()

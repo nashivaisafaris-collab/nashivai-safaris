@@ -1,9 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, EnvelopeSimple, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
 import { ContactFormClient } from '@/components/ContactFormClient'
+import { buildPageMetadata } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Contact Nashivai Safaris · Arusha & USA Offices',
+  description:
+    'Speak directly with our safari specialists in Arusha, Tanzania or our Washington State US office via WhatsApp, phone, or email.',
+  path: '/contact',
+  image: '/media/posters/hero-serengeti.webp',
+})
 
 export default async function ContactPage() {
   const { contact } = await getCatalogue()

@@ -1,13 +1,21 @@
 import type { Metadata } from 'next'
 import { SafariCalendarClient } from '@/components/SafariCalendarClient'
 import { slimTripForListing } from '@/lib/catalogueSlim'
+import { buildPageMetadata } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
-export const metadata: Metadata = {
-  title: 'Safari Calendar · Nashivai Safaris',
+export const metadata: Metadata = buildPageMetadata({
+  title: '12-Month African Safari Calendar & Migration Seasons',
   description:
-    'Interactive 12-month African safari calendar across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.',
-}
+    'Interactive 12-month safari calendar showing peak wildlife seasons, Great Migration crossings, calving months, and weather across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.',
+  path: '/calendar',
+  image: '/assets/travel/seasons-small.webp',
+  keywords: [
+    'best time to visit Serengeti',
+    'Great Migration calendar',
+    'African safari seasons month by month',
+  ],
+})
 
 export const dynamic = 'force-dynamic'
 

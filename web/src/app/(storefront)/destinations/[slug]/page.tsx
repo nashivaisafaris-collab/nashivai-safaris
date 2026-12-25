@@ -1,15 +1,48 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, MapPin } from '@phosphor-icons/react/dist/ssr'
 import { AfricaIcon } from '@/components/AfricaIcon'
 import { CountryMonthTabs } from '@/components/CountryMonthTabs'
+import { JsonLd } from '@/components/JsonLd'
 import { TripCard } from '@/components/TripCard'
 import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { slimTripForListing } from '@/lib/catalogueSlim'
-import { assetPath } from '@/lib/format'
+import { assetPath, getPeakWindowLabel } from '@/lib/format'
+import {
+  buildBreadcrumbJsonLd,
+  buildDestinationJsonLd,
+  buildPageMetadata,
+} from '@/lib/seo'
 import { getCatalogue, getDestinationBySlug } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const dest = await getDestinationBySlug(slug)
+  if (!dest) return { title: 'Destination Not Found' }
+
+  const isCountry = Array.isArray(dest.months) && dest.months.length > 0
+  const countryName = getCountryName(dest.country)
+  const peak = isCountry ? ` Peak season: ${getPeakWindowLabel(dest)}.` : ''
+  const title = isCountry
+    ? `${dest.name} Safari Guide, Parks & Seasons`
+    : `${dest.name}, ${countryName} Safari Guide`
+  const description = `${dest.summary || dest.highlight || `${dest.name} in ${dest.region}.`}${peak}`
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: `/destinations/${dest.id}`,
+    image: dest.pic,
+    keywords: [dest.name, `${dest.name} safari`, countryName, dest.region],
+  })
+}
 
 export default async function DestinationDetailPage({
   params,
@@ -55,8 +88,16 @@ export default async function DestinationDetailPage({
   })
   const matchingStays = (directStays.length > 0 ? directStays : countryStays).slice(0, 6)
 
+  const breadcrumbs = buildBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Destinations', path: '/destinations' },
+    ...(!isCountry ? [{ name: countryName, path: `/destinations/${dest.country}` }] : []),
+    { name: dest.name, path: `/destinations/${dest.id}` },
+  ])
+
   return (
     <div className="bg-[#F4F1EC] pb-14 text-[#262421]">
+      <JsonLd data={[buildDestinationJsonLd(dest, matchingTrips), breadcrumbs]} />
       {/* Framed Editorial Split Hero: Native 16:10 Photography with Zero Awkward Cropping */}
       <section className="border-b border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
         <div className="mx-auto max-w-[1320px] px-5 pt-6 pb-8 sm:px-8 lg:px-10 lg:pt-8 lg:pb-10">

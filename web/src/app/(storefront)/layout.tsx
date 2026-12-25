@@ -1,6 +1,8 @@
 import { AppShell } from '@/components/AppShell'
+import { JsonLd } from '@/components/JsonLd'
 import { WorkspaceProvider } from '@/components/WorkspaceContext'
 import { toWorkspaceCatalogue } from '@/lib/catalogueSlim'
+import { buildOrganizationAndWebsiteJsonLd } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
@@ -10,10 +12,17 @@ export default async function StorefrontLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const catalogue = toWorkspaceCatalogue(await getCatalogue())
+  const fullCatalogue = await getCatalogue()
+  const catalogue = toWorkspaceCatalogue(fullCatalogue)
+  const orgGraph = buildOrganizationAndWebsiteJsonLd(
+    fullCatalogue.contact,
+    fullCatalogue.countries,
+    fullCatalogue.reviews,
+  )
 
   return (
     <WorkspaceProvider catalogue={catalogue}>
+      <JsonLd data={orgGraph} />
       <AppShell>{children}</AppShell>
     </WorkspaceProvider>
   )

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { ToastProvider } from '@/components/ToastProvider'
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
 const cormorant = localFont({
@@ -33,11 +34,75 @@ const jost = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'Nashivai Safaris · Private African Safaris',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} · Private African Safaris from Arusha, Tanzania`,
+    template: `%s · ${SITE_NAME}`,
+  },
   description:
-    'Unhurried private safaris guided by Nashivai across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.',
+    'Unhurried private safaris, Great Migration routes, Kilimanjaro climbs, gorilla trekking, and Zanzibar retreats guided by Nashivai Safaris across East & Southern Africa.',
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  keywords: [
+    'Tanzania safari',
+    'private African safari',
+    'Serengeti Great Migration safari',
+    'Ngorongoro Crater tour',
+    'Arusha safari operator',
+    'Kilimanjaro trek',
+    'Zanzibar beach and safari',
+    'Kenya Masai Mara safari',
+    'Rwanda gorilla trekking',
+    'Uganda gorilla safari',
+    'Botswana Okavango Delta safari',
+    'South Africa Kruger safari',
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} · Private African Safaris`,
+    description:
+      'Tailor-made private safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa guided from Arusha.',
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1600,
+        height: 900,
+        alt: 'Nashivai Safaris across the Serengeti Plains',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE_NAME} · Private African Safaris`,
+    description:
+      'Tailor-made private safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.',
+    images: [DEFAULT_OG_IMAGE],
+  },
   icons: {
     icon: '/assets/lion-favicon.png',
+    apple: '/assets/lion-favicon.png',
+  },
+  alternates: {
+    canonical: SITE_URL,
+    types: {
+      'text/markdown': `${SITE_URL}/llms.txt`,
+    },
   },
 }
 

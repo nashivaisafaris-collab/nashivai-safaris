@@ -1,12 +1,41 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react/dist/ssr'
+import { JsonLd } from '@/components/JsonLd'
 import { TripCard } from '@/components/TripCard'
+import { slimTripForListing } from '@/lib/catalogueSlim'
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+} from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 import { getJournalCoverSrc } from '@/lib/travelGuide'
 import type { Article, Trip } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const { articles } = await getCatalogue()
+  const article = articles.find((a) => a.id.toUpperCase() === id.toUpperCase())
+  if (!article) return { title: 'Story Not Found' }
+
+  const cover = getJournalCoverSrc(article.id, article.pic)
+  return buildPageMetadata({
+    title: article.title,
+    description: article.body.replace(/^##\s+/gm, ''),
+    path: `/journal/${article.id}`,
+    image: cover,
+    type: 'article',
+    keywords: [article.category, 'African safari guide', 'Tanzania travel journal'],
+  })
+}
 
 function getArticleHeroImage(article: Pick<Article, 'id' | 'pic'>): string {
   return getJournalCoverSrc(article.id, article.pic)
@@ -68,10 +97,17 @@ export default async function ArticleDetailPage({
     .filter(Boolean)
 
   const firstParagraphIndex = blocks.findIndex((block) => !block.startsWith('## '))
-  const relatedTrips = pickRelatedTrips(article, trips)
+  const relatedTrips = pickRelatedTrips(article, trips).map(slimTripForListing)
+  const coverSrc = getArticleHeroImage(article)
+  const breadcrumbs = buildBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Journal', path: '/journal' },
+    { name: article.title, path: `/journal/${article.id}` },
+  ])
 
   return (
     <div className="mx-auto max-w-[1320px] px-5 pt-7 pb-14 sm:px-8 lg:px-10 lg:pt-9">
+      <JsonLd data={[buildArticleJsonLd(article, coverSrc), breadcrumbs]} />
       <div className="mx-auto max-w-[68ch]">
         <nav
           aria-label="Breadcrumb"
