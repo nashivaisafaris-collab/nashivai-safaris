@@ -29,6 +29,7 @@ export async function GET() {
     `- XML Sitemap: ${SITE_URL}/sitemap.xml`,
     '',
     '## Core Pages',
+    `- [About Nashivai Safaris (Our Story, Team & Conservation)](${SITE_URL}/about): Founded in Arusha in 2019 with one vehicle; safari specialists, driver-guides, responsible travel commitments, and Arusha & US offices.`,
     `- [All Private Safaris (${trips.length} itineraries)](${SITE_URL}/safaris): Filter by country, duration, style, and indicative USD rate.`,
     `- [Safari Destinations (${countries.length} countries, ${parks.length} reserves)](${SITE_URL}/destinations): Country guides and mapped national parks.`,
     `- [12-Month Safari Calendar](${SITE_URL}/calendar): Month-by-month wildlife seasons, Great Migration movements, and recommended routes.`,
@@ -42,7 +43,7 @@ export async function GET() {
     '## Safari Countries & Peak Windows',
     ...countries.map(
       (c) =>
-        `- [${c.name}](${SITE_URL}/destinations/${c.id}): Peak ${getPeakWindowLabel(c)} — ${c.highlight || c.region}`,
+        `- [${c.name}](${SITE_URL}/destinations/${c.id}): Peak ${getPeakWindowLabel(c)} · ${c.highlight || c.region}`,
     ),
     '',
     '## Signature Safari Itineraries',

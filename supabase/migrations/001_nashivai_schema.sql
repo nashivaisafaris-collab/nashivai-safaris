@@ -1,4 +1,4 @@
--- Nashivai Safaris — Canonical PostgreSQL Schema (Local Docker Postgres & Supabase Production)
+-- Nashivai Safaris: Canonical PostgreSQL Schema (Local Docker Postgres & Supabase Production)
 -- Run directly in Supabase SQL Editor when migrating to Supabase production, or let the
 -- application auto-apply this schema on first boot against local PostgreSQL.
 

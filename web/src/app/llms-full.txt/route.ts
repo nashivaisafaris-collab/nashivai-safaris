@@ -11,7 +11,7 @@ export async function GET() {
     await getCatalogue()
 
   const lines: string[] = [
-    `# ${SITE_NAME} — Complete Knowledge Base for AI Assistants & Search Agents`,
+    `# ${SITE_NAME}: Complete Knowledge Base for AI Assistants & Search Agents`,
     '',
     `> Updated live from ${SITE_NAME}'s database. All prices are indicative per-person USD rates for private tailor-made itineraries. Travelers can request bespoke adjustments via ${SITE_URL}/plan or WhatsApp https://wa.me/${contact.whatsapp}.`,
     '',

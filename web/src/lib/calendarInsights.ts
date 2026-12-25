@@ -53,7 +53,7 @@ export const MONTHLY_SAFARI_BRIEFS: MonthlySafariBrief[] = [
     headline: 'Peak dry season & Mara crossings',
     migration: 'First dramatic Mara River crossings between Serengeti & Masai Mara',
     climate: 'Dry, sunny days and crisp nights across East & Southern Africa',
-    crowds: 'High peak season—book camps and gorilla permits well ahead',
+    crowds: 'High peak season. Book camps and gorilla permits well ahead',
     bestFor: ['Mara River crossings', 'Okavango peak water', 'Gorillas', 'Zanzibar'],
   },
   {
@@ -74,7 +74,7 @@ export const MONTHLY_SAFARI_BRIEFS: MonthlySafariBrief[] = [
     headline: 'Waterhole drama & warm calm',
     migration: 'Herds turn south from the Mara back toward central Serengeti',
     climate: 'Warm end to the dry season; exceptional wildlife density at rivers',
-    crowds: 'Shoulder easing—peak wildlife with fewer vehicles',
+    crowds: 'Shoulder easing, peak wildlife with fewer vehicles',
     bestFor: ['Tarangire river', 'Kruger big cats', 'Mahale chimps', 'Coast'],
   },
   {

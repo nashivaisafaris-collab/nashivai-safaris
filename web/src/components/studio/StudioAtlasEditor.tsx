@@ -959,7 +959,7 @@ export function StudioAtlasEditor({
                 {editingPin
                   ? addingNew && lat === null
                     ? 'Zoom in & click map to drop your new reserve pin'
-                    : 'Pin move active — click anywhere on the map to set position'
+                    : 'Pin move active: click anywhere on the map to set position'
                   : 'Scroll to zoom, drag to pan, click any pin to inspect'}
               </span>
               <span className="tabular-nums font-semibold text-[#8C4E31]">
