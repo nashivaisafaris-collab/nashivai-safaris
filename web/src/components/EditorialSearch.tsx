@@ -21,6 +21,14 @@ interface SearchItem {
 
 const GUIDE_SEARCH_ITEMS: SearchItem[] = [
   {
+    id: 'about-nashivai',
+    group: 'Travel Guide',
+    title: 'About Nashivai Safaris',
+    subtitle: 'Our Arusha story since 2019, team, driver-guides & responsible travel',
+    imgSrc: '/assets/231.webp',
+    href: '/about',
+  },
+  {
     id: 'guide-index',
     group: 'Travel Guide',
     title: 'Plan your visit',

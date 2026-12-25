@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
 
       // Keep public storefront routes canonical on the main domain
       {
-        source: '/:section(safaris|destinations|calendar|experiences|guide|journal|map|plan|contact)',
+        source: '/:section(about|safaris|destinations|calendar|experiences|guide|journal|map|plan|contact)',
         has: [adminHost],
         destination: `${storefrontOrigin}/:section`,
         permanent: false,

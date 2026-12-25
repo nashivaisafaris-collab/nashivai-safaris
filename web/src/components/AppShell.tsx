@@ -37,7 +37,6 @@ const DESKTOP_LINKS = [
   { href: '/safaris', label: 'Safaris' },
   { href: '/map', label: 'Map' },
   { href: '/destinations', label: 'Destinations' },
-  { href: '/experiences?tab=stays', label: 'Stays' },
   { href: '/calendar', label: 'Calendar' },
 ]
 
@@ -63,6 +62,7 @@ const MENU_PRIMARY_LINKS_BEFORE_GUIDE = [
 ]
 
 const MENU_PRIMARY_LINKS_AFTER_GUIDE = [
+  { href: '/about', label: 'About Us' },
   { href: '/plan', label: 'Plan Your Trip' },
   { href: '/contact', label: 'Contact Us' },
 ]
@@ -395,6 +395,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <ul className="mt-4 divide-y divide-white/10">
                   <li>
                     <Link
+                      href="/about"
+                      className="tactile flex items-center justify-between py-3.5 text-[14.5px] font-light text-[#F4F1EC] hover:text-[#E3A98A]"
+                    >
+                      <span>Our story &amp; team</span>
+                      <CaretRight size={14} className="text-[#968E83]" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
                       href="/journal#reviews"
                       className="tactile flex items-center justify-between py-3.5 text-[14.5px] font-light text-[#F4F1EC] hover:text-[#E3A98A]"
                     >
@@ -515,6 +524,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[12.5px] font-light text-[#968E83]">
               <span>© {new Date().getFullYear()} Nashivai Safaris · Arusha, Tanzania</span>
               <div className="flex flex-wrap items-center gap-5">
+                <Link href="/about" className="hover:text-[#F4F1EC]">
+                  About
+                </Link>
                 <Link href="/safaris" className="hover:text-[#F4F1EC]">
                   Safaris
                 </Link>

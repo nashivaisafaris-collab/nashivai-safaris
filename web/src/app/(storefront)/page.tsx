@@ -221,6 +221,13 @@ export default async function HomePage() {
                   <AfricaIcon size={15} className="text-[#B87352]" />
                   <span>Explore the map</span>
                 </Link>
+                <Link
+                  href="/about"
+                  className="tactile inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2 text-[13.5px] font-normal text-[#5E5850] hover:text-[#B87352]"
+                >
+                  <span>Our story</span>
+                  <ArrowRight size={13} />
+                </Link>
               </div>
             </div>
 
