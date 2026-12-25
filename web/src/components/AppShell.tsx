@@ -73,11 +73,41 @@ function isLinkActive(pathname: string, href: string): boolean {
   return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`)
 }
 
+function parseRgbColor(bg: string): [number, number, number, number] | null {
+  const match = bg.match(
+    /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/i,
+  )
+  if (!match) return null
+  return [
+    Number(match[1]),
+    Number(match[2]),
+    Number(match[3]),
+    match[4] !== undefined ? Number(match[4]) : 1,
+  ]
+}
+
+function isDarkSurfaceAtPoint(x: number, y: number, ignoreEl: HTMLElement | null): boolean {
+  if (typeof document === 'undefined' || !document.elementsFromPoint) return false
+  const stack = document.elementsFromPoint(x, y)
+  for (const el of stack) {
+    if (ignoreEl && (el === ignoreEl || ignoreEl.contains(el))) continue
+    const bg = window.getComputedStyle(el).backgroundColor
+    const rgba = parseRgbColor(bg)
+    if (!rgba || rgba[3] < 0.35) continue
+    const luminance = (0.299 * rgba[0] + 0.587 * rgba[1] + 0.114 * rgba[2]) / 255
+    return luminance < 0.48
+  }
+  return false
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const {
     catalogue,
     savedTrips,
+    compareTrips,
+    effectiveCompareTrips,
+    compareDockDismissed,
     language,
     languageLoading,
     setLanguage,
@@ -88,12 +118,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useWorkspace()
 
   const [scrolled, setScrolled] = useState(false)
+  const [pastScrollThreshold, setPastScrollThreshold] = useState(false)
+  const [footerInView, setFooterInView] = useState(false)
+  const [backToTopOnDark, setBackToTopOnDark] = useState(false)
   const [headerLangOpen, setHeaderLangOpen] = useState(false)
   const [menuLangOpen, setMenuLangOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const [menuGuideOpen, setMenuGuideOpen] = useState(false)
   const headerLangRef = useRef<HTMLDivElement | null>(null)
   const guideMenuRef = useRef<HTMLDivElement | null>(null)
+  const footerRef = useRef<HTMLElement | null>(null)
+  const backToTopRef = useRef<HTMLButtonElement | null>(null)
 
   const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0]
 
@@ -124,24 +159,67 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isHome = pathname === '/'
   const isMap = pathname === '/map'
+  const isSafariDetail = pathname.startsWith('/safaris/')
   const isGuideActive = pathname === '/guide' || pathname.startsWith('/guide/') || pathname === '/journal' || pathname.startsWith('/journal/')
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
     if (language !== 'en') {
-      const t = window.setTimeout(() => reapplyLanguage(), 90)
-      return () => window.clearTimeout(t)
+      const t1 = window.setTimeout(() => reapplyLanguage(), 60)
+      const t2 = window.setTimeout(() => reapplyLanguage(), 280)
+      return () => {
+        window.clearTimeout(t1)
+        window.clearTimeout(t2)
+      }
     }
   }, [pathname, language])
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 48)
+    let rafId = 0
+    const measure = () => {
+      rafId = 0
+      const y = window.scrollY
+      const past = y > 360
+      setScrolled(y > 48)
+      setPastScrollThreshold(past)
+      let nearFooter = false
+      if (footerRef.current) {
+        const rect = footerRef.current.getBoundingClientRect()
+        nearFooter = rect.top <= window.innerHeight + 16
+      }
+      setFooterInView(nearFooter)
+      if (past && !nearFooter && backToTopRef.current) {
+        const btnRect = backToTopRef.current.getBoundingClientRect()
+        const cx = btnRect.left + btnRect.width / 2
+        const cy = btnRect.top + btnRect.height / 2
+        setBackToTopOnDark(isDarkSurfaceAtPoint(cx, cy, backToTopRef.current))
+      }
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const scheduleMeasure = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', scheduleMeasure, { passive: true })
+    window.addEventListener('resize', scheduleMeasure, { passive: true })
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', scheduleMeasure)
+      window.removeEventListener('resize', scheduleMeasure)
+    }
   }, [pathname])
+
+  useEffect(() => {
+    const el = footerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setFooterInView(entry.isIntersecting)
+      },
+      { rootMargin: '0px 0px 24px 0px', threshold: 0 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [pathname, isMap])
 
   // Close drawer and popovers on route change
   useEffect(() => {
@@ -151,6 +229,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [pathname, setMenuOpen])
 
   const transparentHeroHeader = isHome && !scrolled && !guideOpen
+  const usingExplicitCompare = compareTrips.length > 0
+  const compareDockItems = usingExplicitCompare ? compareTrips : effectiveCompareTrips
+  const compareDockVisible =
+    compareDockItems.length > 0 &&
+    (usingExplicitCompare ||
+      (!compareDockDismissed && !isMap && pathname !== '/plan' && compareDockItems.length >= 2))
+  const showBackToTop = !isMap && pastScrollThreshold && !footerInView && !menuOpen && !guideOpen
+
+  const scrollToTop = () => {
+    const reduce =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F4F1EC] text-[#262421]">
@@ -378,7 +470,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Warm Architectural Footer matching production trust/resources structure (without TATO) */}
       {!isMap && (
-        <footer className="relative overflow-hidden bg-[#1D1C19] text-[#F4F1EC]">
+        <footer ref={footerRef} className="relative overflow-hidden bg-[#1D1C19] text-[#F4F1EC]">
           <FooterLeaves
             colors={['#B87352', '#8B9467', '#D6B083', '#7A6B58', '#C98A64']}
             veinColor="#F4F1EC"
@@ -844,6 +936,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
       </div>
+
+      {/* Floating Back-to-Top Arrow (bare icon matching previous prod; auto-switches to light palette over dark sections; hidden at top, on /map, and once footer enters view) */}
+      {!isMap && (
+        <button
+          ref={backToTopRef}
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Scroll back to top"
+          aria-hidden={!showBackToTop}
+          tabIndex={showBackToTop ? 0 : -1}
+          className={`tactile fixed right-3 z-[48] flex h-10 w-10 items-center justify-center bg-transparent transition-[opacity,transform,color,bottom] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 print:hidden sm:right-5 ${
+            backToTopOnDark
+              ? 'text-[#F4F1EC] [filter:drop-shadow(0_1px_6px_rgba(29,28,25,0.65))] hover:text-[#E3A98A]'
+              : 'text-[#262421] [filter:drop-shadow(0_1px_5px_rgba(252,251,248,0.85))] hover:text-[#B87352]'
+          } ${
+            compareDockVisible
+              ? 'bottom-24 xl:bottom-6'
+              : isSafariDetail
+                ? 'bottom-22 lg:bottom-6'
+                : 'bottom-5 sm:bottom-6'
+          } ${
+            showBackToTop
+              ? 'pointer-events-auto translate-y-0 scale-100 opacity-90 hover:opacity-100'
+              : 'pointer-events-none translate-y-2 scale-95 opacity-0'
+          }`}
+        >
+          <ArrowUp size={22} weight="regular" />
+        </button>
+      )}
 
       {/* Global Overlays */}
       <GuideNavSheet open={guideOpen} onClose={() => setGuideOpen(false)} />
