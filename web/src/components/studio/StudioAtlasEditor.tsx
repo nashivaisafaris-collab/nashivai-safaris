@@ -374,7 +374,7 @@ export function StudioAtlasEditor({
       `Tailor-made wildlife journeys, conservation reserves, and boutique safari lodges across ${meta.name}.`,
     )
     setNotes('')
-    setPic(72)
+    setPic('')
     setLat(meta.lat)
     setLng(meta.lng)
     setMonthsDraft(buildDefaultCountryMonths(meta.name))

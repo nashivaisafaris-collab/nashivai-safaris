@@ -285,7 +285,7 @@ export async function pgCreateTrip(
     lodging: [],
     dayMeta: [],
     highlights: Array.isArray(input.highlights) ? input.highlights : [],
-    bestTime: (input.bestTime || 'June to October').trim(),
+    bestTime: (input.bestTime || '').trim(),
     fromPrice: input.fromPrice,
     rateIntro: '',
     rates: null,

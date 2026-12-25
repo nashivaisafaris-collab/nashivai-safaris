@@ -81,13 +81,13 @@ export function StudioPackageDrawer({
 
   const [code, setCode] = useState('')
   const [title, setTitle] = useState('')
-  const [country, setCountry] = useState('tanzania')
-  const [days, setDays] = useState(5)
+  const [country, setCountry] = useState('')
+  const [daysText, setDaysText] = useState('')
   const [fromPrice, setFromPrice] = useState('')
-  const [style, setStyle] = useState('Mid-Range Lodge')
+  const [style, setStyle] = useState('')
   const [status, setStatus] = useState<PackageStatus>('published')
-  const [bestTime, setBestTime] = useState('June to October')
-  const [pic, setPic] = useState<PicRef>(72)
+  const [bestTime, setBestTime] = useState('')
+  const [pic, setPic] = useState<PicRef>('')
   const [intro, setIntro] = useState('')
   const [stopsText, setStopsText] = useState('')
   const [highlightsText, setHighlightsText] = useState('')
@@ -107,7 +107,7 @@ export function StudioPackageDrawer({
         code,
         title,
         country,
-        days,
+        daysText,
         fromPrice,
         style,
         status,
@@ -129,7 +129,7 @@ export function StudioPackageDrawer({
       code,
       title,
       country,
-      days,
+      daysText,
       fromPrice,
       style,
       status,
@@ -159,7 +159,7 @@ export function StudioPackageDrawer({
       setCode(editing.id)
       setTitle(editing.title)
       setCountry(editing.country)
-      setDays(editing.days)
+      setDaysText(String(editing.days))
       setFromPrice(editing.fromPrice !== null ? String(editing.fromPrice) : '')
       setStyle(editing.style)
       setStatus(editing.status)
@@ -193,7 +193,7 @@ export function StudioPackageDrawer({
         code: editing.id,
         title: editing.title,
         country: editing.country,
-        days: editing.days,
+        daysText: String(editing.days),
         fromPrice: editing.fromPrice !== null ? String(editing.fromPrice) : '',
         style: editing.style,
         status: editing.status,
@@ -215,57 +215,47 @@ export function StudioPackageDrawer({
         routePoints: nextPoints,
       })
     } else {
-      const defRouteDays = [
-        {
-          title: 'Day 1 · Arrival & Arusha',
-          details: 'Private transfer to your Arusha lodge and safari briefing.',
-        },
-      ]
-      const defInc =
-        'Private 4x4 safari vehicle with English-speaking guide\nAll national park & conservation fees\nFull-board accommodation as listed'
-      const defExc = 'International flights and visa fees\nTravel insurance and personal items'
-      const defPoints = ['tarangire', 'serengeti', 'ngorongoro', 'arusha']
       setCode('')
       setTitle('')
-      setCountry('tanzania')
-      setDays(5)
+      setCountry('')
+      setDaysText('')
       setFromPrice('')
-      setStyle('Mid-Range Lodge')
+      setStyle('')
       setStatus('published')
-      setBestTime('June to October')
-      setPic(72)
+      setBestTime('')
+      setPic('')
       setIntro('')
-      setStopsText('Tarangire, Serengeti, Ngorongoro Crater')
+      setStopsText('')
       setHighlightsText('')
-      setRouteDays(defRouteDays)
-      setIncludesText(defInc)
-      setExcludesText(defExc)
+      setRouteDays([])
+      setIncludesText('')
+      setExcludesText('')
       setNotesText('')
       setRateIntro('')
       setRouteArea('auto')
-      setRouteStart('arusha')
-      setRoutePoints(defPoints)
+      setRouteStart('')
+      setRoutePoints([])
       initialSnapRef.current = JSON.stringify({
         code: '',
         title: '',
-        country: 'tanzania',
-        days: 5,
+        country: '',
+        daysText: '',
         fromPrice: '',
-        style: 'Mid-Range Lodge',
+        style: '',
         status: 'published',
-        bestTime: 'June to October',
-        pic: 72,
+        bestTime: '',
+        pic: '',
         intro: '',
-        stopsText: 'Tarangire, Serengeti, Ngorongoro Crater',
+        stopsText: '',
         highlightsText: '',
-        routeDays: defRouteDays,
-        includesText: defInc,
-        excludesText: defExc,
+        routeDays: [],
+        includesText: '',
+        excludesText: '',
         notesText: '',
         rateIntro: '',
         routeArea: 'auto',
-        routeStart: 'arusha',
-        routePoints: defPoints,
+        routeStart: '',
+        routePoints: [],
       })
     }
   }, [open, editing])
@@ -282,7 +272,29 @@ export function StudioPackageDrawer({
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     if (title.trim().length < 3) {
+      setTab('basics')
       toast({ title: 'Enter a safari title (3+ characters)', tone: 'warning' })
+      return
+    }
+    if (!country) {
+      setTab('basics')
+      toast({ title: 'Select a country', tone: 'warning' })
+      return
+    }
+    const parsedDays = Number(daysText)
+    if (!daysText.trim() || !Number.isFinite(parsedDays) || parsedDays < 1 || parsedDays > 30) {
+      setTab('basics')
+      toast({ title: 'Enter duration in days (1 to 30)', tone: 'warning' })
+      return
+    }
+    if (!style) {
+      setTab('basics')
+      toast({ title: 'Select a safari style', tone: 'warning' })
+      return
+    }
+    if (!pic) {
+      setTab('basics')
+      toast({ title: 'Select or upload a cover photograph', tone: 'warning' })
       return
     }
     setSaving(true)
@@ -300,7 +312,7 @@ export function StudioPackageDrawer({
       ...(code.trim() ? { code: code.trim().toUpperCase() } : {}),
       title: title.trim(),
       country,
-      days: Number(days),
+      days: Math.round(parsedDays),
       fromPrice: parsedPrice !== null && Number.isFinite(parsedPrice) ? parsedPrice : null,
       style,
       status,
@@ -388,6 +400,7 @@ export function StudioPackageDrawer({
       />
       <form
         onSubmit={save}
+        noValidate
         data-open={open}
         className="sanctuary-drawer-right relative z-10 flex h-full w-full max-w-[560px] flex-col border-l border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] shadow-2xl"
       >
@@ -476,7 +489,7 @@ export function StudioPackageDrawer({
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="7 Days Serengeti & Crater Safari"
+                    placeholder="Enter safari title..."
                     className={STUDIO_INPUT_CLASS}
                   />
                 </div>
@@ -488,6 +501,7 @@ export function StudioPackageDrawer({
                 onChange={setPic}
                 choices={photoChoices}
                 onUploaded={onMediaCreated}
+                placeholder="Choose or upload a cover photo..."
               />
 
               <div className="grid grid-cols-2 gap-3">
@@ -496,6 +510,7 @@ export function StudioPackageDrawer({
                   <CustomSelect
                     size="md"
                     ariaLabel="Safari country"
+                    placeholder="Select country..."
                     value={country}
                     options={countryOptions}
                     onChange={setCountry}
@@ -521,8 +536,9 @@ export function StudioPackageDrawer({
                     min={1}
                     max={30}
                     required
-                    value={days}
-                    onChange={(e) => setDays(Number(e.target.value))}
+                    value={daysText}
+                    onChange={(e) => setDaysText(e.target.value)}
+                    placeholder="e.g. 7"
                     className={`${STUDIO_INPUT_CLASS} tabular-nums`}
                   />
                 </div>
@@ -544,6 +560,7 @@ export function StudioPackageDrawer({
                   <CustomSelect
                     size="md"
                     ariaLabel="Safari style"
+                    placeholder="Select style..."
                     value={style}
                     options={STYLES}
                     onChange={setStyle}
@@ -557,6 +574,7 @@ export function StudioPackageDrawer({
                   type="text"
                   value={bestTime}
                   onChange={(e) => setBestTime(e.target.value)}
+                  placeholder="e.g. June to October"
                   className={STUDIO_INPUT_CLASS}
                 />
               </div>
@@ -569,6 +587,7 @@ export function StudioPackageDrawer({
                   rows={4}
                   value={intro}
                   onChange={(e) => setIntro(e.target.value)}
+                  placeholder="Short editorial introduction for this safari..."
                   className={STUDIO_TEXTAREA_CLASS}
                 />
               </div>
@@ -585,6 +604,7 @@ export function StudioPackageDrawer({
                   type="text"
                   value={stopsText}
                   onChange={(e) => setStopsText(e.target.value)}
+                  placeholder="e.g. Park 1, Park 2, Park 3"
                   className={STUDIO_INPUT_CLASS}
                 />
               </div>
@@ -597,6 +617,7 @@ export function StudioPackageDrawer({
                   rows={4}
                   value={highlightsText}
                   onChange={(e) => setHighlightsText(e.target.value)}
+                  placeholder="One highlight per line..."
                   className={STUDIO_TEXTAREA_CLASS}
                 />
               </div>
@@ -620,6 +641,12 @@ export function StudioPackageDrawer({
                     Add day
                   </button>
                 </div>
+
+                {routeDays.length === 0 && (
+                  <div className="rounded-[4px] border border-dashed border-[rgba(43,41,38,0.18)] bg-[#F4F1EC]/45 px-4 py-5 text-center text-[12.5px] text-[#5E5850]">
+                    No itinerary days added yet. Click <span className="font-medium text-[#262421]">Add day</span> above to start building Day 1.
+                  </div>
+                )}
 
                 {routeDays.map((day, idx) => (
                   <div
@@ -674,6 +701,7 @@ export function StudioPackageDrawer({
                   rows={5}
                   value={includesText}
                   onChange={(e) => setIncludesText(e.target.value)}
+                  placeholder="One inclusion per line..."
                   className={STUDIO_TEXTAREA_CLASS}
                 />
               </div>
@@ -686,6 +714,7 @@ export function StudioPackageDrawer({
                   rows={4}
                   value={excludesText}
                   onChange={(e) => setExcludesText(e.target.value)}
+                  placeholder="One exclusion per line..."
                   className={STUDIO_TEXTAREA_CLASS}
                 />
               </div>
@@ -698,6 +727,7 @@ export function StudioPackageDrawer({
                   rows={2}
                   value={rateIntro}
                   onChange={(e) => setRateIntro(e.target.value)}
+                  placeholder="Optional pricing notes..."
                   className={STUDIO_TEXTAREA_CLASS}
                 />
               </div>
@@ -710,6 +740,7 @@ export function StudioPackageDrawer({
                   rows={3}
                   value={notesText}
                   onChange={(e) => setNotesText(e.target.value)}
+                  placeholder="One note per line..."
                   className={STUDIO_TEXTAREA_CLASS}
                 />
               </div>

@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       style: typeof body.style === 'string' && body.style.trim() ? body.style.trim() : 'Mid-Range Lodge',
       fromPrice: fromPrice !== null && Number.isFinite(fromPrice) && fromPrice >= 0 ? fromPrice : null,
       intro: typeof body.intro === 'string' ? body.intro : '',
-      bestTime: typeof body.bestTime === 'string' ? body.bestTime : 'June to October',
+      bestTime: typeof body.bestTime === 'string' ? body.bestTime : '',
       pic: parsePic(body.pic),
       stops: cleanStringArray(body.stops),
       highlights: cleanStringArray(body.highlights),

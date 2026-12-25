@@ -50,7 +50,7 @@ export function StudioHubs({
   const [editing, setEditing] = useState<HubItem | null>(null)
   const [name, setName] = useState('')
   const [region, setRegion] = useState('')
-  const [pic, setPic] = useState<PicRef>(72)
+  const [pic, setPic] = useState<PicRef>('')
   const [summary, setSummary] = useState('')
   const [notes, setNotes] = useState('')
   const [linkedTrips, setLinkedTrips] = useState<string[]>([])
@@ -87,14 +87,21 @@ export function StudioHubs({
         JSON.stringify(linkedTrips) !== JSON.stringify(editing.linkedTrips)
       )
     }
-    return Boolean(name.trim() || summary.trim() || notes.trim() || linkedTrips.length > 0)
+    return Boolean(
+      name.trim() ||
+        region.trim() ||
+        pic !== '' ||
+        summary.trim() ||
+        notes.trim() ||
+        linkedTrips.length > 0,
+    )
   }, [drawerOpen, editing, name, region, pic, summary, notes, linkedTrips])
 
   const openCreate = () => {
     setEditing(null)
     setName('')
-    setRegion(tab === 'experiences' ? 'Wildlife' : 'Northern circuit')
-    setPic(72)
+    setRegion('')
+    setPic('')
     setSummary('')
     setNotes('')
     setLinkedTrips([])
