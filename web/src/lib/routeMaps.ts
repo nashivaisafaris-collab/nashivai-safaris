@@ -27,6 +27,16 @@ export const RELIEF_BOUNDS: Record<string, ReliefBound> = {
   zanzibar: { west: 38.66, east: 39.92, centerLat: -6.02, label: 'Zanzibar Island' },
   summit: { west: 36.28, east: 37.86, centerLat: -3.28, label: 'Arusha, Moshi & Kilimanjaro' },
   tanzania: { west: 28, east: 42, centerLat: -6.15, label: 'Tanzania Southern & Western Circuits' },
+  'rwanda-all': { west: 28.65, east: 31.15, centerLat: -1.95, label: 'Rwanda Full Circuit' },
+  'uganda-all': { west: 27.5, east: 36.2, centerLat: 1.55, label: 'Uganda Full Circuit' },
+  'kenya-all': { west: 32.0, east: 43.4, centerLat: -1.2, label: 'Kenya Full Circuit & Coast' },
+  'south-africa-east': { west: 20.5, east: 36.0, centerLat: -29.2, label: 'South Africa Bush, Drakensberg & Coast' },
+  botswana: { west: 19.6, east: 29.8, centerLat: -20.5, label: 'Botswana Kalahari & Okavango' },
+  namibia: { west: 8.5, east: 23.5, centerLat: -21.1, label: 'Namibia Desert, Coast & Etosha' },
+  zambia: { west: 22.0, east: 34.4, centerLat: -14.8, label: 'Zambia Luangwa, Kafue & Zambezi' },
+  zimbabwe: { west: 24.4, east: 33.4, centerLat: -18.2, label: 'Zimbabwe Falls, Hwange & Mana Pools' },
+  'southern-africa': { west: 11.0, east: 36.5, centerLat: -22.5, label: 'Southern Africa Multi-Country' },
+  'africa-relief': { west: -20.0, east: 54.0, centerLat: -2.0, label: 'Africa Continental Relief' },
 }
 
 export type RoutePointTuple = readonly [lat: number, lng: number, label?: string]
@@ -128,6 +138,66 @@ export const ROUTE_POINTS: Record<string, RoutePointTuple> = {
   mbeya: [-8.91, 33.46, 'Mbeya'],
   kitulo: [-9.07, 33.9, 'Kitulo Plateau'],
   rungwe: [-9.13, 33.67, 'Mount Rungwe'],
+  mafia: [-7.86, 39.78, 'Mafia Archipelago'],
+  kilwa: [-8.95, 39.51, 'Kilwa Ruins'],
+  bagamoyo: [-6.44, 38.9, 'Bagamoyo'],
+  udzungwa: [-7.81, 36.84, 'Udzungwa Mountains'],
+  pangani: [-5.43, 38.98, 'Pangani Coast'],
+  saadani: [-6.03, 38.77, 'Saadani National Park'],
+  hanang: [-4.44, 35.4, 'Mount Hanang'],
+  tanganyika: [-5.45, 29.76, 'Lake Tanganyika'],
+  victoria: [-2.15, 33.08, 'Lake Victoria'],
+  natron: [-2.42, 36, 'Lake Natron'],
+  usambara: [-4.78, 38.3, 'Usambara Mountains'],
+  lengai: [-2.76, 35.91, 'Ol Doinyo Lengai'],
+  nyasa: [-9.5, 34.02, 'Lake Nyasa'],
+  windhoek: [-22.56, 17.08, 'Windhoek'],
+  lusaka: [-15.39, 28.32, 'Lusaka'],
+  harare: [-17.83, 31.05, 'Harare'],
+  akagera: [-1.88, 30.71, 'Akagera National Park'],
+  nyungwe: [-2.48, 29.22, 'Nyungwe Forest'],
+  kivu: [-2.15, 29.17, 'Lake Kivu'],
+  murchison: [2.25, 31.75, 'Murchison Falls'],
+  kidepo: [3.85, 33.85, 'Kidepo Valley'],
+  semliki: [0.84, 30.05, 'Semliki Forest'],
+  jinja: [0.43, 33.2, 'Jinja & Nile'],
+  rwenzori: [0.38, 29.92, 'Rwenzori Mountains'],
+  mgahinga: [-1.38, 29.65, 'Mgahinga Gorilla Park'],
+  lewa: [0.2, 37.45, 'Lewa Conservancy'],
+  olpejeta: [0, 36.96, 'Ol Pejeta'],
+  samburu: [0.62, 37.53, 'Samburu Reserve'],
+  turkana: [3.55, 36.05, 'Lake Turkana'],
+  nakuru: [-0.36, 36.09, 'Lake Nakuru'],
+  hellsgate: [-0.91, 36.32, 'Hell’s Gate'],
+  chyulu: [-2.68, 37.88, 'Chyulu Hills'],
+  tsavowest: [-3.05, 38.05, 'Tsavo West'],
+  tsavoeast: [-2.85, 38.75, 'Tsavo East'],
+  diani: [-4.32, 39.58, 'Diani Beach'],
+  aberdare: [-0.42, 36.7, 'Aberdare Park'],
+  mtkenya: [-0.15, 37.31, 'Mount Kenya'],
+  lamu: [-2.27, 40.9, 'Lamu Island'],
+  madikwe: [-24.75, 26.25, 'Madikwe Reserve'],
+  waterberg: [-24.25, 28.25, 'Waterberg'],
+  drakensberg: [-29.25, 29.28, 'Drakensberg'],
+  kzn: [-28.05, 32.45, 'KwaZulu-Natal'],
+  kwandwe: [-33.15, 26.58, 'Kwandwe Reserve'],
+  ckgr: [-22, 23.8, 'Central Kalahari'],
+  nxai: [-19.92, 24.78, 'Nxai Pan'],
+  sossusvlei: [-24.73, 15.29, 'Sossusvlei & Deadvlei'],
+  walvisbay: [-22.96, 14.51, 'Walvis Bay'],
+  damaraland: [-20.59, 14.37, 'Damaraland'],
+  etosha: [-18.85, 16.33, 'Etosha National Park'],
+  skeleton: [-20.15, 13.15, 'Skeleton Coast'],
+  kaokoland: [-17.4, 13.85, 'Kaokoland & Kunene'],
+  luangwa: [-13.08, 31.78, 'South Luangwa'],
+  lowerzambezi: [-15.52, 29.55, 'Lower Zambezi'],
+  kafue: [-14.35, 25.85, 'Kafue & Busanga'],
+  livingstone: [-17.85, 25.85, 'Livingstone'],
+  vicfalls: [-17.95, 25.82, 'Victoria Falls'],
+  hwange: [-19.12, 26.58, 'Hwange National Park'],
+  manapools: [-15.85, 29.35, 'Mana Pools'],
+  kariba: [-16.88, 28.6, 'Lake Kariba'],
+  greatzimbabwe: [-20.27, 30.93, 'Great Zimbabwe'],
 }
 
 export type RoutePointKind = 'hub' | 'reserve' | 'camp'
@@ -176,6 +246,9 @@ const ROUTE_POINT_META: Record<string, { country: string; kind: RoutePointKind; 
   mutanda: { country: 'uganda', kind: 'reserve', region: 'Bwindi Foothills Lake' },
   johannesburg: { country: 'south-africa', kind: 'hub', region: 'International Gateway' },
   gqeberha: { country: 'south-africa', kind: 'hub', region: 'Eastern Cape Airport' },
+  windhoek: { country: 'namibia', kind: 'hub', region: 'Namibia Gateway & Airport' },
+  lusaka: { country: 'zambia', kind: 'hub', region: 'Zambia Gateway & Airport' },
+  harare: { country: 'zimbabwe', kind: 'hub', region: 'Zimbabwe Gateway & Airport' },
   peninsula: { country: 'south-africa', kind: 'reserve', region: 'Cape Point & Peninsula' },
   sabi: { country: 'south-africa', kind: 'reserve', region: 'Greater Kruger Private Reserve' },
   tsitsikamma: { country: 'south-africa', kind: 'reserve', region: 'Garden Route Coast' },
@@ -242,6 +315,63 @@ const LEGACY_KEY_TO_PARK_ID: Record<string, string> = {
   mkomazi: 'mkomazi',
   kitulo: 'kitulo',
   rungwe: 'rungwe',
+  mafia: 'mafia',
+  kilwa: 'kilwa',
+  bagamoyo: 'bagamoyo',
+  udzungwa: 'udzungwa',
+  pangani: 'pangani',
+  saadani: 'saadani',
+  hanang: 'hanang',
+  tanganyika: 'tanganyika',
+  victoria: 'victoria',
+  natron: 'natron',
+  usambara: 'usambara',
+  lengai: 'lengai',
+  nyasa: 'nyasa',
+  akagera: 'akagera',
+  nyungwe: 'nyungwe',
+  kivu: 'lake-kivu',
+  murchison: 'murchison-falls',
+  kidepo: 'kidepo',
+  semliki: 'semliki',
+  jinja: 'jinja-nile',
+  rwenzori: 'rwenzori',
+  mgahinga: 'mgahinga',
+  lewa: 'lewa',
+  olpejeta: 'ol-pejeta',
+  samburu: 'samburu',
+  turkana: 'lake-turkana',
+  nakuru: 'lake-nakuru',
+  hellsgate: 'hells-gate',
+  chyulu: 'chyulu-hills',
+  tsavowest: 'tsavo-west',
+  tsavoeast: 'tsavo-east',
+  diani: 'diani-beach',
+  aberdare: 'aberdare',
+  mtkenya: 'mount-kenya',
+  lamu: 'lamu',
+  madikwe: 'madikwe',
+  waterberg: 'waterberg',
+  drakensberg: 'drakensberg',
+  kzn: 'kwazulu-natal',
+  kwandwe: 'kwandwe',
+  ckgr: 'central-kalahari',
+  nxai: 'nxai-pan',
+  sossusvlei: 'sossusvlei',
+  walvisbay: 'walvis-bay',
+  damaraland: 'damaraland',
+  etosha: 'etosha',
+  skeleton: 'skeleton-coast',
+  kaokoland: 'kaokoland',
+  luangwa: 'south-luangwa',
+  lowerzambezi: 'lower-zambezi',
+  kafue: 'kafue',
+  livingstone: 'livingstone',
+  vicfalls: 'victoria-falls',
+  hwange: 'hwange',
+  manapools: 'mana-pools',
+  kariba: 'lake-kariba',
+  greatzimbabwe: 'great-zimbabwe',
 }
 
 export type SafariRouteEntry = readonly [area: string, sequence: string, start?: string]
@@ -250,14 +380,30 @@ export type SafariRouteEntry = readonly [area: string, sequence: string, start?:
 export const SAFARI_ROUTES: Record<string, SafariRouteEntry> = {
   B01: ['delta', 'delta delta delta khwai khwai chobe chobe kasane', 'maun'],
   B02: ['delta', 'makgadikgadi makgadikgadi makgadikgadi delta delta delta maun', 'maun'],
+  B03: ['botswana', 'ckgr ckgr nxai nxai delta delta delta maun', 'maun'],
   K01: ['kenya', 'nairobi amboseli amboseli naivasha mara mara mara nairobi'],
   K02: ['kenya', 'arusha tarangire crater north north north mara mara mara mara nairobi'],
+  K03: ['kenya-all', 'nairobi olpejeta olpejeta lewa lewa samburu samburu nairobi'],
+  K04: ['kenya-all', 'nakuru hellsgate chyulu tsavowest tsavoeast diani diani diani nairobi', 'nairobi'],
+  K05: ['kenya-all', 'aberdare aberdare mtkenya mtkenya lamu lamu lamu nairobi', 'nairobi'],
   R01: ['rwanda', 'kigali volcanoes volcanoes kigali'],
   R02: ['east', 'kigali volcanoes volcanoes arusha crater crater serengeti serengeti serengeti jro'],
+  R03: ['rwanda-all', 'kigali akagera akagera nyungwe nyungwe volcanoes kigali'],
+  R04: ['rwanda-all', 'kigali nyungwe nyungwe kivu kigali'],
   S01: ['kruger', 'cape cape peninsula franschhoek stellenbosch sabi sabi sabi sabi johannesburg'],
   S02: ['cape', 'cape peninsula hermanus knysna tsitsikamma eastern eastern eastern gqeberha'],
+  S03: ['south-africa-east', 'waterberg waterberg waterberg madikwe madikwe madikwe johannesburg', 'johannesburg'],
+  S04: ['south-africa-east', 'drakensberg drakensberg kzn kzn kwandwe kwandwe kwandwe gqeberha', 'johannesburg'],
   U01: ['uganda', 'entebbe kibale kibale queen ishasha bwindi bwindi entebbe'],
   U02: ['east', 'entebbe bwindi bwindi mutanda arusha tarangire crater serengeti serengeti serengeti serengeti jro'],
+  U03: ['uganda-all', 'jinja murchison murchison kidepo kidepo semliki kibale kibale entebbe', 'entebbe'],
+  U04: ['uganda', 'semliki rwenzori queen queen mgahinga mgahinga entebbe', 'entebbe'],
+  NA01: ['namibia', 'windhoek sossusvlei sossusvlei walvisbay walvisbay damaraland damaraland etosha etosha windhoek'],
+  NA02: ['namibia', 'sossusvlei sossusvlei skeleton skeleton damaraland damaraland kaokoland kaokoland windhoek', 'windhoek'],
+  ZM01: ['zambia', 'luangwa luangwa luangwa luangwa lowerzambezi lowerzambezi lowerzambezi lusaka', 'lusaka'],
+  ZM02: ['zambia', 'kafue kafue kafue kafue livingstone livingstone livingstone', 'lusaka'],
+  ZW01: ['zimbabwe', 'vicfalls vicfalls hwange hwange hwange manapools manapools manapools harare'],
+  ZW02: ['zimbabwe', 'vicfalls hwange hwange kariba kariba greatzimbabwe greatzimbabwe harare'],
   T01: ['parks', 'manyara crater arusha', 'arusha'],
   T02: ['parks', 'tarangire tarangire crater arusha', 'arusha'],
   T03: ['north', 'serengeti serengeti crater crater arusha', 'arusha'],
@@ -304,6 +450,15 @@ export const SAFARI_ROUTES: Record<string, SafariRouteEntry> = {
   T44: ['tanzania', 'gombe gombe mwanza rubondo rubondo mwanza', 'kigoma'],
   T45: ['coast', 'mkomazi mkomazi park momella arusha', 'arusha'],
   T46: ['tanzania', 'kitulo rungwe ruaha ruaha ruaha dar', 'mbeya'],
+  T47: ['tanzania', 'mafia mafia mafia mafia dar', 'dar'],
+  T48: ['tanzania', 'bagamoyo saadani saadani pangani pangani dar', 'dar'],
+  T49: ['tanzania', 'kilwa kilwa kilwa udzungwa udzungwa mikumi dar', 'dar'],
+  T50: ['coast', 'mkomazi usambara usambara pangani pangani arusha', 'arusha'],
+  T51: ['coast', 'hanang hanang eyasi eyasi arusha', 'arusha'],
+  T52: ['tanzania', 'natron natron serengeti serengeti victoria mwanza', 'arusha'],
+  T53: ['tanzania', 'gombe gombe tanganyika mahale mahale kigoma', 'kigoma'],
+  T54: ['north', 'natron lengai lengai arusha', 'arusha'],
+  T55: ['tanzania', 'kitulo rungwe nyasa nyasa nyasa mbeya', 'mbeya'],
 }
 
 // Approximate one-way transfers between key safari areas.
@@ -332,6 +487,25 @@ const DRIVE_TIMES: Record<string, string> = {
   'mbeya kitulo': '2.5-3 hr',
   'kitulo rungwe': '1.5 hr',
   'kigoma gombe': '1.5-2 hr boat',
+  'dar mafia': '35 min flight',
+  'dar bagamoyo': '1.5-2 hr',
+  'bagamoyo saadani': '2-2.5 hr',
+  'saadani pangani': '2-2.5 hr',
+  'dar kilwa': '5-6 hr road or 45 min flight',
+  'mikumi udzungwa': '1.5 hr',
+  'mkomazi usambara': '2-2.5 hr',
+  'usambara pangani': '3-3.5 hr',
+  'arusha hanang': '4.5-5 hr',
+  'hanang eyasi': '3.5-4 hr',
+  'arusha natron': '4-4.5 hr',
+  'natron serengeti': '3.5-4 hr',
+  'serengeti victoria': '2-2.5 hr',
+  'victoria mwanza': '1.5-2 hr',
+  'gombe tanganyika': '1.5 hr boat',
+  'tanganyika mahale': '3-4 hr boat or 40 min flight',
+  'natron lengai': '30 min transfer to trailhead',
+  'rungwe nyasa': '2-2.5 hr',
+  'nyasa mbeya': '3-3.5 hr',
 }
 
 export interface RoutePin {
@@ -353,6 +527,19 @@ export interface ResolvedRouteMap {
 }
 
 const merc = (v: number) => (Math.asinh(Math.tan((v * Math.PI) / 180)) * 180) / Math.PI
+const invMerc = (my: number) => (Math.atan(Math.sinh((my * Math.PI) / 180)) * 180) / Math.PI
+const quantizeDeg = (v: number) => Math.round(v * 20) / 20
+
+export function projectReliefBound(
+  bounds: ReliefBound,
+  lat: number,
+  lng: number,
+): { x: number; y: number } {
+  const span = bounds.east - bounds.west
+  const x = ((lng - bounds.west) / span) * 900
+  const y = 300 + ((merc(bounds.centerLat) - merc(lat)) / span) * 900
+  return { x, y }
+}
 
 export function projectReliefPoint(
   area: string,
@@ -360,10 +547,66 @@ export function projectReliefPoint(
   lng: number,
 ): { x: number; y: number } {
   const bounds = RELIEF_BOUNDS[area] || RELIEF_BOUNDS.north
-  const span = bounds.east - bounds.west
-  const x = ((lng - bounds.west) / span) * 900
-  const y = 300 + ((merc(bounds.centerLat) - merc(lat)) / span) * 900
-  return { x, y }
+  return projectReliefBound(bounds, lat, lng)
+}
+
+/**
+ * Computes a quantized 3:2 Web Mercator bounding box around any set of African coordinates
+ * for on-demand shaded relief generation via /api/relief-map.
+ */
+export function computeDynamicReliefBound(
+  coords: { lat: number; lng: number }[],
+): ReliefBound | null {
+  if (coords.length === 0) return null
+
+  let minLng = Infinity
+  let maxLng = -Infinity
+  let minMerc = Infinity
+  let maxMerc = -Infinity
+
+  for (const c of coords) {
+    if (c.lat < -44 || c.lat > 44 || c.lng < -28 || c.lng > 68) return null
+    if (c.lng < minLng) minLng = c.lng
+    if (c.lng > maxLng) maxLng = c.lng
+    const m = merc(c.lat)
+    if (m < minMerc) minMerc = m
+    if (m > maxMerc) maxMerc = m
+  }
+
+  const dLng = maxLng - minLng
+  const dMerc = maxMerc - minMerc
+  // Keep stops cleanly padded inside the central ~56% of the 3:2 canvas
+  const rawSpan = Math.max(dLng / 0.56, (dMerc / 0.56) * 1.5, 2.4)
+  if (rawSpan > 68) return null
+
+  const span = Math.max(0.6, Math.min(68, quantizeDeg(rawSpan)))
+  const midLng = (minLng + maxLng) / 2
+  const midMerc = (minMerc + maxMerc) / 2
+
+  let west = quantizeDeg(midLng - span / 2)
+  let east = quantizeDeg(west + span)
+  if (west < -29) {
+    west = -29
+    east = Math.min(69, quantizeDeg(west + span))
+  }
+  if (east > 69) {
+    east = 69
+    west = Math.max(-29, quantizeDeg(east - span))
+  }
+
+  const centerLat = Math.max(-44, Math.min(44, quantizeDeg(invMerc(midMerc))))
+  if (east - west < 0.5) return null
+
+  return {
+    west,
+    east,
+    centerLat,
+    label: 'Custom Shaded Relief (Auto-Fit)',
+  }
+}
+
+export function buildDynamicReliefUrl(bounds: ReliefBound): string {
+  return `/api/relief-map?w=${bounds.west.toFixed(2)}&e=${bounds.east.toFixed(2)}&c=${bounds.centerLat.toFixed(2)}`
 }
 
 function formatRoutePointName(key: string, label?: string): string {
@@ -544,9 +787,11 @@ export function pickBestReliefArea(coords: { lat: number; lng: number }[]): stri
   const PAD_Y = 56
 
   for (const [area, bound] of Object.entries(RELIEF_BOUNDS)) {
+    // Reserve continental africa-relief for continent-spanning routes so new regions get tight dynamic relief
+    if (area === 'africa-relief') continue
     let fitsAll = true
     for (const c of coords) {
-      const { x, y } = projectReliefPoint(area, c.lat, c.lng)
+      const { x, y } = projectReliefBound(bound, c.lat, c.lng)
       if (x < PAD_X || x > 900 - PAD_X || y < PAD_Y || y > 600 - PAD_Y) {
         fitsAll = false
         break
@@ -563,7 +808,9 @@ export function pickBestReliefArea(coords: { lat: number; lng: number }[]): stri
     }
   }
 
-  return bestArea || 'africa'
+  if (bestArea) return bestArea
+  if (computeDynamicReliefBound(coords)) return 'dynamic'
+  return 'africa-relief'
 }
 
 function buildResolvedFromRaw(
@@ -578,9 +825,9 @@ function buildResolvedFromRaw(
 
   if (chosenArea === 'auto') {
     chosenArea = pickBestReliefArea(allCoords)
-  } else if (chosenArea !== 'africa' && !RELIEF_BOUNDS[chosenArea]) {
+  } else if (chosenArea !== 'africa' && chosenArea !== 'dynamic' && !RELIEF_BOUNDS[chosenArea]) {
     chosenArea = pickBestReliefArea(allCoords)
-  } else if (chosenArea !== 'africa' && RELIEF_BOUNDS[chosenArea]) {
+  } else if (chosenArea !== 'africa' && chosenArea !== 'dynamic' && RELIEF_BOUNDS[chosenArea]) {
     // Safety net: if a manually chosen relief box drops any stop completely off-canvas, fall back automatically
     const offCanvas = allCoords.some((c) => {
       const { x, y } = projectReliefPoint(chosenArea, c.lat, c.lng)
@@ -591,11 +838,30 @@ function buildResolvedFromRaw(
     }
   }
 
+  if (chosenArea === 'dynamic') {
+    const dynBound = computeDynamicReliefBound(allCoords)
+    if (dynBound) {
+      const projectDynPin = (raw: RawPointMatch): RoutePin => {
+        const { x, y } = projectReliefBound(dynBound, raw.lat, raw.lng)
+        return { ...raw, x, y }
+      }
+      return {
+        mode: 'relief',
+        area: 'dynamic',
+        areaLabel: dynBound.label,
+        imageSrc: buildDynamicReliefUrl(dynBound),
+        origin: rawOrigin ? projectDynPin(rawOrigin) : null,
+        points: rawPoints.map(projectDynPin),
+      }
+    }
+    chosenArea = 'africa-relief'
+  }
+
   if (chosenArea === 'africa') {
     return {
       mode: 'vector',
       area: 'africa',
-      areaLabel: 'East & Southern Africa (Auto-Fit)',
+      areaLabel: 'Vector Outline Map',
       imageSrc: null,
       origin: rawOrigin ? { ...rawOrigin, x: 0, y: 0 } : null,
       points: rawPoints.map((p) => ({ ...p, x: 0, y: 0 })),

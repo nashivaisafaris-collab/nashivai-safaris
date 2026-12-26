@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Bed, Compass, ForkKnife, Mountains } from '@phosphor-icons/react'
 import {
   loadAfricaMap,
@@ -40,6 +40,17 @@ export function SafariRouteMapCanvas({
   compact = false,
 }: SafariRouteMapCanvasProps) {
   const [africaMap, setAfricaMap] = useState<AfricaMapData | null>(null)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
+  const imgRef = useRef<HTMLImageElement | null>(null)
+  const isDynamicRelief = Boolean(resolved.imageSrc?.startsWith('/api/relief-map'))
+  const isReliefLoading = isDynamicRelief && loadedSrc !== resolved.imageSrc
+
+  useEffect(() => {
+    if (!isDynamicRelief || !resolved.imageSrc) return
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoadedSrc(resolved.imageSrc)
+    }
+  }, [isDynamicRelief, resolved.imageSrc])
 
   useEffect(() => {
     if (resolved.mode !== 'vector') return
@@ -166,11 +177,23 @@ export function SafariRouteMapCanvas({
   return (
     <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#EAE4DA]">
       {resolved.mode === 'relief' && resolved.imageSrc ? (
-        <img
-          src={resolved.imageSrc}
-          alt={alt}
-          className="h-full w-full object-cover select-none"
-        />
+        <>
+          <img
+            ref={imgRef}
+            src={resolved.imageSrc}
+            alt={alt}
+            onLoad={() => setLoadedSrc(resolved.imageSrc)}
+            onError={() => setLoadedSrc(resolved.imageSrc)}
+            className={`h-full w-full object-cover select-none transition-opacity duration-200 ${
+              isReliefLoading ? 'opacity-40' : 'opacity-100'
+            }`}
+          />
+          {isReliefLoading ? (
+            <span className="pointer-events-none absolute right-2.5 bottom-2.5 z-[6] rounded-[3px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8]/90 px-2 py-0.5 text-[11px] font-medium text-[#5E5850]">
+              Rendering relief map...
+            </span>
+          ) : null}
+        </>
       ) : africaMap && projected.viewBox ? (
         <svg
           viewBox={projected.viewBox}

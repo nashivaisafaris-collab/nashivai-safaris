@@ -192,6 +192,12 @@ CREATE TABLE IF NOT EXISTS translations (
   PRIMARY KEY (lang, source_text)
 );
 CREATE INDEX IF NOT EXISTS idx_translations_lang ON translations (lang);
+
+CREATE TABLE IF NOT EXISTS relief_map_cache (
+  cache_key TEXT PRIMARY KEY,
+  image_webp BYTEA NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `
 
 type Row = Record<string, unknown>
