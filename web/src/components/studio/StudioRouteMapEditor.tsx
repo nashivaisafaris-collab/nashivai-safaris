@@ -12,6 +12,7 @@ import {
 import {
   buildRoutePointCatalog,
   RELIEF_BOUNDS,
+  resolvePointRaw,
   resolveRouteFromConfig,
 } from '@/lib/routeMaps'
 import type { Destination } from '@/lib/types'
@@ -20,16 +21,18 @@ import { SafariRouteMapCanvas } from '../SafariRouteMap'
 import { StudioPointPicker } from './StudioPointPicker'
 
 const AREA_OPTIONS: SelectOption[] = [
-  { value: 'auto', label: 'Auto-fit exact map (Recommended)', dotClassName: 'bg-[#4B5841]' },
-  { value: 'africa', label: 'Full East & Southern Africa (Auto-Zoom)', dotClassName: 'bg-[#B87352]' },
+  { value: 'auto', label: 'Auto-fit relief map (Recommended)', dotClassName: 'bg-[#4B5841]' },
+  { value: 'dynamic', label: 'Custom Shaded Relief (Tight Auto-Zoom)', dotClassName: 'bg-[#B87352]' },
   ...Object.entries(RELIEF_BOUNDS).map(([key, bound]) => ({
     value: key,
     label: `${bound.label} (${key})`,
   })),
+  { value: 'africa', label: 'Vector Outline Map (Fallback)' },
 ]
 
 interface StudioRouteMapEditorProps {
   parks: Destination[]
+  countryHint?: string
   routeArea: string
   routeStart: string
   routePoints: string[]
@@ -41,6 +44,7 @@ interface StudioRouteMapEditorProps {
 
 export function StudioRouteMapEditor({
   parks,
+  countryHint,
   routeArea,
   routeStart,
   routePoints,
@@ -53,6 +57,24 @@ export function StudioRouteMapEditor({
   const [addValue, setAddValue] = useState('')
 
   const catalog = useMemo(() => buildRoutePointCatalog(parks), [parks])
+
+  const startHubCountry = useMemo(() => {
+    const clean = routeStart.trim()
+    if (!clean) return ''
+    const lower = clean.toLowerCase()
+    const direct = catalog.find((c) => c.key.toLowerCase() === lower)
+    if (direct) return direct.country
+    const resolved = resolvePointRaw(clean, parks)
+    if (!resolved) return ''
+    const byMatch = catalog.find(
+      (c) =>
+        c.key.toLowerCase() === resolved.key.toLowerCase() ||
+        c.name.toLowerCase() === resolved.name.toLowerCase(),
+    )
+    return byMatch?.country || ''
+  }, [routeStart, catalog, parks])
+
+  const dayCountryHint = startHubCountry || countryHint || ''
 
   const resolvedPreview = useMemo(
     () =>
@@ -163,6 +185,7 @@ export function StudioRouteMapEditor({
             onChange={onStartChange}
             allowClear
             preferKind="hub"
+            countryHint={countryHint}
             placeholder="No separate starting hub"
             ariaLabel="Starting hub"
           />
@@ -217,6 +240,7 @@ export function StudioRouteMapEditor({
                       parks={parks}
                       onChange={(key) => updatePoint(idx, key)}
                       preferKind="reserve"
+                      countryHint={dayCountryHint}
                       ariaLabel={`Day ${idx + 1} stop`}
                       className="min-w-0 flex-1"
                     />
@@ -282,7 +306,8 @@ export function StudioRouteMapEditor({
             parks={parks}
             onChange={addPoint}
             preferKind="reserve"
-            placeholder={`Add Day ${routePoints.length + 1} destination…`}
+            countryHint={dayCountryHint}
+            placeholder={`Add Day ${routePoints.length + 1} destination...`}
             ariaLabel="Add day stop"
             className="min-w-0 flex-1"
           />

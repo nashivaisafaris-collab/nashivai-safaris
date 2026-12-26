@@ -27,6 +27,7 @@ interface StudioPointPickerProps {
   allowClear?: boolean
   clearLabel?: string
   preferKind?: RoutePointKind
+  countryHint?: string
   size?: 'sm' | 'md'
   className?: string
 }
@@ -36,11 +37,12 @@ export function StudioPointPicker({
   catalog,
   parks,
   onChange,
-  placeholder = 'Select mapped destination…',
+  placeholder = 'Select mapped destination...',
   ariaLabel = 'Select destination point',
   allowClear = false,
   clearLabel = 'No separate starting hub',
   preferKind,
+  countryHint,
   size = 'md',
   className = '',
 }: StudioPointPickerProps) {
@@ -94,14 +96,43 @@ export function StudioPointPicker({
           ? ['camp', 'hub', 'reserve']
           : ['hub', 'reserve', 'camp']
 
+    const hint = countryHint?.trim().toLowerCase() || ''
+    if (hint) {
+      const kindRank = (kind: RoutePointKind) => order.indexOf(kind)
+      const matching = filtered
+        .filter((i) => i.country.toLowerCase() === hint)
+        .sort((a, b) => kindRank(a.kind) - kindRank(b.kind))
+      const others = filtered.filter((i) => i.country.toLowerCase() !== hint)
+
+      const groups: { id: string; label: string; items: RouteCatalogPoint[] }[] = []
+      if (matching.length > 0) {
+        groups.push({
+          id: `recommended-${hint}`,
+          label: `Recommended · ${getCountryName(hint)}`,
+          items: matching,
+        })
+      }
+      for (const kind of order) {
+        const items = others.filter((i) => i.kind === kind)
+        if (items.length > 0) {
+          groups.push({
+            id: `other-${kind}`,
+            label: matching.length > 0 ? `Other ${KIND_LABELS[kind]}` : KIND_LABELS[kind],
+            items,
+          })
+        }
+      }
+      return groups
+    }
+
     return order
       .map((kind) => ({
-        kind,
+        id: kind,
         label: KIND_LABELS[kind],
         items: filtered.filter((i) => i.kind === kind),
       }))
       .filter((g) => g.items.length > 0)
-  }, [catalog, query, preferKind])
+  }, [catalog, query, preferKind, countryHint])
 
   const updatePosition = () => {
     const el = triggerRef.current
@@ -239,7 +270,7 @@ export function StudioPointPicker({
                 </div>
               ) : (
                 grouped.map((group) => (
-                  <div key={group.kind} className="mb-1.5 last:mb-0">
+                  <div key={group.id} className="mb-1.5 last:mb-0">
                     <div className="px-2.5 pt-1.5 pb-1 text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#635B52]">
                       {group.label}
                     </div>

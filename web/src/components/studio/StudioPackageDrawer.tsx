@@ -8,6 +8,7 @@ import type { Destination, MediaAssetItem, PackageStatus, PicRef, Trip } from '@
 import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { liveSiteUrl, STUDIO_INPUT_CLASS, STUDIO_TEXTAREA_CLASS } from './studioHelpers'
+import { StudioParkStopPicker } from './StudioParkStopPicker'
 import { type PhotoChoice, StudioPhotoPicker } from './StudioPhotoPicker'
 import { StudioRouteMapEditor } from './StudioRouteMapEditor'
 import { StudioUnsavedBadge } from './StudioUnsavedBar'
@@ -89,7 +90,7 @@ export function StudioPackageDrawer({
   const [bestTime, setBestTime] = useState('')
   const [pic, setPic] = useState<PicRef>('')
   const [intro, setIntro] = useState('')
-  const [stopsText, setStopsText] = useState('')
+  const [stops, setStops] = useState<string[]>([])
   const [highlightsText, setHighlightsText] = useState('')
   const [routeDays, setRouteDays] = useState<{ title: string; details: string }[]>([])
   const [includesText, setIncludesText] = useState('')
@@ -114,7 +115,7 @@ export function StudioPackageDrawer({
         bestTime,
         pic,
         intro,
-        stopsText,
+        stops,
         highlightsText,
         routeDays,
         includesText,
@@ -136,7 +137,7 @@ export function StudioPackageDrawer({
       bestTime,
       pic,
       intro,
-      stopsText,
+      stops,
       highlightsText,
       routeDays,
       includesText,
@@ -166,7 +167,7 @@ export function StudioPackageDrawer({
       setBestTime(editing.bestTime || '')
       setPic(editing.pic)
       setIntro(editing.intro || '')
-      setStopsText(editing.stops.join(', '))
+      setStops([...editing.stops])
       setHighlightsText(editing.highlights.join('\n'))
       setRouteDays(
         editing.route.map(([dayTitle, bullets]) => ({
@@ -200,7 +201,7 @@ export function StudioPackageDrawer({
         bestTime: editing.bestTime || '',
         pic: editing.pic,
         intro: editing.intro || '',
-        stopsText: editing.stops.join(', '),
+        stops: [...editing.stops],
         highlightsText: editing.highlights.join('\n'),
         routeDays: editing.route.map(([dayTitle, bullets]) => ({
           title: dayTitle,
@@ -225,7 +226,7 @@ export function StudioPackageDrawer({
       setBestTime('')
       setPic('')
       setIntro('')
-      setStopsText('')
+      setStops([])
       setHighlightsText('')
       setRouteDays([])
       setIncludesText('')
@@ -246,7 +247,7 @@ export function StudioPackageDrawer({
         bestTime: '',
         pic: '',
         intro: '',
-        stopsText: '',
+        stops: [],
         highlightsText: '',
         routeDays: [],
         includesText: '',
@@ -300,10 +301,7 @@ export function StudioPackageDrawer({
     setSaving(true)
     const parsedPrice = fromPrice.trim() === '' ? null : Number(fromPrice)
     const parsedPoints = routePoints.map((s) => s.trim()).filter(Boolean)
-    const stops = stopsText
-      .split(/[,\n]+/)
-      .map((s) => s.trim())
-      .filter(Boolean)
+    const cleanedStops = stops.map((s) => s.trim()).filter(Boolean)
     const route: [string, string[]][] = routeDays
       .map((d): [string, string[]] => [d.title.trim(), splitLines(d.details)])
       .filter(([dayTitle]) => dayTitle.length > 0)
@@ -319,7 +317,7 @@ export function StudioPackageDrawer({
       bestTime: bestTime.trim(),
       pic,
       intro: intro.trim(),
-      stops,
+      stops: cleanedStops,
       highlights: splitLines(highlightsText),
       includes: splitLines(includesText),
       excludes: splitLines(excludesText),
@@ -596,18 +594,13 @@ export function StudioPackageDrawer({
 
           {tab === 'itinerary' && (
             <>
-              <div>
-                <label className="mb-1 block text-[12px] font-medium text-[#262421]">
-                  Key Parks / Stops (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  value={stopsText}
-                  onChange={(e) => setStopsText(e.target.value)}
-                  placeholder="e.g. Park 1, Park 2, Park 3"
-                  className={STUDIO_INPUT_CLASS}
-                />
-              </div>
+              <StudioParkStopPicker
+                label="Key Parks / Stops"
+                values={stops}
+                parks={parks}
+                countryHint={country}
+                onChange={setStops}
+              />
 
               <div>
                 <label className="mb-1 block text-[12px] font-medium text-[#262421]">
@@ -750,6 +743,7 @@ export function StudioPackageDrawer({
           {tab === 'map' && (
             <StudioRouteMapEditor
               parks={parks}
+              countryHint={country}
               routeArea={routeArea}
               routeStart={routeStart}
               routePoints={routePoints}
