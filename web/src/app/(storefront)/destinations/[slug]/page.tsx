@@ -181,9 +181,15 @@ export default async function DestinationDetailPage({
                 <div className="text-[11.5px] font-medium tracking-[0.06em] uppercase text-[#8C4E31]">
                   From our guides
                 </div>
-                <p className="mt-2.5 text-[15px] font-light leading-[1.8] text-[#262421]/90">
-                  {dest.notes}
-                </p>
+                <div className="mt-2.5 space-y-3 text-[15px] font-light leading-[1.8] text-[#262421]/90">
+                  {dest.notes
+                    .split(/\n{2,}/)
+                    .map((para) => para.trim())
+                    .filter(Boolean)
+                    .map((para, idx) => (
+                      <p key={idx}>{para}</p>
+                    ))}
+                </div>
               </div>
             )}
           </div>

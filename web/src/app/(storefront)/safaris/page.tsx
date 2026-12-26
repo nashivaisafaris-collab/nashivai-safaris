@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = buildPageMetadata({
   title: 'Private African Safari Itineraries',
   description:
-    'Browse private safari itineraries across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa. Compare days, seasons, parks, and indicative USD rates.',
+    'Browse private safari itineraries across Tanzania, Kenya, Rwanda, Uganda, Botswana, South Africa, Namibia, Zambia, and Zimbabwe. Compare days, seasons, parks, and indicative USD rates.',
   path: '/safaris',
   image: '/media/posters/hero-serengeti.webp',
   keywords: [

@@ -428,6 +428,543 @@ async function seedStayHotelsIfNeeded(client: PoolClient, seedStays: HubItem[]) 
   }
 }
 
+async function syncTanzaniaExpansionIfNeeded(client: PoolClient, initial: StudioPayload) {
+  await client.query('BEGIN')
+  try {
+    await client.query('SELECT pg_advisory_xact_lock(742918344)')
+    const marker = await client.query(
+      "SELECT 1 FROM site_settings WHERE key = 'tanzania_15_destinations_v1' LIMIT 1",
+    )
+    if (marker.rowCount && marker.rowCount > 0) {
+      await client.query('COMMIT')
+      return
+    }
+
+    const enrichedIds = new Set(['zanzibar', 'pemba', 'meru', 'eyasi'])
+    const newParkIds = new Set([
+      'mafia',
+      'kilwa',
+      'bagamoyo',
+      'udzungwa',
+      'pangani',
+      'saadani',
+      'hanang',
+      'tanganyika',
+      'victoria',
+      'natron',
+      'usambara',
+    ])
+    const linkOnlyIds = new Set(['mkomazi', 'mikumi', 'serengeti', 'gombe', 'mahale'])
+    const newTripIds = new Set(['T47', 'T48', 'T49', 'T50', 'T51', 'T52', 'T53'])
+
+    const maxDestOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM destinations',
+    )
+    let nextDestOrder = Number(maxDestOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    for (const d of initial.parks) {
+      if (newParkIds.has(d.id)) {
+        await client.query(
+          `INSERT INTO destinations (
+            id, country, name, pic, region, summary, notes, flag, area,
+            highlight, linked_trips, months, lat, lng, sort_order
+          ) VALUES (
+            $1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,
+            $10,$11::jsonb,$12::jsonb,$13,$14,$15
+          ) ON CONFLICT (id) DO NOTHING`,
+          [
+            d.id,
+            d.country ?? 'tanzania',
+            d.name ?? '',
+            JSON.stringify(d.pic ?? 72),
+            d.region ?? '',
+            d.summary ?? '',
+            d.notes ?? '',
+            d.flag ?? null,
+            d.area ?? null,
+            d.highlight ?? null,
+            JSON.stringify(d.linkedTrips ?? []),
+            null,
+            typeof d.lat === 'number' ? d.lat : null,
+            typeof d.lng === 'number' ? d.lng : null,
+            nextDestOrder++,
+          ],
+        )
+      } else if (enrichedIds.has(d.id) || linkOnlyIds.has(d.id)) {
+        const existingRes = await client.query(
+          'SELECT linked_trips FROM destinations WHERE id = $1 LIMIT 1',
+          [d.id],
+        )
+        if (existingRes.rowCount && existingRes.rowCount > 0) {
+          const prevLinks = Array.isArray(existingRes.rows[0].linked_trips)
+            ? (existingRes.rows[0].linked_trips as string[])
+            : []
+          const mergedLinks = Array.from(new Set([...prevLinks, ...(d.linkedTrips ?? [])]))
+          if (enrichedIds.has(d.id)) {
+            await client.query(
+              `UPDATE destinations
+               SET summary = $2, notes = $3, linked_trips = $4::jsonb, updated_at = NOW()
+               WHERE id = $1`,
+              [d.id, d.summary ?? '', d.notes ?? '', JSON.stringify(mergedLinks)],
+            )
+          } else {
+            await client.query(
+              `UPDATE destinations
+               SET linked_trips = $2::jsonb, updated_at = NOW()
+               WHERE id = $1`,
+              [d.id, JSON.stringify(mergedLinks)],
+            )
+          }
+        }
+      }
+    }
+
+    const maxTripOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM trips',
+    )
+    let nextTripOrder = Number(maxTripOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    for (const t of initial.allTrips) {
+      if (!newTripIds.has(t.id.toUpperCase())) continue
+      await client.query(
+        `INSERT INTO trips (
+          id, title, type, days, pic, intro, route, includes, excludes,
+          lodging, day_meta, highlights, best_time, from_price, rate_intro,
+          rates, stay_table, tipping, notes, logistics, stops, style,
+          country, status, route_map, sort_order
+        ) VALUES (
+          $1,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb,
+          $10::jsonb,$11::jsonb,$12::jsonb,$13,$14,$15,
+          $16::jsonb,$17::jsonb,$18::jsonb,$19::jsonb,$20::jsonb,$21::jsonb,$22,
+          $23,$24,$25::jsonb,$26
+        ) ON CONFLICT (id) DO NOTHING`,
+        [
+          t.id,
+          t.title ?? '',
+          t.type ?? 'Private safari',
+          Number(t.days ?? 5),
+          JSON.stringify(t.pic ?? 72),
+          t.intro ?? '',
+          JSON.stringify(t.route ?? []),
+          JSON.stringify(t.includes ?? []),
+          JSON.stringify(t.excludes ?? []),
+          JSON.stringify(t.lodging ?? []),
+          JSON.stringify(t.dayMeta ?? []),
+          JSON.stringify(t.highlights ?? []),
+          t.bestTime ?? '',
+          typeof t.fromPrice === 'number' ? t.fromPrice : null,
+          t.rateIntro ?? '',
+          t.rates ? JSON.stringify(t.rates) : null,
+          t.stayTable ? JSON.stringify(t.stayTable) : null,
+          JSON.stringify(t.tipping ?? ''),
+          JSON.stringify(t.notes ?? []),
+          JSON.stringify(t.logistics ?? []),
+          JSON.stringify(t.stops ?? []),
+          t.style ?? 'Mid-Range Lodge',
+          t.country ?? 'tanzania',
+          t.status ?? 'published',
+          t.routeMap ? JSON.stringify(t.routeMap) : null,
+          nextTripOrder++,
+        ],
+      )
+    }
+
+    await client.query(
+      `INSERT INTO site_settings (key, value)
+       VALUES ('tanzania_15_destinations_v1', $1::jsonb)
+       ON CONFLICT (key) DO NOTHING`,
+      [JSON.stringify({ syncedAt: new Date().toISOString() })],
+    )
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  }
+}
+
+async function syncLengaiNyasaIfNeeded(client: PoolClient, initial: StudioPayload) {
+  await client.query('BEGIN')
+  try {
+    await client.query('SELECT pg_advisory_xact_lock(742918345)')
+    const marker = await client.query(
+      "SELECT 1 FROM site_settings WHERE key = 'tanzania_lengai_nyasa_v1' LIMIT 1",
+    )
+    if (marker.rowCount && marker.rowCount > 0) {
+      await client.query('COMMIT')
+      return
+    }
+
+    const newParkIds = new Set(['lengai', 'nyasa'])
+    const linkOnlyIds = new Set(['natron', 'kitulo'])
+    const newTripIds = new Set(['T54', 'T55'])
+
+    const maxDestOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM destinations',
+    )
+    let nextDestOrder = Number(maxDestOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    for (const d of initial.parks) {
+      if (newParkIds.has(d.id)) {
+        await client.query(
+          `INSERT INTO destinations (
+            id, country, name, pic, region, summary, notes, flag, area,
+            highlight, linked_trips, months, lat, lng, sort_order
+          ) VALUES (
+            $1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,
+            $10,$11::jsonb,$12::jsonb,$13,$14,$15
+          ) ON CONFLICT (id) DO NOTHING`,
+          [
+            d.id,
+            d.country ?? 'tanzania',
+            d.name ?? '',
+            JSON.stringify(d.pic ?? 72),
+            d.region ?? '',
+            d.summary ?? '',
+            d.notes ?? '',
+            d.flag ?? null,
+            d.area ?? null,
+            d.highlight ?? null,
+            JSON.stringify(d.linkedTrips ?? []),
+            null,
+            typeof d.lat === 'number' ? d.lat : null,
+            typeof d.lng === 'number' ? d.lng : null,
+            nextDestOrder++,
+          ],
+        )
+      } else if (linkOnlyIds.has(d.id)) {
+        const existingRes = await client.query(
+          'SELECT linked_trips FROM destinations WHERE id = $1 LIMIT 1',
+          [d.id],
+        )
+        if (existingRes.rowCount && existingRes.rowCount > 0) {
+          const prevLinks = Array.isArray(existingRes.rows[0].linked_trips)
+            ? (existingRes.rows[0].linked_trips as string[])
+            : []
+          const mergedLinks = Array.from(new Set([...prevLinks, ...(d.linkedTrips ?? [])]))
+          await client.query(
+            'UPDATE destinations SET linked_trips = $2::jsonb, updated_at = NOW() WHERE id = $1',
+            [d.id, JSON.stringify(mergedLinks)],
+          )
+        }
+      }
+    }
+
+    const maxTripOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM trips',
+    )
+    let nextTripOrder = Number(maxTripOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    for (const t of initial.allTrips) {
+      if (!newTripIds.has(t.id.toUpperCase())) continue
+      await client.query(
+        `INSERT INTO trips (
+          id, title, type, days, pic, intro, route, includes, excludes,
+          lodging, day_meta, highlights, best_time, from_price, rate_intro,
+          rates, stay_table, tipping, notes, logistics, stops, style,
+          country, status, route_map, sort_order
+        ) VALUES (
+          $1,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb,
+          $10::jsonb,$11::jsonb,$12::jsonb,$13,$14,$15,
+          $16::jsonb,$17::jsonb,$18::jsonb,$19::jsonb,$20::jsonb,$21::jsonb,$22,
+          $23,$24,$25::jsonb,$26
+        ) ON CONFLICT (id) DO NOTHING`,
+        [
+          t.id,
+          t.title ?? '',
+          t.type ?? 'Private safari',
+          Number(t.days ?? 5),
+          JSON.stringify(t.pic ?? 72),
+          t.intro ?? '',
+          JSON.stringify(t.route ?? []),
+          JSON.stringify(t.includes ?? []),
+          JSON.stringify(t.excludes ?? []),
+          JSON.stringify(t.lodging ?? []),
+          JSON.stringify(t.dayMeta ?? []),
+          JSON.stringify(t.highlights ?? []),
+          t.bestTime ?? '',
+          typeof t.fromPrice === 'number' ? t.fromPrice : null,
+          t.rateIntro ?? '',
+          t.rates ? JSON.stringify(t.rates) : null,
+          t.stayTable ? JSON.stringify(t.stayTable) : null,
+          JSON.stringify(t.tipping ?? ''),
+          JSON.stringify(t.notes ?? []),
+          JSON.stringify(t.logistics ?? []),
+          JSON.stringify(t.stops ?? []),
+          t.style ?? 'Mid-Range Lodge',
+          t.country ?? 'tanzania',
+          t.status ?? 'published',
+          t.routeMap ? JSON.stringify(t.routeMap) : null,
+          nextTripOrder++,
+        ],
+      )
+    }
+
+    await client.query(
+      `INSERT INTO site_settings (key, value)
+       VALUES ('tanzania_lengai_nyasa_v1', $1::jsonb)
+       ON CONFLICT (key) DO NOTHING`,
+      [JSON.stringify({ syncedAt: new Date().toISOString() })],
+    )
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  }
+}
+
+async function syncAfrica9CountriesIfNeeded(client: PoolClient, initial: StudioPayload) {
+  await client.query('BEGIN')
+  try {
+    await client.query('SELECT pg_advisory_xact_lock(742918346)')
+    const marker = await client.query(
+      "SELECT 1 FROM site_settings WHERE key = 'africa_9_countries_v1' LIMIT 1",
+    )
+    if (marker.rowCount && marker.rowCount > 0) {
+      await client.query('COMMIT')
+      return
+    }
+
+    const newCountryIds = new Set(['namibia', 'zambia', 'zimbabwe'])
+    const enrichedCountryIds = new Set(['rwanda', 'uganda', 'kenya', 'south-africa', 'botswana'])
+    const newParkIds = new Set([
+      'semliki',
+      'jinja-nile',
+      'lewa',
+      'ol-pejeta',
+      'chyulu-hills',
+      'lake-turkana',
+      'mount-kenya',
+      'aberdare',
+      'diani-beach',
+      'lamu',
+      'madikwe',
+      'kwandwe',
+      'drakensberg',
+      'kwazulu-natal',
+      'waterberg',
+      'sossusvlei',
+      'etosha',
+      'skeleton-coast',
+      'damaraland',
+      'kaokoland',
+      'walvis-bay',
+      'south-luangwa',
+      'lower-zambezi',
+      'kafue',
+      'livingstone',
+      'victoria-falls',
+      'hwange',
+      'mana-pools',
+      'lake-kariba',
+      'great-zimbabwe',
+    ])
+    const enrichedParkIds = new Set([
+      'volcanoes',
+      'nyungwe',
+      'akagera',
+      'kigali',
+      'lake-kivu',
+      'karongi',
+      'bwindi',
+      'kibale',
+      'queen-elizabeth',
+      'murchison-falls',
+      'kidepo',
+      'mgahinga',
+      'rwenzori',
+      'mount-elgon',
+      'maasai-mara',
+      'amboseli',
+      'laikipia',
+      'samburu',
+      'tsavo-east',
+      'tsavo-west',
+      'lake-nakuru',
+      'hells-gate',
+      'nairobi-park',
+      'eastern-cape',
+      'central-kalahari',
+      'nxai-pan',
+      'makgadikgadi',
+    ])
+    const newTripIds = new Set([
+      'R03',
+      'R04',
+      'U03',
+      'U04',
+      'K03',
+      'K04',
+      'K05',
+      'S03',
+      'S04',
+      'B03',
+      'NA01',
+      'NA02',
+      'ZM01',
+      'ZM02',
+      'ZW01',
+      'ZW02',
+    ])
+
+    const maxDestOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM destinations',
+    )
+    let nextDestOrder = Number(maxDestOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    for (const c of initial.countries) {
+      if (newCountryIds.has(c.id)) {
+        await client.query(
+          `INSERT INTO destinations (
+            id, country, name, pic, region, summary, notes, flag, area,
+            highlight, linked_trips, months, lat, lng, sort_order
+          ) VALUES (
+            $1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,
+            $10,$11::jsonb,$12::jsonb,$13,$14,$15
+          ) ON CONFLICT (id) DO NOTHING`,
+          [
+            c.id,
+            c.country ?? c.id,
+            c.name ?? '',
+            JSON.stringify(c.pic ?? 72),
+            c.region ?? '',
+            c.summary ?? '',
+            c.notes ?? '',
+            c.flag ?? null,
+            c.area ?? null,
+            c.highlight ?? null,
+            JSON.stringify(c.linkedTrips ?? []),
+            Array.isArray(c.months) && c.months.length > 0 ? JSON.stringify(c.months) : null,
+            typeof c.lat === 'number' ? c.lat : null,
+            typeof c.lng === 'number' ? c.lng : null,
+            nextDestOrder++,
+          ],
+        )
+      } else if (enrichedCountryIds.has(c.id)) {
+        await client.query(
+          `UPDATE destinations
+           SET summary = $2, notes = $3, months = $4::jsonb, updated_at = NOW()
+           WHERE id = $1`,
+          [
+            c.id,
+            c.summary ?? '',
+            c.notes ?? '',
+            Array.isArray(c.months) ? JSON.stringify(c.months) : null,
+          ],
+        )
+      }
+    }
+
+    for (const d of initial.parks) {
+      if (newParkIds.has(d.id)) {
+        await client.query(
+          `INSERT INTO destinations (
+            id, country, name, pic, region, summary, notes, flag, area,
+            highlight, linked_trips, months, lat, lng, sort_order
+          ) VALUES (
+            $1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,
+            $10,$11::jsonb,$12::jsonb,$13,$14,$15
+          ) ON CONFLICT (id) DO NOTHING`,
+          [
+            d.id,
+            d.country ?? '',
+            d.name ?? '',
+            JSON.stringify(d.pic ?? 72),
+            d.region ?? '',
+            d.summary ?? '',
+            d.notes ?? '',
+            d.flag ?? null,
+            d.area ?? null,
+            d.highlight ?? null,
+            JSON.stringify(d.linkedTrips ?? []),
+            null,
+            typeof d.lat === 'number' ? d.lat : null,
+            typeof d.lng === 'number' ? d.lng : null,
+            nextDestOrder++,
+          ],
+        )
+      } else if (enrichedParkIds.has(d.id)) {
+        const existingRes = await client.query(
+          'SELECT linked_trips FROM destinations WHERE id = $1 LIMIT 1',
+          [d.id],
+        )
+        if (existingRes.rowCount && existingRes.rowCount > 0) {
+          const prevLinks = Array.isArray(existingRes.rows[0].linked_trips)
+            ? (existingRes.rows[0].linked_trips as string[])
+            : []
+          const mergedLinks = Array.from(new Set([...prevLinks, ...(d.linkedTrips ?? [])]))
+          await client.query(
+            `UPDATE destinations
+             SET summary = $2, notes = $3, linked_trips = $4::jsonb, updated_at = NOW()
+             WHERE id = $1`,
+            [d.id, d.summary ?? '', d.notes ?? '', JSON.stringify(mergedLinks)],
+          )
+        }
+      }
+    }
+
+    const maxTripOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM trips',
+    )
+    let nextTripOrder = Number(maxTripOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    for (const t of initial.allTrips) {
+      if (!newTripIds.has(t.id.toUpperCase())) continue
+      await client.query(
+        `INSERT INTO trips (
+          id, title, type, days, pic, intro, route, includes, excludes,
+          lodging, day_meta, highlights, best_time, from_price, rate_intro,
+          rates, stay_table, tipping, notes, logistics, stops, style,
+          country, status, route_map, sort_order
+        ) VALUES (
+          $1,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb,
+          $10::jsonb,$11::jsonb,$12::jsonb,$13,$14,$15,
+          $16::jsonb,$17::jsonb,$18::jsonb,$19::jsonb,$20::jsonb,$21::jsonb,$22,
+          $23,$24,$25::jsonb,$26
+        ) ON CONFLICT (id) DO NOTHING`,
+        [
+          t.id,
+          t.title ?? '',
+          t.type ?? 'Private safari',
+          Number(t.days ?? 7),
+          JSON.stringify(t.pic ?? 72),
+          t.intro ?? '',
+          JSON.stringify(t.route ?? []),
+          JSON.stringify(t.includes ?? []),
+          JSON.stringify(t.excludes ?? []),
+          JSON.stringify(t.lodging ?? []),
+          JSON.stringify(t.dayMeta ?? []),
+          JSON.stringify(t.highlights ?? []),
+          t.bestTime ?? '',
+          typeof t.fromPrice === 'number' ? t.fromPrice : null,
+          t.rateIntro ?? '',
+          t.rates ? JSON.stringify(t.rates) : null,
+          t.stayTable ? JSON.stringify(t.stayTable) : null,
+          JSON.stringify(t.tipping ?? ''),
+          JSON.stringify(t.notes ?? []),
+          JSON.stringify(t.logistics ?? []),
+          JSON.stringify(t.stops ?? []),
+          t.style ?? 'Mid-Range Lodge',
+          t.country ?? 'tanzania',
+          t.status ?? 'published',
+          t.routeMap ? JSON.stringify(t.routeMap) : null,
+          nextTripOrder++,
+        ],
+      )
+    }
+
+    await client.query(
+      `INSERT INTO site_settings (key, value)
+       VALUES ('africa_9_countries_v1', $1::jsonb)
+       ON CONFLICT (key) DO NOTHING`,
+      [JSON.stringify({ syncedAt: new Date().toISOString() })],
+    )
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  }
+}
+
 export async function ensureDatabaseReady(buildInitialSeed: () => StudioPayload): Promise<void> {
   if (!isPostgresConfigured()) return
   if (!globalThis.__nashivaiDbReadyPromise) {
@@ -439,6 +976,9 @@ export async function ensureDatabaseReady(buildInitialSeed: () => StudioPayload)
         await client.query(SCHEMA_SQL)
         await seedDatabase(client, initial)
         await seedStayHotelsIfNeeded(client, initial.stays)
+        await syncTanzaniaExpansionIfNeeded(client, initial)
+        await syncLengaiNyasaIfNeeded(client, initial)
+        await syncAfrica9CountriesIfNeeded(client, initial)
         await migrateLegacyMediaUrls(client)
       } finally {
         client.release()

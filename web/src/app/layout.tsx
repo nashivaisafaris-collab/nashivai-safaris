@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: `${SITE_NAME} · Private African Safaris`,
     description:
-      'Tailor-made private safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa guided from Arusha.',
+      'Tailor-made private safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, South Africa, Namibia, Zambia, and Zimbabwe guided from Arusha.',
     images: [
       {
         url: DEFAULT_OG_IMAGE,
@@ -91,7 +91,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${SITE_NAME} · Private African Safaris`,
     description:
-      'Tailor-made private safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.',
+      'Tailor-made private safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, South Africa, Namibia, Zambia, and Zimbabwe.',
     images: [DEFAULT_OG_IMAGE],
   },
   icons: {

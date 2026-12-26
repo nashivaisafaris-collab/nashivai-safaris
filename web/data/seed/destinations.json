@@ -156,8 +156,8 @@
     "flag": "ke",
     "pic": 302,
     "region": "Maasai Mara & Amboseli",
-    "summary": "The Mara’s open grasslands and Amboseli’s elephant country offer two very different settings for a private wildlife drive.",
-    "notes": "A Maasai Mara stay pairs naturally with big-cat tracking and river plains. In Amboseli, clear mornings frame Kilimanjaro beyond the elephant marshes, with seamless links south into Tanzania.",
+    "summary": "One of Africa’s pioneering safari heartlands, Kenya unites the Great Migration in the Masai Mara and private conservancies with Amboseli’s Kilimanjaro elephant views, northern Laikipia and Samburu rhino sanctuaries, volcanic Rift lakes, Mount Kenya, and Indian Ocean Swahili shores.",
+    "notes": "From July to October, millions of wildebeest and zebra sweep across the Masai Mara alongside quieter neighbouring private conservancies. Beyond the Mara and Amboseli, explore Lewa and Ol Pejeta rhino sanctuaries across Laikipia, northern Samburu’s Special Five (Grevy’s zebra, reticulated giraffe, Beisa oryx, gerenuk, Somali ostrich), Chyulu Hills and Tsavo’s red-earth elephants, dramatic Rift Valley lakes up to remote Lake Turkana (the Jade Sea), alpine Mount Kenya and Aberdare tree-lodges, and coastal retreats from Diani Beach and Watamu to timeless Lamu Island.",
     "area": "East Africa",
     "highlight": "Maasai Mara & Amboseli",
     "linkedTrips": [],
@@ -169,7 +169,10 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -179,7 +182,10 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -189,7 +195,8 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03"
         ]
       },
       {
@@ -199,7 +206,8 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03"
         ]
       },
       {
@@ -209,7 +217,8 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03"
         ]
       },
       {
@@ -219,7 +228,10 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -230,7 +242,10 @@
         "description": "Follow the grasslands across the border or spend more time in the Mara.",
         "routes": [
           "K02",
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -241,7 +256,10 @@
         "description": "Follow the grasslands across the border or spend more time in the Mara.",
         "routes": [
           "K02",
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -252,7 +270,10 @@
         "description": "Follow the grasslands across the border or spend more time in the Mara.",
         "routes": [
           "K02",
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -263,7 +284,10 @@
         "description": "Follow the grasslands across the border or spend more time in the Mara.",
         "routes": [
           "K02",
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       },
       {
@@ -273,7 +297,8 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03"
         ]
       },
       {
@@ -283,7 +308,10 @@
         "heading": "Elephants beneath Kilimanjaro",
         "description": "Explore the Amboseli marshes before heading to the Mara for resident cats.",
         "routes": [
-          "K01"
+          "K01",
+          "K03",
+          "K04",
+          "K05"
         ]
       }
     ]
@@ -295,8 +323,8 @@
     "flag": "rw",
     "pic": 311,
     "region": "Volcanoes National Park",
-    "summary": "Above the terraced hills of northern Rwanda, bamboo and montane forest cover the dramatic slopes of the Virunga volcanoes.",
-    "notes": "Mountain gorilla tracking in Volcanoes National Park pairs smoothly with golden monkeys, canopy walks in Nyungwe Forest, or a direct flight onward to the Serengeti.",
+    "summary": "Known as the Land of a Thousand Hills, Rwanda pairs growing mountain gorilla families in Volcanoes National Park with Nyungwe’s ancient canopy rainforest, Akagera’s Big Five savannah, over 700 bird species, and Kigali’s vibrant coffee and food culture.",
+    "notes": "Brought to global attention through Dian Fossey’s pioneering gorilla conservation work, Rwanda is admired for its cleanliness, organization, and warm hospitality. Beyond mountain gorillas, track chimpanzees, golden monkeys, and colobus monkeys, walk high above Nyungwe’s canopy on suspension bridges, spot rhinos, lions, elephants, and leopards in Akagera, and spend a few days enjoying Kigali’s thriving local coffee shops and culinary scene.",
     "area": "East Africa",
     "highlight": "Volcanoes National Park",
     "linkedTrips": [],
@@ -308,7 +336,9 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -318,7 +348,9 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -328,7 +360,8 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03"
         ]
       },
       {
@@ -338,7 +371,8 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03"
         ]
       },
       {
@@ -348,7 +382,8 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03"
         ]
       },
       {
@@ -359,7 +394,9 @@
         "description": "Pair the slopes of the Virungas with the open Serengeti.",
         "routes": [
           "R02",
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -370,7 +407,9 @@
         "description": "Pair the slopes of the Virungas with the open Serengeti.",
         "routes": [
           "R02",
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -381,7 +420,9 @@
         "description": "Pair the slopes of the Virungas with the open Serengeti.",
         "routes": [
           "R02",
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -392,7 +433,9 @@
         "description": "Pair the slopes of the Virungas with the open Serengeti.",
         "routes": [
           "R02",
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -402,7 +445,9 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       },
       {
@@ -412,7 +457,8 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03"
         ]
       },
       {
@@ -422,7 +468,9 @@
         "heading": "In the bamboo forests",
         "description": "Stay near Volcanoes National Park for gorilla and golden monkey walks.",
         "routes": [
-          "R01"
+          "R01",
+          "R03",
+          "R04"
         ]
       }
     ]
@@ -434,8 +482,8 @@
     "flag": "za",
     "pic": 342,
     "region": "Greater Kruger & Cape Town",
-    "summary": "Plan a journey around private Big Five reserves, river crossings, coastal mountain roads and the vineyards of the Cape.",
-    "notes": "Combine twice-daily open-vehicle drives in Greater Kruger or a malaria-free Eastern Cape reserve with Cape Town, the Cape Peninsula and Franschhoek.",
+    "summary": "Truly A World in One Country, South Africa pairs cosmopolitan Cape Town and the Cape Winelands with Big Five private reserves bordering Kruger, malaria-free family reserves in Madikwe and the Eastern Cape, dramatic Drakensberg peaks, and subtropical KwaZulu-Natal shores.",
+    "notes": "Backed by seamless domestic flights, scenic coastal roads, and rail links, South Africa transitions effortlessly from Table Mountain, penguins, and whale watching to world-class Big Five game viewing. For malaria-free family safaris, we particularly recommend Madikwe Game Reserve near the Botswana border and Kwandwe Private Game Reserve in the Eastern Cape, alongside off-the-beaten-track wilderness in the Waterberg and Kalahari.",
     "area": "Southern Africa",
     "highlight": "Greater Kruger & Cape Town",
     "linkedTrips": [],
@@ -448,7 +496,9 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -459,7 +509,9 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -470,7 +522,9 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -481,7 +535,8 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03"
         ]
       },
       {
@@ -491,7 +546,9 @@
         "heading": "Tracking cats in Sabi Sand",
         "description": "Head inland from the Cape for early drives in Greater Kruger.",
         "routes": [
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -501,7 +558,9 @@
         "heading": "Tracking cats in Sabi Sand",
         "description": "Head inland from the Cape for early drives in Greater Kruger.",
         "routes": [
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -511,7 +570,9 @@
         "heading": "Tracking cats in Sabi Sand",
         "description": "Head inland from the Cape for early drives in Greater Kruger.",
         "routes": [
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -521,7 +582,9 @@
         "heading": "Tracking cats in Sabi Sand",
         "description": "Head inland from the Cape for early drives in Greater Kruger.",
         "routes": [
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -531,7 +594,9 @@
         "heading": "Tracking cats in Sabi Sand",
         "description": "Head inland from the Cape for early drives in Greater Kruger.",
         "routes": [
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -542,7 +607,9 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -553,7 +620,9 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       },
       {
@@ -564,7 +633,9 @@
         "description": "Follow the coast from the penguin colony to the reserves of the Eastern Cape.",
         "routes": [
           "S02",
-          "S01"
+          "S01",
+          "S03",
+          "S04"
         ]
       }
     ]
@@ -576,8 +647,8 @@
     "flag": "bw",
     "pic": 332,
     "region": "Okavango Delta & Chobe",
-    "summary": "A mokoro glides silently above the reeds. At water level, kingfishers and palm-lined channels draw as much attention as the herds on land.",
-    "notes": "Pair intimate water-focused delta camps with predator-rich Moremi concessions and sunset elephant viewing along the Chobe River.",
+    "summary": "Defined by shimmering waterways, vast desert silence, and low-impact exclusivity, Botswana spans the UNESCO Okavango Delta, elephant-rich Chobe Riverfront, lunar Makgadikgadi Salt Pans, Nxai Pan’s Baines’ Baobabs, and the immense Central Kalahari.",
+    "notes": "Glide silently by traditional mokoro canoe through papyrus and water-lily channels of the Okavango Delta, watch massive elephant herds drink along the Chobe River within easy reach of Victoria Falls, and contrast wet delta floodplains with the surreal salt flats of Makgadikgadi and Nxai Pan’s rainy-season zebra migrations.\n\nIn the Central Kalahari, track black-maned lions, cheetahs, and brown hyenas, meet habituated meerkats, and learn ancestral survival heritage from San hosts. May to October excels for dry-season game concentration; November to April brings dramatic green-season skies, newborn wildlife, and vibrant birding.",
     "area": "Southern Africa",
     "highlight": "Okavango Delta & Chobe",
     "linkedTrips": [],
@@ -589,7 +660,8 @@
         "heading": "The green Kalahari",
         "description": "Look for zebra on the plains and migratory birds around the pans.",
         "routes": [
-          "B02"
+          "B02",
+          "B03"
         ]
       },
       {
@@ -599,7 +671,8 @@
         "heading": "The green Kalahari",
         "description": "Look for zebra on the plains and migratory birds around the pans.",
         "routes": [
-          "B02"
+          "B02",
+          "B03"
         ]
       },
       {
@@ -609,7 +682,8 @@
         "heading": "The green Kalahari",
         "description": "Look for zebra on the plains and migratory birds around the pans.",
         "routes": [
-          "B02"
+          "B02",
+          "B03"
         ]
       },
       {
@@ -619,7 +693,8 @@
         "heading": "The green Kalahari",
         "description": "Look for zebra on the plains and migratory birds around the pans.",
         "routes": [
-          "B02"
+          "B02",
+          "B03"
         ]
       },
       {
@@ -629,7 +704,8 @@
         "heading": "The channels of the Delta",
         "description": "Pair the Okavango waterways with elephants along the Chobe River.",
         "routes": [
-          "B01"
+          "B01",
+          "B03"
         ]
       },
       {
@@ -639,7 +715,8 @@
         "heading": "The channels of the Delta",
         "description": "Pair the Okavango waterways with elephants along the Chobe River.",
         "routes": [
-          "B01"
+          "B01",
+          "B03"
         ]
       },
       {
@@ -649,7 +726,8 @@
         "heading": "The channels of the Delta",
         "description": "Pair the Okavango waterways with elephants along the Chobe River.",
         "routes": [
-          "B01"
+          "B01",
+          "B03"
         ]
       },
       {
@@ -659,7 +737,8 @@
         "heading": "The channels of the Delta",
         "description": "Pair the Okavango waterways with elephants along the Chobe River.",
         "routes": [
-          "B01"
+          "B01",
+          "B03"
         ]
       },
       {
@@ -669,7 +748,8 @@
         "heading": "The channels of the Delta",
         "description": "Pair the Okavango waterways with elephants along the Chobe River.",
         "routes": [
-          "B01"
+          "B01",
+          "B03"
         ]
       },
       {
@@ -679,7 +759,8 @@
         "heading": "The channels of the Delta",
         "description": "Pair the Okavango waterways with elephants along the Chobe River.",
         "routes": [
-          "B01"
+          "B01",
+          "B03"
         ]
       },
       {
@@ -689,7 +770,8 @@
         "heading": "The green Kalahari",
         "description": "Look for zebra on the plains and migratory birds around the pans.",
         "routes": [
-          "B02"
+          "B02",
+          "B03"
         ]
       },
       {
@@ -699,7 +781,8 @@
         "heading": "The green Kalahari",
         "description": "Look for zebra on the plains and migratory birds around the pans.",
         "routes": [
-          "B02"
+          "B02",
+          "B03"
         ]
       }
     ]
@@ -711,8 +794,8 @@
     "flag": "ug",
     "pic": 322,
     "region": "Bwindi Impenetrable Forest",
-    "summary": "Forested ridges, crater lakes and wildlife-rich waterways shape a private journey through western and southwestern Uganda.",
-    "notes": "Track chimpanzees in Kibale Forest, cruise the Kazinga Channel in Queen Elizabeth National Park and spend an unforgettable morning with mountain gorillas in Bwindi.",
+    "summary": "The Pearl of Africa blends terraced emerald hills, snow-capped Rwenzori peaks, savannahs, lakes, and thick rainforests sheltering mountain gorillas, chimpanzees, over 1,000 bird species including the shoebill, and dramatic Nile waterfalls.",
+    "notes": "Track mountain gorillas in Bwindi Impenetrable Forest and Mgahinga, meet wild chimpanzees in Kibale Forest and Kyambura Gorge, and pair classic game drives and boat safaris in Queen Elizabeth (Kazinga Channel), Murchison Falls, and remote Kidepo Valley with Nile whitewater rafting, horseback riding, or Rwenzori and Mount Elgon hikes.\n\nWe especially recommend the magical Semliki Forest, reached along a dramatic Western Rift Valley escarpment road and home to towering buttress-root trees, colorful butterflies, and extraordinary birdlife.",
     "area": "East Africa",
     "highlight": "Bwindi Impenetrable Forest",
     "linkedTrips": [],
@@ -724,7 +807,9 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -734,7 +819,9 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -744,7 +831,8 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03"
         ]
       },
       {
@@ -754,7 +842,8 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03"
         ]
       },
       {
@@ -764,7 +853,8 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03"
         ]
       },
       {
@@ -775,7 +865,9 @@
         "description": "Combine a gorilla trek in Bwindi with game drives on the plains.",
         "routes": [
           "U02",
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -786,7 +878,9 @@
         "description": "Combine a gorilla trek in Bwindi with game drives on the plains.",
         "routes": [
           "U02",
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -797,7 +891,9 @@
         "description": "Combine a gorilla trek in Bwindi with game drives on the plains.",
         "routes": [
           "U02",
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -808,7 +904,9 @@
         "description": "Combine a gorilla trek in Bwindi with game drives on the plains.",
         "routes": [
           "U02",
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -818,7 +916,9 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03",
+          "U04"
         ]
       },
       {
@@ -828,7 +928,8 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03"
         ]
       },
       {
@@ -838,7 +939,434 @@
         "heading": "Primate walks in two forests",
         "description": "Look for chimpanzees in Kibale and mountain gorillas in Bwindi.",
         "routes": [
-          "U01"
+          "U01",
+          "U03",
+          "U04"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "namibia",
+    "country": "namibia",
+    "name": "Namibia",
+    "flag": "na",
+    "pic": 400,
+    "region": "Namib Desert & Etosha",
+    "summary": "A land of ancient apricot-red dunes, endless horizons, and profound silence where desert-adapted elephants, free-roaming black rhinos, and fog-shrouded Atlantic shores create an elemental safari unlike anywhere else on Earth.",
+    "notes": "From the towering dunes and sculptural camelthorn trees of Sossusvlei and Deadvlei to waterhole-rich Etosha National Park, the eerie shipwrecks of the Skeleton Coast, and the rugged canyons of Damaraland and Kaokoland along the Kunene River, Namibia’s greatest luxury is space and starlit solitude.\n\nExplore by 4x4, on foot tracking black rhinos, by hot-air balloon over the Namib, kayaking with Cape fur seals at Walvis Bay, or visiting San rock engravings at Twyfelfontein and Himba communities in the far north.",
+    "area": "Southern Africa",
+    "highlight": "Sossusvlei Dunes & Etosha",
+    "linkedTrips": [],
+    "months": [
+      {
+        "tip": "Warm desert summer with dramatic afternoon thunderclouds and emerald Damaraland valleys.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Summer clouds over the Namib",
+        "description": "Lush desert contrast, migratory birds at Walvis Bay, and quiet lodges.",
+        "routes": [
+          "NA01"
+        ]
+      },
+      {
+        "tip": "Brief desert showers nourish dry riverbeds while dunes glow deep orange at dawn.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Desert green season",
+        "description": "Photogenic skies over Sossusvlei and quiet wildlife tracking in Etosha.",
+        "routes": [
+          "NA01"
+        ]
+      },
+      {
+        "tip": "Rains ease into golden autumn across Etosha and the Kaokoland mountains.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Late summer clarity",
+        "description": "Warm days, clear horizons, and fewer travellers across the dunes.",
+        "routes": [
+          "NA01"
+        ]
+      },
+      {
+        "tip": "Crisp mornings return with clear skies and pleasant temperatures for hiking and ballooning.",
+        "tag": "Great",
+        "tone": "great",
+        "heading": "Autumn opens the desert",
+        "description": "Comfortable daytime warmth across Sossusvlei, Damaraland, and Etosha.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Cool, dry winter begins. Etosha waterholes start drawing steady herds.",
+        "tag": "Great",
+        "tone": "great",
+        "heading": "Dry-season desert light",
+        "description": "Crystal-clear skies for dune climbing, rhino tracking, and stargazing.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Crisp dry winter air with superb wildlife viewing around Etosha salt pan waterholes.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Peak Etosha & Namib dunes",
+        "description": "Ideal cool hiking weather in Sossusvlei and dense game across Etosha.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Prime dry season across Namibia with cloudless skies and dramatic wildlife congregations.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Peak winter wilderness",
+        "description": "Combine Etosha lions and rhinos with Damaraland desert elephants and Skeleton Coast.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Peak dry wildlife viewing in Etosha and crisp coastal skies at Walvis Bay and Skeleton Coast.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Dunes, coast & Etosha peak",
+        "description": "Cool mornings, zero rain, and exceptional tracking for free-roaming black rhino.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Warming days concentrate elephants, lions, and rhinos tightly around Etosha waterholes.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Waterhole drama in Etosha",
+        "description": "Unbeatable wildlife density in Etosha paired with remote Kaokoland fly-ins.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Hot, dry finale to peak game season before summer builds; extraordinary predator sightings.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Late dry-season wildlife peak",
+        "description": "Intense waterhole action in Etosha and dramatic coastal mists.",
+        "routes": [
+          "NA01",
+          "NA02"
+        ]
+      },
+      {
+        "tip": "Warm shoulder season with vivid twilight skies and lighter visitor numbers.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Shoulder warmth & solitude",
+        "description": "Quiet dunes at Sossusvlei and strong coastal marine life at Walvis Bay.",
+        "routes": [
+          "NA01"
+        ]
+      },
+      {
+        "tip": "Festive coastal breezes and early desert clouds bring dramatic light for photographers.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Festive coast & dunes",
+        "description": "Combine cool Atlantic breezes at Swakopmund and Walvis Bay with inland dunes.",
+        "routes": [
+          "NA01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zambia",
+    "country": "zambia",
+    "name": "Zambia",
+    "flag": "zm",
+    "pic": 406,
+    "region": "Luangwa Valley & Zambezi",
+    "summary": "Known as the Home of the Walking Safari, Zambia protects remote, unspoilt wilderness across the Luangwa Valley, the canoe-ready Lower Zambezi, Kafue’s vast Busanga Plains, and Livingstone’s thundering Victoria Falls.",
+    "notes": "With minimal crowds and deeply knowledgeable bush guides, Zambia invites you to experience wildlife at a slower, more intimate pace on foot and by water. Walk beneath ebony groves in South Luangwa (birthplace of the walking safari), glide silently by canoe past elephants and hippos in the Lower Zambezi, explore Kafue’s sweeping Busanga floodplains, and frame your journey with Victoria Falls adventures.",
+    "area": "Southern Africa",
+    "highlight": "South Luangwa & Lower Zambezi",
+    "linkedTrips": [],
+    "months": [
+      {
+        "tip": "Emerald season brings lush floodplains, migrant birds, and dramatic skies in South Luangwa.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Emerald season birding",
+        "description": "Vibrant green landscapes, carmine bee-eaters, and quiet camps along permanent lagoons.",
+        "routes": [
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Peak summer rains swell the Zambezi River, powering Victoria Falls toward high-water roar.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "High-water Zambezi",
+        "description": "Spectacular waterfall spray at Livingstone and lush riverine photography.",
+        "routes": [
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Victoria Falls reaches full thunderous flow while rains begin easing inland.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Full thunder at Victoria Falls",
+        "description": "Unforgettable high-water waterfall curtains paired with Zambezi river cruises.",
+        "routes": [
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Rains taper off as golden grasses dry and seasonal walking camps prepare to reopen.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Transition to dry bush",
+        "description": "Clearer skies, roaring Victoria Falls, and green savannahs.",
+        "routes": [
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Dry season opens with crisp mornings and early walking trails across Luangwa and Lower Zambezi.",
+        "tag": "Great",
+        "tone": "great",
+        "heading": "Walking season opens",
+        "description": "Lush riverbanks, comfortable temperatures, and building wildlife sightings.",
+        "routes": [
+          "ZM01",
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Cool dry winter arrives; South Luangwa bush camps and walking circuits are in full swing.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Peak walking safari season",
+        "description": "Track leopards and wild dogs on foot in South Luangwa and canoe the Lower Zambezi.",
+        "routes": [
+          "ZM01",
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Prime dry season across Zambia with crisp nights, sunny days, and dense river wildlife.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Luangwa & Zambezi peak",
+        "description": "Combine South Luangwa walking trails with Lower Zambezi canoeing and elephants.",
+        "routes": [
+          "ZM01",
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Busanga Plains in Kafue dry out to reveal lions, lechwe, and misty sunrise photography.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Busanga Plains & walking peak",
+        "description": "Peak access across Kafue, South Luangwa, and Lower Zambezi.",
+        "routes": [
+          "ZM01",
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Thinning woodland and receding lagoons deliver unmatched leopard and wild dog sightings.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Prime predator viewing",
+        "description": "Carmine bee-eaters nest along Luangwa banks while game crowds the rivers.",
+        "routes": [
+          "ZM01",
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "Hot, intensely productive late dry season with astonishing concentrations along the rivers.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Late-dry river drama",
+        "description": "Extraordinary wildlife density in South Luangwa, Lower Zambezi, and Kafue.",
+        "routes": [
+          "ZM01",
+          "ZM02"
+        ]
+      },
+      {
+        "tip": "First welcome rains cool the valley and draw migratory birds; great shoulder value.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "First rains & green flush",
+        "description": "Quiet camps, dramatic storm light, and strong resident predator viewing.",
+        "routes": [
+          "ZM01"
+        ]
+      },
+      {
+        "tip": "Lush summer greenery returns across the valleys with calm, uncrowded river lodges.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Summer emerald valley",
+        "description": "Great birdwatching and relaxed Victoria Falls festive escapes.",
+        "routes": [
+          "ZM02"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zimbabwe",
+    "country": "zimbabwe",
+    "name": "Zimbabwe",
+    "flag": "zw",
+    "pic": 410,
+    "region": "Victoria Falls, Hwange & Mana Pools",
+    "summary": "Wild, welcoming, and celebrated for Africa’s most rigorously trained professional guides, Zimbabwe pairs the awe-inspiring curtain of Victoria Falls with Hwange’s vast elephant herds, UNESCO Mana Pools, Lake Kariba, and Great Zimbabwe.",
+    "notes": "Zimbabwe’s diversity flows seamlessly from Mosi-oa-Tunya (The Smoke That Thunders) to huge elephant congregations around Hwange’s dry-season waterholes, unforgettable walking and canoe safaris beneath Mana Pools’ towering winterthorn forests, sunset boat safaris among Lake Kariba’s drowned trees beside Matusadona, and the UNESCO dry-stone walls of Great Zimbabwe.",
+    "area": "Southern Africa",
+    "highlight": "Victoria Falls, Hwange & Mana Pools",
+    "linkedTrips": [],
+    "months": [
+      {
+        "tip": "Lush emerald bushveld in Hwange with newborn impala and rich migratory birdlife.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Green season in Hwange",
+        "description": "Vibrant woodlands, dramatic clouds, and quiet access to Victoria Falls.",
+        "routes": [
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Summer showers green the teak forests while Zambezi river flows swell strongly.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Rising Zambezi flows",
+        "description": "Excellent photography and uncrowded wildlife lodges in Hwange and Kariba.",
+        "routes": [
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Thundering high-water curtains build at Victoria Falls alongside lush rainforest walks.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Roaring Victoria Falls",
+        "description": "Peak misty spectacle at Mosi-oa-Tunya paired with Lake Kariba boat safaris.",
+        "routes": [
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Rains ease and skies clear; Victoria Falls thunders at peak flow while Mana Pools reopens.",
+        "tag": "Great",
+        "tone": "great",
+        "heading": "Peak falls & autumn clarity",
+        "description": "Ideal shoulder balance of full Victoria Falls mist and drying safari tracks.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Crisp dry season opens across Hwange, Mana Pools, and Matusadona.",
+        "tag": "Great",
+        "tone": "great",
+        "heading": "Dry season opens",
+        "description": "Comfortable walking weather, clear Zambezi channels, and strong game viewing.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Cool, sunny winter days kick off peak walking and canoe safaris in Mana Pools.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Winterthorn & canoe season",
+        "description": "Explore Mana Pools on foot and watch large elephant herds gather in Hwange.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Prime dry season across Zimbabwe with clear views of Victoria Falls and bustling waterholes.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Peak Hwange & Mana Pools",
+        "description": "Track lions, wild dogs, and elephants with Zimbabwe’s celebrated guides.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Height of the dry season: towering elephants stand on hind legs for winterthorn pods in Mana Pools.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Iconic dry-season Zimbabwe",
+        "description": "Combine Victoria Falls, Hwange, Mana Pools, and Lake Kariba in cloudless weather.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Peak waterhole drama in Hwange with massive elephant herds, lions, and painted wolves.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Hwange waterhole spectacle",
+        "description": "Prime game density and golden-hour Zambezi canoe safaris.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Warm, thrilling finale to dry-season wildlife viewing before November rains arrive.",
+        "tag": "Peak",
+        "tone": "peak",
+        "heading": "Peak predators & riverbanks",
+        "description": "Dense wildlife around pumped Hwange pans and Mana Pools floodplains.",
+        "routes": [
+          "ZW01",
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Early summer showers clear dust and turn the Zambezi Valley fresh green.",
+        "tag": "Good",
+        "tone": "good",
+        "heading": "Fresh rains & dramatic skies",
+        "description": "Lower rates, vibrant birdlife, and quiet cultural visits to Great Zimbabwe.",
+        "routes": [
+          "ZW02"
+        ]
+      },
+      {
+        "tip": "Warm festive season with lush teak forests, newborn antelope, and Lake Kariba sunsets.",
+        "tag": "Green",
+        "tone": "green",
+        "heading": "Festive green bushveld",
+        "description": "Relaxed boat safaris on Lake Kariba and misty Victoria Falls walks.",
+        "routes": [
+          "ZW02"
         ]
       }
     ]
@@ -871,7 +1399,8 @@
       "T27",
       "K02",
       "U02",
-      "R02"
+      "R02",
+      "T52"
     ],
     "lat": -2.33,
     "lng": 34.83
@@ -1000,8 +1529,8 @@
     "name": "Mount Meru",
     "pic": 31,
     "region": "Arusha National Park",
-    "summary": "Start among the forests and wildlife of Arusha National Park and climb towards the ridge of Mount Meru.",
-    "notes": "Consider a four-day climb with nights in mountain huts. Discuss the trail conditions with a mountain guide.",
+    "summary": "Rising to 4,562 metres inside Arusha National Park, Mount Meru offers a scenic, quieter multi-day climb through wildlife-rich lower forests, open heath, and dramatic volcanic crater ridges to Socialist Peak.",
+    "notes": "Starting alongside giraffes, buffaloes, monkeys, and forest birds in Arusha National Park, the trail climbs past Miriakamba and Saddle huts before an early-morning summit ridge push requiring proper pacing, warm gear, and experienced guide support. Many trekkers climb Mount Meru as ideal altitude acclimatization before Mount Kilimanjaro.\n\nBest time to visit: June to October and January to February bring the clearest views and driest trails. March to May brings heavier rains and lower visibility, with short rains possible in November.",
     "country": "tanzania",
     "linkedTrips": [
       "T36",
@@ -1015,8 +1544,8 @@
     "name": "Zanzibar",
     "pic": 160,
     "region": "Indian Ocean",
-    "summary": "Trace the lanes of Stone Town, visit a spice farm and spend a slower afternoon on the sand. For a longer stay, ask about adding Pemba.",
-    "notes": "Choose the north for time around Nungwi and Kendwa, or ask about quiet beaches on the east coast. Plan water activities around local tides.",
+    "summary": "Unguja, widely known as Zanzibar Island, is the vibrant heart of the Zanzibar Archipelago where centuries of Swahili, Arab, Persian, Indian, and European heritage meet spice plantations and powdery turquoise shores.",
+    "notes": "Explore Stone Town, a UNESCO World Heritage Site famed for carved wooden doors, coral-stone lanes, bustling bazaars, and warm Swahili hospitality. Venture inland to fragrant spice farms growing cloves, cinnamon, nutmeg, cardamom, and vanilla.\n\nAlong the coast, lively northern beaches at Nungwi and Kendwa pair luxury resorts with sunset dhow cruises, while quiet east coast bays at Matemwe, Pongwe, and Bwejuu offer peaceful seclusion. Offshore, Mnemba Atoll delivers clear coral gardens, sea turtles, tropical fish, and occasional dolphin sightings.",
     "country": "tanzania",
     "linkedTrips": [
       "T04",
@@ -1040,8 +1569,8 @@
     "name": "Pemba Island",
     "pic": 65,
     "region": "Zanzibar archipelago",
-    "summary": "Pair the markets and architecture of Stone Town with a quieter stretch of the coast on Pemba.",
-    "notes": "Leave enough time between islands for transfers. Ask which excursions are available from the beach where you will stay.",
+    "summary": "Just 50 kilometres north of Unguja, Pemba is a lush, untamed crescent of the Zanzibar Archipelago known by early Omani settlers as Al Huthera, The Green Island, celebrated for rolling spice hills, mangrove coves, and tranquil coral islets.",
+    "notes": "Steeped in Swahili and Arab heritage, Pemba moves at a soulful, unhurried rhythm far from mainstream beach crowds. Its rolling green interior is scented with clove plantations and framed by quiet, intimate beaches ideal for barefoot walks, dhow sailing, and reef diving.\n\nNature lovers can watch for the endemic Pemba flying fox, vervet monkeys moving through coastal forest canopies, gliding sea turtles in clear shallows, and rich tropical birdlife.",
     "country": "tanzania",
     "linkedTrips": [
       "T37",
@@ -1070,11 +1599,12 @@
     "name": "Lake Eyasi",
     "pic": 236,
     "region": "Northern Tanzania",
-    "summary": "The Lake Eyasi day trip describes a visit with Hadzabe hosts on the southern shore of the lake.",
-    "notes": "Ask the team to arrange the visit through local hosts. Check what activities they want to share, how your visit supports them and when photography is welcome.",
+    "summary": "A seasonal Rift Valley salt lake south of the Ngorongoro highlands, Lake Eyasi trades classic big-game drives for palm-lined shores, abundant waterbirds, and deeply rooted cultural encounters with Hadzabe and Datoga communities.",
+    "notes": "When seasonal rains fill the basin, Lake Eyasi draws flamingos, pelicans, hippos, and wading birds along its quiet volcanic shoreline. Early-morning walks with Hadzabe families share real daily life including tracking, fire-making, foraging, and traditional bow-and-arrow craft, paired with visits to skilled Datoga blacksmiths. Visits are arranged respectfully through local hosts.\n\nBest time to visit: November to May brings higher water levels, greener scenery, and strong birdlife. June to October is drier and easier for cultural travel, though lake water levels recede.",
     "country": "tanzania",
     "linkedTrips": [
-      "T07"
+      "T07",
+      "T51"
     ],
     "lat": -3.62,
     "lng": 35.08
@@ -1088,7 +1618,8 @@
     "notes": "Expect arid-country specialists rarely seen elsewhere in Tanzania including oryx, gerenuk, lesser kudu, hartebeest, eland, and over 400 bird species such as martial eagles, violet wood-hoopoes, and vulturine guineafowl. Stay in a luxury tented camp inside the park or nearby lodges.",
     "country": "tanzania",
     "linkedTrips": [
-      "T45"
+      "T45",
+      "T50"
     ],
     "lat": -4.18,
     "lng": 38.07
@@ -1116,7 +1647,8 @@
     "notes": "Alongside chimpanzees, look for red colobus, red-tailed monkeys, blue monkeys, vervet monkeys, and olive baboons through woodland and rainforest valleys. Pair morning forest treks with swimming, fishing, and snorkelling among more than 100 colourful cichlid species in Lake Tanganyika.",
     "country": "tanzania",
     "linkedTrips": [
-      "T44"
+      "T44",
+      "T53"
     ],
     "lat": -4.67,
     "lng": 29.63
@@ -1144,7 +1676,8 @@
     "notes": "Tropical Africa’s first national park created primarily to protect flora supports roughly 350 vascular plant species and 45 terrestrial orchids alongside lilies, irises, aloes, and lobelias during the rains. Combine wildflower hikes and birding with climbing neighbouring Mount Rungwe, home to the endangered kipunji monkey.",
     "country": "tanzania",
     "linkedTrips": [
-      "T46"
+      "T46",
+      "T55"
     ],
     "lat": -9.07,
     "lng": 33.9
@@ -1158,7 +1691,8 @@
     "notes": "August to October brings the driest forest paths and chimpanzees closest to the lakeshore, alongside red colobus, yellow baboons, and electric-blue forest butterflies. For chimpanzee health, surgical masks are provided for every trek. Reached via remote bush flights and lake boat transfers.",
     "country": "tanzania",
     "linkedTrips": [
-      "T43"
+      "T43",
+      "T53"
     ],
     "lat": -6.17,
     "lng": 29.78
@@ -1186,7 +1720,8 @@
     "notes": "Accessible in roughly four hours southwest of Dar es Salaam by SGR train or five to seven hours by road, making it a rewarding two-night safari stop and base for Udzungwa Mountain day trips. Look for elephants, giraffes, buffalo, lions, spotted hyenas, and occasional wild dogs from June to October.",
     "country": "tanzania",
     "linkedTrips": [
-      "T42"
+      "T42",
+      "T49"
     ],
     "lat": -7.4,
     "lng": 37.2
@@ -1211,8 +1746,8 @@
     "name": "Maasai Mara",
     "pic": 301,
     "region": "Southwestern Kenya",
-    "summary": "Wide savannah plains and private conservancies famed for resident prides, cheetahs and seasonal Mara River crossings.",
-    "notes": "Stay in a private conservancy bordering the reserve for off-road tracking, walking safaris and quieter game viewing.",
+    "summary": "Kenya’s signature golden plains and home to the Great Migration from July to October. Neighbouring private conservancies add boutique camps, fewer vehicles, night drives, and walking safaris.",
+    "notes": "While the main reserve delivers iconic Mara River crossings and big cats, we particularly recommend pairing or staying in neighbouring private conservancies for exclusive, low-density wildlife encounters and guided bush walks.",
     "country": "kenya",
     "linkedTrips": [
       "K01",
@@ -1226,8 +1761,8 @@
     "name": "Amboseli",
     "pic": 302,
     "region": "Southern Kenya",
-    "summary": "Large tusked elephant herds cross open dust flats and spring-fed marshes beneath clear morning views of Mount Kilimanjaro.",
-    "notes": "Arrive for dawn drives when Kilimanjaro clears of cloud, and pair smoothly with northern Tanzania across the border.",
+    "summary": "Celebrated for iconic tuskers and large elephant families crossing open dust plains and emerald spring-fed swamps directly beneath the snow-capped summit of Mount Kilimanjaro.",
+    "notes": "Clear morning light over Kilimanjaro and year-round elephant herds make Amboseli one of East Africa’s most rewarding wildlife photography parks.",
     "country": "kenya",
     "linkedTrips": [
       "K01"
@@ -1240,10 +1775,12 @@
     "name": "Laikipia Plateau",
     "pic": 49,
     "region": "Central Kenya",
-    "summary": "High-altitude community and private conservancies protecting black and white rhino, Grevy’s zebra and wild dog.",
-    "notes": "Ideal for travellers seeking walking safaris, night drives and conservation-led stays before heading south to the Mara.",
+    "summary": "A vast high-altitude plateau of exclusive private and community conservancies bridging Mount Kenya and northern deserts, sheltering black and white rhinos, African wild dogs, reticulated giraffes, and boutique camps.",
+    "notes": "Laikipia leads East Africa in conservation-driven private safaris, offering walking, horseback riding, camel treks, night game drives, and intimate access to Lewa and Ol Pejeta sanctuaries.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K03"
+    ],
     "lat": 0.3,
     "lng": 36.9
   },
@@ -1266,10 +1803,12 @@
     "name": "Lake Nakuru",
     "pic": 305,
     "region": "Rift Valley",
-    "summary": "Look for rhinos in the woodland below the escarpment, then head up to Baboon Cliff for a view over the lake.",
-    "notes": "Pair Nakuru with nearby Naivasha. Flamingo numbers change with water levels, so make time for the inland tracks too.",
+    "summary": "A scenic Great Rift Valley alkaline lake park celebrated for thriving black and white rhino populations, Rothschild’s giraffes, leopards in yellow fever acacia woodland, and seasonal flamingo flocks.",
+    "notes": "Easy to pair with nearby Lake Naivasha, Lake Elementaita, Lake Bogoria’s hot springs and geysers, and Lake Baringo’s renowned birdlife.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K04"
+    ],
     "lat": -0.36,
     "lng": 36.09
   },
@@ -1278,10 +1817,13 @@
     "name": "Nairobi National Park",
     "pic": 306,
     "region": "Nairobi",
-    "summary": "Grassland, acacia and a city skyline share the same horizon on the southern edge of Nairobi.",
-    "notes": "Set aside a separate morning for a drive. Check the gate and hotel transfer with your guide before planning around a flight.",
+    "summary": "The world’s only national park bordering a capital city, offering black rhinos, lions, and giraffes framed by Nairobi’s skyline alongside the Giraffe Centre, David Sheldrick Wildlife Trust, and Karen Blixen Museum.",
+    "notes": "Ideal for beginning or ending a Kenyan safari with orphaned elephant fostering visits, Rothschild’s giraffe encounters, and classic city-edge conservation.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K03",
+      "K04"
+    ],
     "lat": -1.37,
     "lng": 36.86
   },
@@ -1290,10 +1832,12 @@
     "name": "Tsavo East",
     "pic": 307,
     "region": "Southeastern Kenya",
-    "summary": "Elephants dusted with red soil stand out against pale grass along the Galana River.",
-    "notes": "Start a longer Tsavo circuit here. Pick a camp near the part of the park you want to explore to keep transfers manageable.",
+    "summary": "Part of one of Africa’s largest wilderness ecosystems, Tsavo East captivates with vast red-earth savannahs, ancient baobabs, the winding Galana River, and famous dust-red elephant herds.",
+    "notes": "Uncrowded, expansive, and ruggedly wild, Tsavo East links effortlessly overland between Nairobi, Amboseli, Chyulu Hills, and Kenya’s Indian Ocean beaches at Diani, Watamu, and Malindi.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K04"
+    ],
     "lat": -2.85,
     "lng": 38.75
   },
@@ -1302,10 +1846,12 @@
     "name": "Tsavo West",
     "pic": 308,
     "region": "Southern Kenya",
-    "summary": "Lava flows and rocky ridges give way to clear pools at Mzima Springs.",
-    "notes": "Combine a guided stop at the springs with game drives through the hills. Consider an overnight stay before continuing to Amboseli.",
+    "summary": "Dramatic volcanic hills, ancient black Shetani Lava Flows, crystal-clear hippo pools at Mzima Springs, and rich rhino and elephant bushland frame one of Kenya’s most adventurous landscapes.",
+    "notes": "Peer through the underwater viewing chamber at Mzima Springs to watch hippos glide through crystal water, explore rugged lava cones, and pair easily with Chyulu Hills and the coast.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K04"
+    ],
     "lat": -3.05,
     "lng": 38.05
   },
@@ -1314,10 +1860,12 @@
     "name": "Samburu National Reserve",
     "pic": 309,
     "region": "Northern Kenya",
-    "summary": "The Ewaso Ng’iro River cuts across dry country where Grevy’s zebra and long-necked gerenuk browse.",
-    "notes": "Allow time along the river as well as on the open plains. A stay in Laikipia can break up the journey north.",
+    "summary": "Together with neighbouring Buffalo Springs and Shaba reserves along the Ewaso Ng’iro River, arid northern Samburu is famed for the Samburu Special Five and seclusion extending to the Matthews Range and Namunyak.",
+    "notes": "Track northern dry-country specialists rarely seen further south: Grevy’s zebra, reticulated giraffe, Beisa oryx, gerenuk, and Somali ostrich, alongside elephants, leopards, and authentic Samburu pastoral heritage.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K03"
+    ],
     "lat": 0.62,
     "lng": 37.53
   },
@@ -1326,10 +1874,12 @@
     "name": "Hell’s Gate",
     "pic": 310,
     "region": "Naivasha",
-    "summary": "Rock towers and high cliffs frame the valley floor just south of Lake Naivasha.",
-    "notes": "Ask about cycling with a guide and which trails are open. The park pairs well with a second day on the lakeshore.",
+    "summary": "Towering volcanic basalt cliffs, dramatic walking gorges, geothermal steam vents, and cycling trails alongside zebras and giraffes just minutes from Lake Naivasha.",
+    "notes": "One of the few Kenyan national parks explored freely on foot or by bicycle, easily combined with a Mount Longonot crater rim hike and hippo boat ride on Lake Naivasha.",
     "country": "kenya",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "K04"
+    ],
     "lat": -0.91,
     "lng": 36.32
   },
@@ -1338,12 +1888,13 @@
     "name": "Volcanoes National Park",
     "pic": 311,
     "region": "Northern Rwanda",
-    "summary": "Bamboo forests and misty Virunga slopes home to habituated mountain gorilla families and golden monkeys.",
-    "notes": "Plan for two nights near Kinigi so you can trek unhurriedly and add cultural visits or a twin-lakes walk.",
+    "summary": "Rwanda’s celebrated Virunga volcano sanctuary, where Dian Fossey’s conservation legacy lives on through intimate mountain gorilla treks, golden monkey walks, dramatic volcanic peaks, and rich highland birdlife.",
+    "notes": "Trek through misty bamboo and montane slopes to spend a hushed hour beside habituated mountain gorilla families, hike spectacular volcanic peaks such as Bisoke or Karisimbi, or track endangered golden monkeys across lower forest trails.",
     "country": "rwanda",
     "linkedTrips": [
       "R01",
-      "R02"
+      "R02",
+      "R03"
     ],
     "lat": -1.47,
     "lng": 29.53
@@ -1353,10 +1904,13 @@
     "name": "Nyungwe Forest",
     "pic": 312,
     "region": "Southwestern Rwanda",
-    "summary": "Ancient montane rainforest sheltering chimpanzees, colobus monkeys and an elevated canopy walkway above the treetops.",
-    "notes": "Combine chimpanzee tracking at dawn with waterfall trails and tea-estate views before returning to Kigali.",
+    "summary": "One of Africa’s oldest montane rainforests, famed for its dramatic canopy walkway suspension bridges, wild chimpanzee tracking, troop sightings of colobus monkeys, and hundreds of Albertine Rift birds.",
+    "notes": "Walk suspended high above towering emerald crowns along Nyungwe’s iconic canopy walkway before heading onto shaded forest paths to track habituated chimpanzees, Angolan colobus monkeys, orchids, and forest waterfalls.",
     "country": "rwanda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "R03",
+      "R04"
+    ],
     "lat": -2.48,
     "lng": 29.22
   },
@@ -1365,10 +1919,12 @@
     "name": "Akagera National Park",
     "pic": 313,
     "region": "Eastern Rwanda",
-    "summary": "Savannah plains, lakes and papyrus wetlands hosting lion, black rhino, elephant and boat safaris on Lake Ihema.",
-    "notes": "A scenic two-to-three-night savannah contrast to Rwanda’s highland forests, just a short drive from Kigali.",
+    "summary": "Rwanda’s classic Big Five savannah park in the east, pairing rolling acacia hills, shimmering lakes, and papyrus wetlands with thriving reintroduced populations of black and white rhinos, lions, elephants, and leopards.",
+    "notes": "Enjoy traditional 4x4 game drives across open savannah and lakeside boat cruises on Lake Ihema past hippos, crocodiles, and rich waterbirds, turning a primate-focused Rwanda journey into a complete wildlife safari.",
     "country": "rwanda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "R03"
+    ],
     "lat": -1.88,
     "lng": 30.71
   },
@@ -1377,12 +1933,14 @@
     "name": "Kigali",
     "pic": 314,
     "region": "Central Rwanda",
-    "summary": "Hillside neighbourhoods, galleries and coffee shops make the capital worth a stay before the drive north.",
-    "notes": "Give the Kigali Genocide Memorial its own unhurried visit. Plan a separate afternoon for local art and markets.",
+    "summary": "Rwanda’s clean, welcoming hillside capital, celebrated for its thriving local coffee culture, vibrant Rwandan and international food scene, contemporary art galleries, and deeply moving heritage.",
+    "notes": "We recommend spending a few unhurried days in Kigali to sample authentic street dishes and fine dining, tour artisan coffee roasteries showcasing Rwanda’s finest single-origin beans, and experience modern Rwandan warmth.",
     "country": "rwanda",
     "linkedTrips": [
       "R01",
-      "R02"
+      "R02",
+      "R03",
+      "R04"
     ],
     "lat": -1.95,
     "lng": 30.06
@@ -1395,7 +1953,10 @@
     "summary": "A winding shoreline links fishing towns, forested slopes and small islands along Rwanda’s western border.",
     "notes": "Choose Rubavu for a stop after the volcanoes or Karongi for a quieter base farther south. Ask which sections of the Congo Nile Trail suit your pace.",
     "country": "rwanda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "R03",
+      "R04"
+    ],
     "lat": -2.15,
     "lng": 29.17
   },
@@ -1419,7 +1980,9 @@
     "summary": "Wooded hills shelter the bays around Kibuye, where fishing boats return to shore in the morning.",
     "notes": "Stay near the water and arrange a local boat trip to the islands. Leave time for the winding road towards Nyungwe.",
     "country": "rwanda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "R04"
+    ],
     "lat": -2.06,
     "lng": 29.35
   },
@@ -1464,8 +2027,8 @@
     "name": "Bwindi Impenetrable Forest",
     "pic": 321,
     "region": "Southwestern Uganda",
-    "summary": "Steep emerald rainforest ridges sheltering roughly half of the world’s remaining mountain gorillas.",
-    "notes": "Allow at least three nights near Buhoma or Rushaga for a relaxed gorilla trek and forest community walks.",
+    "summary": "An ancient UNESCO rainforest across southwestern Uganda’s misty ridges, harbouring nearly half the world’s mountain gorillas alongside forest elephants, rare birds, and rich Batwa community heritage.",
+    "notes": "Tracking a habituated mountain gorilla family through Bwindi’s emerald valleys is among Africa’s most profound wildlife encounters, pairing seamlessly with Kibale chimpanzees and Queen Elizabeth’s Kazinga Channel.",
     "country": "uganda",
     "linkedTrips": [
       "U01",
@@ -1479,11 +2042,12 @@
     "name": "Kibale Forest",
     "pic": 322,
     "region": "Western Uganda",
-    "summary": "Lush tropical forest and crater lakes famed for Uganda’s highest concentration of wild chimpanzees and forest primates.",
-    "notes": "Pair a morning chimpanzee trek with an afternoon guided walk through Bigodi Wetland Sanctuary.",
+    "summary": "East Africa’s primate capital, protecting dense lowland rainforest famed for intimate wild chimpanzee tracking, 12 additional primate species, forest trails, and nearby Bigodi Wetland Sanctuary.",
+    "notes": "Follow skilled trackers beneath towering figs to spend an hour with habituated chimpanzee communities, then look for red colobus, L’Hoest’s monkeys, and vibrant forest birds including the great blue turaco.",
     "country": "uganda",
     "linkedTrips": [
-      "U01"
+      "U01",
+      "U03"
     ],
     "lat": 0.49,
     "lng": 30.4
@@ -1493,11 +2057,12 @@
     "name": "Queen Elizabeth National Park",
     "pic": 101,
     "region": "Western Uganda",
-    "summary": "Crater-dotted savannah, tree-climbing lions in Ishasha and boat cruises along the wildlife-rich Kazinga Channel.",
-    "notes": "Break up the drive between Kibale and Bwindi with two nights for both game drives and a channel cruise.",
+    "summary": "Framed by the Rwenzori Mountains, Queen Elizabeth combines open savannah plains, tree-climbing Ishasha lions, sunken Kyambura Gorge chimpanzees, and wildlife-packed sundowner cruises along the Kazinga Channel.",
+    "notes": "Drift along the Kazinga Channel past huge pods of hippos, bathing elephants, buffalo herds, and exceptional waterbirds, then descend into forested Kyambura Gorge to track isolated wild chimpanzees.",
     "country": "uganda",
     "linkedTrips": [
-      "U01"
+      "U01",
+      "U04"
     ],
     "lat": -0.17,
     "lng": 29.9
@@ -1507,10 +2072,12 @@
     "name": "Murchison Falls",
     "pic": 324,
     "region": "Northwestern Uganda",
-    "summary": "The Victoria Nile squeezes through a narrow rock cleft before widening into a river lined with hippos and birds.",
-    "notes": "Combine a launch trip towards the falls with a drive through the northern grasslands. Check departure times before choosing a lodge.",
+    "summary": "Uganda’s largest national park, where the mighty Nile River explodes through a 7-metre gorge before widening into delta marshes famed for rare shoebill storks, Rothschild’s giraffes, elephants, and river cruises.",
+    "notes": "Pair savannah game drives north of the Nile with a scenic boat cruise to the base of thundering Murchison Falls and a delta excursion searching for the prehistoric shoebill stork.",
     "country": "uganda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "U03"
+    ],
     "lat": 2.25,
     "lng": 31.75
   },
@@ -1519,10 +2086,12 @@
     "name": "Kidepo Valley",
     "pic": 325,
     "region": "Karamoja",
-    "summary": "Mountain ridges surround the open Narus Valley, where herds gather near the remaining water in dry months.",
-    "notes": "Give this remote northeastern park several nights. Compare a flight with a longer road trip through northern Uganda.",
+    "summary": "Tucked in Uganda’s dramatic remote northeast, Kidepo Valley National Park rewards adventurous travellers with rugged mountain horizons, vast uncrowded savannahs, cheetahs, bat-eared foxes, and rich Karamojong culture.",
+    "notes": "Its isolation preserves one of Africa’s finest untouched wildernesses, with huge buffalo herds in the Narus Valley, ostriches, lions on rocky kopjes, and sweeping views across border peaks.",
     "country": "uganda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "U03"
+    ],
     "lat": 3.85,
     "lng": 33.85
   },
@@ -1531,10 +2100,12 @@
     "name": "Mgahinga Gorilla National Park",
     "pic": 326,
     "region": "Virunga Mountains",
-    "summary": "Three volcanic peaks rise above bamboo forest where golden monkeys move through the canopy.",
-    "notes": "Stay near Kisoro and arrange a guided forest visit in advance. Check the permit needed for your chosen activity.",
+    "summary": "Perched on Uganda’s side of the dramatic Virunga Volcanoes, Mgahinga Gorilla National Park protects habituated mountain gorillas, endangered golden monkeys, and scenic volcano day climbs.",
+    "notes": "Where gold meets silver, Mgahinga is the only park in Uganda offering both mountain gorilla and golden monkey tracking alongside cultural Batwa forest trails and Mount Sabinyo, Gahinga, and Muhabura climbs.",
     "country": "uganda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "U04"
+    ],
     "lat": -1.38,
     "lng": 29.65
   },
@@ -1555,10 +2126,12 @@
     "name": "Rwenzori Mountains",
     "pic": 328,
     "region": "Western Uganda",
-    "summary": "Forest gives way to tree heathers and giant lobelias on the slopes of the Mountains of the Moon.",
-    "notes": "Discuss lower forest walks and longer mountain routes separately with a local trekking operator. Leave room for changing weather.",
+    "summary": "Known as the legendary Mountains of the Moon, Uganda’s UNESCO-listed Rwenzori range rises from tropical rainforest to giant heather zones, glacial valleys, and snow-capped equatorial summits.",
+    "notes": "Whether trekking multi-day alpine circuits or exploring forested foothills paired with nearby Semliki Forest and Queen Elizabeth, the Rwenzoris deliver dramatic equatorial mountain scenery.",
     "country": "uganda",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "U04"
+    ],
     "lat": 0.38,
     "lng": 29.92
   },
@@ -1582,8 +2155,8 @@
     "name": "Mount Elgon",
     "pic": 330,
     "region": "Eastern Uganda",
-    "summary": "An ancient volcano spans the Kenyan border above forest trails, caves and waterfalls.",
-    "notes": "Plan a stay on the Sipi side for waterfall walks. Ask the park about guided routes for a longer mountain visit.",
+    "summary": "An extinct shield volcano straddling the Uganda-Kenya border with one of the world’s largest calderas, offering uncrowded mountain trails, Sipi waterfalls, montane forest caves, and coffee-farm hills.",
+    "notes": "Ideal for active travellers seeking scenic highland walks, waterfall hikes, and horseback or community trails without the high-altitude crowds of Kilimanjaro.",
     "country": "uganda",
     "linkedTrips": [],
     "lat": 1.13,
@@ -1623,11 +2196,12 @@
     "name": "Makgadikgadi Pans",
     "pic": 88,
     "region": "Central Botswana",
-    "summary": "Vast shimmering salt pans, baobab islands and habituated meerkats offering stark Kalahari horizons and starry nights.",
-    "notes": "Best visited in the dry winter months for quad excursions and sleep-outs, or during the green-season zebra migration.",
+    "summary": "Remnant of a prehistoric super-lake, Botswana’s dazzling white Makgadikgadi Salt Pans stretch into surreal silence during dry months and bloom with migratory flamingos, pelicans, and zebra herds after summer rains.",
+    "notes": "Experience quad-biking across lunar horizons, sleeping under boundless stars, visiting habituated meerkats, and contrasting stark desert salt flats with the lush Okavango waterways.",
     "country": "botswana",
     "linkedTrips": [
-      "B02"
+      "B02",
+      "B03"
     ],
     "lat": -20.75,
     "lng": 25.45
@@ -1651,10 +2225,12 @@
     "name": "Central Kalahari Game Reserve",
     "pic": 335,
     "region": "Central Botswana",
-    "summary": "The open grasslands of Deception Valley draw grazing animals after rain. Watch the edges of the pans for predators.",
-    "notes": "Discuss a seasonal camp and the distances between sightings with your guide. Leave several days for the reserve.",
+    "summary": "One of the largest protected wildernesses on Earth, where sweeping golden grasslands and ancient fossil river valleys shelter black-maned Kalahari lions, cheetahs, brown hyenas, gemsbok, and San heritage.",
+    "notes": "Walk with San hosts to learn millennia-old desert tracking and survival knowledge, watch habituated meerkats stand sentinel under vast skies, and witness dramatic green-season game gatherings in Deception Valley.",
     "country": "botswana",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "B03"
+    ],
     "lat": -22,
     "lng": 23.8
   },
@@ -1663,10 +2239,12 @@
     "name": "Nxai Pan",
     "pic": 336,
     "region": "Northeastern Botswana",
-    "summary": "Rain turns the pale pans into grazing land for zebra and springbok. The nearby Baines’ Baobabs overlook Kudiakam Pan.",
-    "notes": "Pair the park with Makgadikgadi. Ask about road conditions and the location of grazing herds when planning your drives.",
+    "summary": "Framed by the iconic sculpted silhouettes of Baines’ Baobabs, Nxai Pan National Park transforms during the summer rains into lush open grasslands hosting one of Southern Africa’s largest zebra migrations.",
+    "notes": "Chequered with seasonal waterholes drawing lions, cheetahs, springbok, and giraffes, Nxai Pan pairs effortlessly with the Makgadikgadi Salt Pans and Okavango Delta.",
     "country": "botswana",
-    "linkedTrips": [],
+    "linkedTrips": [
+      "B03"
+    ],
     "lat": -19.92,
     "lng": 24.78
   },
@@ -1757,11 +2335,12 @@
     "name": "Eastern Cape Reserves",
     "pic": 343,
     "region": "Southern South Africa",
-    "summary": "Malaria-free private Big Five reserves along rolling hills and river valleys at the eastern end of the Garden Route.",
-    "notes": "An ideal choice for families with young children or travellers linking a self-paced coastal drive with classic game viewing.",
+    "summary": "Malaria-free Big Five private reserves such as Kwandwe and Addo Elephant National Park blend valley bushveld, dramatic rivers, and effortless access from the Garden Route for multi-generational family safaris.",
+    "notes": "Combining coastal scenery with top-tier Big Five guiding and zero malaria prophylaxis makes the Eastern Cape one of Africa’s premier family-friendly safari regions.",
     "country": "south-africa",
     "linkedTrips": [
-      "S02"
+      "S02",
+      "S04"
     ],
     "lat": -33.3,
     "lng": 26.2
@@ -1861,5 +2440,617 @@
     ],
     "lat": -34.04,
     "lng": 23.05
+  },
+  {
+    "id": "mafia",
+    "name": "Mafia Archipelago",
+    "pic": 366,
+    "region": "Indian Ocean Coast",
+    "summary": "Tanzania’s quiet ocean treasure: a remote Indian Ocean scattering of islands, atolls, and sandbanks anchored by the Mafia Island Marine Park, home to over 400 fish species, 48 coral types, and seasonal whale sharks.",
+    "notes": "Chole Bay offers calm, crystal-clear waters and astonishing reefs of coral bommies, dramatic walls, hidden caves, and winding gorges ranging from gentle 6-metre beginner sites to thrilling 28-metre drop-offs. Between October and March, harmless whale sharks reaching up to 20 metres gather near Kilindoni on the west coast for unforgettable snorkel encounters requiring no diving license.\n\nMafia’s waters also shelter green sea turtles, seagrass meadows, manta rays, Napoleon wrasse, and blacktip and whitetip reef sharks, while its peaceful palm-shaded islands protect Sykes’ monkeys, Seychelles fruit bats, bush pigs, and ospreys. Best time: October to March for whale sharks; June to October for calm dry-season diving and beach stays.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T47"
+    ],
+    "lat": -7.86,
+    "lng": 39.78
+  },
+  {
+    "id": "kilwa",
+    "name": "Kilwa Ruins",
+    "pic": 367,
+    "region": "Southern Coast",
+    "summary": "Centered around Kilwa Masoko roughly 300 kilometres south of Dar es Salaam, the UNESCO World Heritage ruins of Kilwa Kisiwani and Songo Mnara preserve centuries of Swahili Indian Ocean trade beside quiet palm-fringed shores.",
+    "notes": "Short boat crossings from Kilwa Masoko reach Kilwa Kisiwani and Songo Mnara, where guided walks reveal the coral-stone Great Mosque, the Gereza Fort, Husuni Kubwa Palace, smaller mosques, courtyards, and ancient tombs spanning medieval Indian Ocean trading empires. Quiet white beaches, warm water, and traditional fishing boats frame relaxed afternoons on the coast.\n\nBest time to visit: June to October brings lower rainfall and smooth boat crossings, with July and August especially dry. March and April see heavier rains that can affect coastal roads and outdoor site walks.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T49"
+    ],
+    "lat": -8.95,
+    "lng": 39.51
+  },
+  {
+    "id": "bagamoyo",
+    "name": "Bagamoyo Historical Town",
+    "pic": 368,
+    "region": "Swahili Coast",
+    "summary": "Once the most pivotal port on the East African coast, Bagamoyo blends 12th-century Kaole coral-stone ruins, German and Swahili heritage landmarks, and some of Tanzania’s finest white-sand beaches.",
+    "notes": "Named from the Swahili phrase bwaga moyo (lay down your heart), Bagamoyo marks a profound chapter in East African trade, exploration, and abolition history. Guided visits explore the 12th to 17th century Kaole Ruins with its Coral Mosque and 20 ancient coral-stone pillar tombs, the 1860 Old Fort, East Africa’s first Roman Catholic Church built around 1868 (which ran a refuge camp for 650 freed slaves), the German colonial Boma, Mission Museum, and Livingstone Memorial Church.\n\nFinish coastal heritage tours with a traditional Swahili lunch, unhurried time on white-sand beaches, and a scenic pause at the historic Wami River Old Ferry. Best time: June to October and January to February.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T48"
+    ],
+    "lat": -6.44,
+    "lng": 38.9
+  },
+  {
+    "id": "udzungwa",
+    "name": "Udzungwa Mountains National Park",
+    "pic": 369,
+    "region": "Southern Highlands",
+    "summary": "Explored exclusively on foot rather than by game-drive vehicle, Udzungwa protects steep emerald rainforest, montane woodland, over 400 bird species, rare endemic primates, and the 170-metre Sanje Waterfall.",
+    "notes": "Part of the ancient Eastern Arc Mountains, Udzungwa is a refuge for primates found nowhere else on Earth, including the Iringa red colobus and the Sanje crested mangabey. The signature Sanje Waterfall trail climbs steadily through cool forest filled with monkeys, butterflies, medicinal plants, and sweeping valley views.\n\nActivities include guided rainforest hiking, birdwatching, nature walks, canoe excursions, and nearby cultural visits. Best time to visit: June to October for drier, firmer trails; November and March to May are wetter in the high forest.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T49"
+    ],
+    "lat": -7.81,
+    "lng": 36.84
+  },
+  {
+    "id": "pangani",
+    "name": "Pangani Beach & Historical Site",
+    "pic": 370,
+    "region": "Northern Coast",
+    "summary": "Where the Pangani River meets the Indian Ocean on Tanzania’s quiet northern coast, coconut-fringed sands, mangrove cruises, and historic Arab, German, and British streets offer an unhurried alternative to busier islands.",
+    "notes": "Fed by highland waters from Kilimanjaro, Mount Meru, and the Usambara Mountains, the lower Pangani River winds through mangroves past fishing villages, farms, and rich riverside birdlife. Responsible guided walks through historic Pangani town illuminate nineteenth-century coastal architecture alongside an honest history of ivory trade, plantations, and slavery.\n\nPopular activities include snorkeling, Pangani River cruises, deep-sea fishing, dhow sailing, and quiet beach stays just outside town. Best time to visit: June to November and January to February; April and May bring heavier coastal rains.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T48",
+      "T50"
+    ],
+    "lat": -5.43,
+    "lng": 38.98
+  },
+  {
+    "id": "saadani",
+    "name": "Saadani National Park",
+    "pic": 371,
+    "region": "Northern Coast",
+    "summary": "Tanzania’s only national park where savannah wildlife meets the Indian Ocean. Covering 1,062 square kilometres along the Tanga and Pwani coast, Saadani pairs bush game drives and Wami River boat safaris with empty coastal sands.",
+    "notes": "Established as a national park in 2005 from the former Saadani Game Reserve, the park protects coastal bushland, beaches, and marine habitats supporting elephants, lions, buffaloes, giraffes, zebras, warthogs, wildebeests, waterbucks, and monkeys in a calm, uncrowded setting.\n\nA highlight is drifting by boat along the Wami River past hippos, basking crocodiles, and abundant waterbirds, combined with game drives, walking safaris, beach relaxation, and local Swahili coastal visits. Best time to visit: June to October for sunny weather, low rainfall, and smoother park tracks.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T48"
+    ],
+    "lat": -6.03,
+    "lng": 38.77
+  },
+  {
+    "id": "hanang",
+    "name": "Mount Hanang",
+    "pic": 372,
+    "region": "Rift Valley Highlands",
+    "summary": "Standing at 3,423 metres as Tanzania’s fourth-highest mountain, Mount Hanang Nature Forest Reserve spans 5,871 hectares of steep rewarding trails, rich biodiversity, nearby Rift soda lakes, and living Barabaig and Iraqw sacred heritage.",
+    "notes": "Offering a challenging, uncrowded ascent away from busy trekking routes, Mount Hanang’s forested slopes shelter colorful highland birdlife, elephants, hyenas, baboons, and monkeys. Within the reserve lie sacred forest sites reflecting enduring spiritual traditions of the Barabaig and Iraqw communities.\n\nSurrounding highlights include the nearby soda lakes of Gendabi and Balangida plus the underground freshwater crater of Lake Basotu. Best time to visit: June to October for the clearest, driest climbing conditions, though visits are possible year-round.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T51"
+    ],
+    "lat": -4.44,
+    "lng": 35.4
+  },
+  {
+    "id": "tanganyika",
+    "name": "Lake Tanganyika",
+    "pic": 373,
+    "region": "Western Tanzania",
+    "summary": "One of Africa’s oldest and deepest freshwater lakes, western Tanzania’s Lake Tanganyika pairs crystalline blue water, hundreds of endemic cichlid fish, forested hills, and soft sandy beaches with nearby chimpanzee parks.",
+    "notes": "Shared by Tanzania, Burundi, Zambia, and the Democratic Republic of Congo, the Tanzanian shoreline feels tranquil and wonderfully remote, linking effortlessly with chimpanzee trekking in Gombe Stream and Mahale Mountains National Parks. Instead of dry savannah tracks, travellers unwind with clear-water snorkeling, swimming, lake boat rides, hippo and crocodile spotting, birdwatching, and visits to lakeside fishing villages.\n\nBest time to visit: June to October offers the driest weather, clearest underwater visibility for cichlid snorkeling, and easiest western Tanzania logistics.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T53",
+      "T43",
+      "T44"
+    ],
+    "lat": -5.45,
+    "lng": 29.76
+  },
+  {
+    "id": "victoria",
+    "name": "Lake Victoria",
+    "pic": 374,
+    "region": "Lake Zone",
+    "summary": "Africa’s largest lake and the world’s second-largest freshwater body at 68,800 square kilometres, Tanzania’s Lake Victoria shoreline offers serene island archipelagos, soaring African fish eagles, and authentic lakeside culture.",
+    "notes": "Famous as the source of the White Nile and shared across Tanzania, Uganda, and Kenya, the Tanzanian shores bring rolling green hills, granite boulder islands, quiet beaches, and calm blue waters ideal for slowing down after a northern circuit safari. Over 200 fish species, including Nile tilapia, sustain vibrant traditional fishing communities.\n\nEnjoy guided boat excursions, canoeing, sport fishing, birdwatching, nature walks, and visits to traditional lakeside villages and rocky reefs. Best time: June to October and December to February for calm mornings and clear skies.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T52",
+      "T44"
+    ],
+    "lat": -2.15,
+    "lng": 33.08
+  },
+  {
+    "id": "natron",
+    "name": "Lake Natron",
+    "pic": 375,
+    "region": "Northern Rift Valley",
+    "summary": "Nestled in northern Tanzania’s arid Rift Valley beneath Ol Doinyo Lengai, extreme alkaline Lake Natron supports more than 75 percent of the world’s breeding Lesser Flamingos and is East Africa’s only regular breeding ground.",
+    "notes": "With alkaline pH levels reaching 10.5 to 12 and shallow water temperatures exceeding 40 degrees Celsius, Lake Natron looks otherworldly yet blooms with Spirulina platensis cyanobacteria that nourish vast pink flamingo flocks. During the dry season, receding waters bind salt-rich mudflats into firm crusts where flamingos build raised saucer-shaped mud nests on isolated flats safe from terrestrial predators.\n\nBecause this fragile wetland responds sensitively to rainfall and water chemistry, guided visits focus on low-impact shoreline walks, flamingo photography, and waterfall hikes in the surrounding volcanic gorges. Best time: June to October for dry-season nesting and clear views.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T52",
+      "T54"
+    ],
+    "lat": -2.42,
+    "lng": 36
+  },
+  {
+    "id": "usambara",
+    "name": "Usambara Mountains",
+    "pic": 376,
+    "region": "Northeastern Tanzania",
+    "summary": "Stretching 90 kilometres across northeastern Tanzania’s Eastern Arc range about 110 kilometres west of Tanga near Mkomazi, the Usambara Mountains delight hikers and birders with cool air, ancient rainforests, and panoramic villages.",
+    "notes": "Formed through geological uplifting nearly two million years ago, the Usambara Mountains shelter over 3,000 plant species, more than 600 tree species, and wild African violets alongside remarkable endemic birds including the Usambara eagle-owl, Usambara akalat, Usambara weaver, Hartlaub’s turaco, crowned eagle, mountain buzzard, eastern bronze-naped pigeon, lemon dove, and dusky turtle dove.\n\nMain activities include multi-day ridge hikes, scenic viewpoint walks, birdwatching, colourful village markets, and cultural stays. Best time to visit: June to October brings dry trails and crisp mountain views; March to May is the main rainy season.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T50"
+    ],
+    "lat": -4.78,
+    "lng": 38.3
+  },
+  {
+    "id": "lengai",
+    "name": "Ol Doinyo Lengai",
+    "pic": 381,
+    "region": "Northern Rift Valley",
+    "summary": "Known in Maa as the Mountain of God, 2,962-metre Ol Doinyo Lengai rises steeply south of Lake Natron and is the only active volcano on Earth erupting cool, fluid natrocarbonatite lava that turns pale white upon cooling.",
+    "notes": "Reaching 2,962 metres above sea level in northern Tanzania’s Gregory Rift Valley, Ol Doinyo Lengai holds deep spiritual significance for the Maasai community and presents one of East Africa’s most dramatic short summit challenges. Because its sodium- and potassium-rich natrocarbonatite lava erupts at around 500 to 600 degrees Celsius and quickly reacts with moisture in the air, the summit crater often looks dusted with pale ash.\n\nGuided climbs with local Maasai mountain guides depart from the Engaresero base around midnight to beat intense Rift Valley daytime heat, climbing steep volcanic ash and scree for 4 to 6 hours to reach the crater rim by sunrise with sweeping views over Lake Natron, the Ngorongoro Highlands, and on clear mornings Mount Kilimanjaro. Best time to visit: June to October for drier footing and clear skies; avoid March to May rains when ash slopes become slick, and always verify active volcanic conditions locally before summiting.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T54"
+    ],
+    "lat": -2.76,
+    "lng": 35.91
+  },
+  {
+    "id": "nyasa",
+    "name": "Lake Nyasa",
+    "pic": 382,
+    "region": "Southern Highlands",
+    "summary": "Framing Tanzania’s far south where the sheer green Livingstone Mountains plunge straight into deep turquoise freshwater, Lake Nyasa (Lake Malawi) pairs uncrowded sandy beaches at Matema and Mbamba Bay with hundreds of colourful endemic cichlid fish.",
+    "notes": "Africa’s third-largest and second-deepest freshwater lake holds more fish species than any other lake on Earth, including hundreds of iridescent endemic cichlids (mbuna) visible while snorkelling through clear rocky shallows up to 15 to 20 metres in visibility. On the Tanzanian shore, wide golden sands at Matema Beach sit right beneath the misty Livingstone escarpment, while remote Mbamba Bay further south preserves tranquil palm coves and traditional fishing harbours.\n\nPopular activities include clear-water snorkelling and swimming, wooden dugout canoe paddles at dawn or sunset, visits to Kisi pottery villages such as Ikombe, and foothill waterfall hikes linking upward toward the Kitulo Plateau and Mount Rungwe. Best time to visit: June to October for sunny dry weather and calm lake clarity, or January to February for warm short-dry beach stays.",
+    "country": "tanzania",
+    "linkedTrips": [
+      "T55"
+    ],
+    "lat": -9.5,
+    "lng": 34.02
+  },
+  {
+    "id": "semliki",
+    "name": "Semliki Forest",
+    "pic": 385,
+    "region": "Western Rift Valley",
+    "summary": "One of Africa’s most captivating lowland tropical rainforests, reached along a dramatic winding Western Rift Valley escarpment road and celebrated for towering buttress-root trees, geothermal springs, butterflies, and rare Central African birds.",
+    "notes": "Forming an eastern extension of the Congo Basin’s Ituri Forest, Semliki shelters species found nowhere else in East Africa alongside colourful forest butterflies, primates, and the steaming Sempaya hot springs. Even the scenic approach road down the Western Rift Valley slopes offers sweeping views of untouched Ugandan wilderness.\n\nBest time to visit: June to September and December to February for firmer forest trails.",
+    "country": "uganda",
+    "linkedTrips": [
+      "U03",
+      "U04"
+    ],
+    "lat": 0.84,
+    "lng": 30.05
+  },
+  {
+    "id": "jinja-nile",
+    "name": "Jinja & Source of the Nile",
+    "pic": 386,
+    "region": "Eastern Uganda",
+    "summary": "Where Lake Victoria spills north to form the White Nile, Jinja delivers exhilarating whitewater rafting and kayaking, scenic riverboat cruises, horseback riding through lush countryside, and warm riverside lodges.",
+    "notes": "An adventure playground easy to reach from Entebbe or en route to Mount Elgon, Jinja balances grade-five Nile rapids with calm sunset river cruises, stand-up paddleboarding, and village cycling trails.\n\nBest time to visit: Year-round, with June to September and December to February driest.",
+    "country": "uganda",
+    "linkedTrips": [
+      "U03"
+    ],
+    "lat": 0.43,
+    "lng": 33.2
+  },
+  {
+    "id": "lewa",
+    "name": "Lewa Wildlife Conservancy",
+    "pic": 387,
+    "region": "Laikipia Highlands",
+    "summary": "A UNESCO-listed global benchmark in endangered rhino conservation at the foot of Mount Kenya, offering low-density luxury camps, black and white rhinos, Grevy’s zebras, elephants, lions, and guided bush walks.",
+    "notes": "Spanning rolling savannah, forest, and wetland habitats across northern Kenya’s Laikipia plateau, Lewa pairs extraordinary rhino sightings with horseback safaris, camel walks, and direct community conservation impact.\n\nBest time to visit: June to October and January to March.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K03"
+    ],
+    "lat": 0.2,
+    "lng": 37.45
+  },
+  {
+    "id": "ol-pejeta",
+    "name": "Ol Pejeta Conservancy",
+    "pic": 388,
+    "region": "Laikipia Plateau",
+    "summary": "East Africa’s largest black rhino sanctuary and home to the world’s last two northern white rhinos, combining Big Five game drives with rescued chimpanzees at Sweetwaters and sweeping Mount Kenya backdrops.",
+    "notes": "Straddling the equator in Laikipia, Ol Pejeta offers exceptional conservation-focused game viewing, night drives, lion-tracking research experiences, and visits to Baraka the blind black rhino and the Sweetwaters Chimpanzee Sanctuary.\n\nBest time to visit: June to October and January to March.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K03"
+    ],
+    "lat": 0,
+    "lng": 36.96
+  },
+  {
+    "id": "chyulu-hills",
+    "name": "Chyulu Hills",
+    "pic": 389,
+    "region": "Southern Kenya",
+    "summary": "Emerald volcanic ridges, ancient black lava flows, mist forests, and sweeping views toward Mount Kilimanjaro bridging Amboseli and Tsavo West in tranquil boutique-camp style.",
+    "notes": "Celebrated for cloud-forest walks, horseback riding across green volcanic cones, lava-tube cave exploration, and uncrowded game drives alongside Masai community conservancies.\n\nBest time to visit: June to October and January to February for clear Kilimanjaro vistas.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K04"
+    ],
+    "lat": -2.68,
+    "lng": 37.88
+  },
+  {
+    "id": "lake-turkana",
+    "name": "Lake Turkana (The Jade Sea)",
+    "pic": 390,
+    "region": "Northern Kenya Frontier",
+    "summary": "Known as the Jade Sea for its striking turquoise alkaline waters amidst stark volcanic desert, remote northern Lake Turkana combines desert scenery, cradle-of-mankind archaeology, and traditional Turkana and El Molo heritage.",
+    "notes": "The world’s largest permanent desert lake rewards adventurous fly-in or overland travellers with dramatic volcanic islands, Koobi Fora fossil heritage, Nile crocodile breeding sites, and deeply memorable cultural encounters.\n\nBest time to visit: June to October and January to February.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K03"
+    ],
+    "lat": 3.55,
+    "lng": 36.05
+  },
+  {
+    "id": "mount-kenya",
+    "name": "Mount Kenya National Park",
+    "pic": 391,
+    "region": "Central Highlands",
+    "summary": "Africa’s second-highest peak and a UNESCO alpine wilderness of jagged glacial spires, turquoise mountain tarns, giant lobelias, forest wildlife, and rewarding multi-day trekking routes.",
+    "notes": "Whether trekking to Point Lenana (4,985m), exploring bamboo foothills and nearby Ngare Ndare Forest’s turquoise pools and canopy walk, or relaxing in highland trout lodges, Mount Kenya offers unforgettable alpine drama.\n\nBest time to visit: January to February and July to October for the clearest summit weather.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K05"
+    ],
+    "lat": -0.15,
+    "lng": 37.31
+  },
+  {
+    "id": "aberdare",
+    "name": "Aberdare National Park",
+    "pic": 392,
+    "region": "Central Highlands",
+    "summary": "Mist-covered bamboo rainforests, high alpine moorlands, dramatic waterfalls such as Karuru and Gura Falls, forest elephants, bongo antelope, and Kenya’s iconic floodlit tree-lodge experiences.",
+    "notes": "Watch elephants, buffaloes, giant forest hogs, and shy leopards visit mineral salt licks right below historic tree-lodges at night, and explore high-altitude moorland trails and plunging ravines by day.\n\nBest time to visit: June to September and January to February.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K05"
+    ],
+    "lat": -0.42,
+    "lng": 36.7
+  },
+  {
+    "id": "diani-beach",
+    "name": "Diani Beach & South Coast",
+    "pic": 393,
+    "region": "Kenyan Indian Ocean",
+    "summary": "Powdery white coral sands, palm-shaded boutique resorts, turquoise reefs, and nearby Kisite-Mpunguti Marine National Park offering an effortless coastal finale after a Kenyan safari.",
+    "notes": "Pair reef snorkelling, diving, dhow sailing, and dolphin spotting off Wasini Island with visits to historic Mombasa’s Fort Jesus or coastal escapes further north around Watamu, Malindi, and the historic Gedi Ruins.\n\nBest time to visit: July to October and December to March.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K04"
+    ],
+    "lat": -4.32,
+    "lng": 39.58
+  },
+  {
+    "id": "lamu",
+    "name": "Lamu Island",
+    "pic": 394,
+    "region": "Northern Kenyan Coast",
+    "summary": "A timeless UNESCO Swahili island town of narrow coral-stone alleys, carved wooden doors, wooden sailing dhows, quiet Shela dunes, and unhurried coastal heritage free of cars.",
+    "notes": "Drift between Shela Beach and Lamu Old Town aboard lateen-rigged dhows, explore centuries-old Swahili architecture and courtyard townhouses, and savour fresh spiced seafood overlooking calm mangrove channels.\n\nBest time to visit: July to October and December to March.",
+    "country": "kenya",
+    "linkedTrips": [
+      "K05"
+    ],
+    "lat": -2.27,
+    "lng": 40.9
+  },
+  {
+    "id": "madikwe",
+    "name": "Madikwe Game Reserve",
+    "pic": 395,
+    "region": "North West Province",
+    "summary": "Bordering Botswana, malaria-free Madikwe Game Reserve is one of our top family recommendations, pairing luxury safari lodges with Big Five sightings and thriving packs of endangered African wild dogs.",
+    "notes": "Set in a transitional zone between bushveld and Kalahari thornveld, Madikwe bans day visitors so only lodge guests explore its tracks, ensuring uncrowded encounters with elephants, lions, rhinos, leopards, cheetahs, and wild dogs.\n\nBest time to visit: May to September (dry winter) for prime wildlife viewing; year-round appeal.",
+    "country": "south-africa",
+    "linkedTrips": [
+      "S03"
+    ],
+    "lat": -24.75,
+    "lng": 26.25
+  },
+  {
+    "id": "kwandwe",
+    "name": "Kwandwe Private Game Reserve",
+    "pic": 396,
+    "region": "Eastern Cape",
+    "summary": "A premier 22,000-hectare malaria-free Eastern Cape sanctuary along the Great Fish River, renowned for conservation-led luxury, private family villas, black and white rhinos, lions, cheetahs, and elephants.",
+    "notes": "Highly recommended for families travelling with children, Kwandwe offers dedicated private guides, children’s bush programmes, rhino conservation tracking, and seamless pairing with Cape Town and the Garden Route.\n\nBest time to visit: Year-round, with May to September driest and coolest.",
+    "country": "south-africa",
+    "linkedTrips": [
+      "S04"
+    ],
+    "lat": -33.15,
+    "lng": 26.58
+  },
+  {
+    "id": "drakensberg",
+    "name": "Drakensberg Mountains",
+    "pic": 397,
+    "region": "KwaZulu-Natal Highlands",
+    "summary": "Towering UNESCO basalt cliffs, the soaring Amphitheatre wall, emerald alpine valleys, ancient San rock art shelters, and some of Southern Africa’s finest mountain hiking.",
+    "notes": "From gentle valley waterfall strolls and horse riding to exhilarating escarpment ridge hikes, the Drakensberg contrasts dramatically with South Africa’s bush reserves and subtropical Indian Ocean coastline.\n\nBest time to visit: April to October for crisp dry hiking skies; November to March for lush green waterfalls.",
+    "country": "south-africa",
+    "linkedTrips": [
+      "S04"
+    ],
+    "lat": -29.25,
+    "lng": 29.28
+  },
+  {
+    "id": "kwazulu-natal",
+    "name": "KwaZulu-Natal Coast & Reserves",
+    "pic": 398,
+    "region": "Subtropical East Coast",
+    "summary": "Subtropical Indian Ocean beaches, UNESCO iSimangaliso Wetland Park marine reserves, nesting sea turtles, coral reefs, and historic Big Five rhino sanctuaries such as Hluhluwe-iMfolozi and Phinda.",
+    "notes": "Uniquely combining reef diving, estuary hippo cruises, whale watching (June to November), and private Big Five bush lodges within short drives, KwaZulu-Natal adds warmth and coastal variety to any South Africa itinerary.\n\nBest time to visit: May to October for dry bush viewing and whales; November to February for nesting turtles.",
+    "country": "south-africa",
+    "linkedTrips": [
+      "S04"
+    ],
+    "lat": -28.05,
+    "lng": 32.45
+  },
+  {
+    "id": "waterberg",
+    "name": "Waterberg Wilderness",
+    "pic": 399,
+    "region": "Limpopo Highlands",
+    "summary": "An ancient UNESCO biosphere of ochre sandstone massifs, malaria-free private reserves, tranquil bushveld valleys, horseback safaris, and uncrowded wildlife viewing off the main tourist trail.",
+    "notes": "Home to Marakele National Park and intimate family-friendly reserves, the Waterberg blends dramatic mountain scenery with Big Five tracking, Cape vulture colonies, and easy road access north of Johannesburg.\n\nBest time to visit: May to September for dry mild days; summer brings lush wildflowers.",
+    "country": "south-africa",
+    "linkedTrips": [
+      "S03"
+    ],
+    "lat": -24.25,
+    "lng": 28.25
+  },
+  {
+    "id": "sossusvlei",
+    "name": "Sossusvlei & Deadvlei",
+    "pic": 400,
+    "region": "Namib-Naukluft Desert",
+    "summary": "Home to some of Earth’s oldest and tallest apricot-red sand dunes rising around Deadvlei’s dazzling white clay pan and sculptural centuries-old dead camelthorn trees.",
+    "notes": "Climb Big Daddy or Dune 45 at sunrise as shifting light paints the Namib in glowing ochre and crimson, soar silently over endless sand seas in a hot-air balloon, explore Sesriem Canyon, and sleep beneath some of the clearest star-filled night skies on Earth.\n\nBest time to visit: May to October for cool mornings and crisp desert clarity.",
+    "country": "namibia",
+    "linkedTrips": [
+      "NA01",
+      "NA02"
+    ],
+    "lat": -24.73,
+    "lng": 15.29
+  },
+  {
+    "id": "etosha",
+    "name": "Etosha National Park",
+    "pic": 401,
+    "region": "Northern Namibia",
+    "summary": "Centered on an immense shimmering white salt pan visible from space, Etosha’s spring-fed waterholes and open savannahs draw elephants, lions, black and white rhinos, giraffes, zebras, springbok, and oryx.",
+    "notes": "During the dry winter months, floodlit lodge waterholes and shimmering pan edges create extraordinary wildlife theatres where predators and plains game gather in high density.\n\nBest time to visit: June to October for peak waterhole concentrations; January to March for dramatic emerald skies and newborn wildlife.",
+    "country": "namibia",
+    "linkedTrips": [
+      "NA01"
+    ],
+    "lat": -18.85,
+    "lng": 16.33
+  },
+  {
+    "id": "skeleton-coast",
+    "name": "Skeleton Coast National Park",
+    "pic": 402,
+    "region": "Atlantic Desert Coast",
+    "summary": "A hauntingly beautiful wilderness where shifting coastal dunes meet crashing Atlantic surf, rolling sea fogs, weathered historic shipwrecks, vast Cape fur seal colonies, and elusive desert-adapted wildlife.",
+    "notes": "Explored by scenic fly-in camps and guided 4x4 expeditions across roaring dunes and dry river canyons, the Skeleton Coast offers raw elemental solitude unlike any other shoreline in Africa.\n\nBest time to visit: May to October for clearer inland skies and mild coastal temperatures.",
+    "country": "namibia",
+    "linkedTrips": [
+      "NA02"
+    ],
+    "lat": -20.15,
+    "lng": 13.15
+  },
+  {
+    "id": "damaraland",
+    "name": "Damaraland & Twyfelfontein",
+    "pic": 403,
+    "region": "Northwestern Namibia",
+    "summary": "Rugged red-rock mountains, ancient UNESCO San rock engravings at Twyfelfontein, dramatic granite spires of Spitzkoppe and Brandberg, desert-adapted elephants, and free-roaming black rhino tracking on foot.",
+    "notes": "Track endangered desert black rhinos alongside community rangers, follow desert elephants along ephemeral riverbeds, climb around Spitzkoppe’s sculptural granite arches, and read millennia-old San engravings etched into sandstone boulders.\n\nBest time to visit: May to October.",
+    "country": "namibia",
+    "linkedTrips": [
+      "NA01",
+      "NA02"
+    ],
+    "lat": -20.59,
+    "lng": 14.37
+  },
+  {
+    "id": "kaokoland",
+    "name": "Kaokoland & Kunene River",
+    "pic": 404,
+    "region": "Far North Namibia",
+    "summary": "Namibia’s wildest northern frontier, where arid mountains meet the lush palm-fringed banks and cascading Epupa Falls of the Kunene River, alongside respectful, locally guided visits with traditional Himba communities.",
+    "notes": "Forming Namibia’s northern border with Angola, the Kunene River provides a dramatic emerald ribbon through stark desert cliffs, supporting riverine birdlife, crocodiles, and enduring nomadic pastoral heritage.\n\nBest time to visit: May to October.",
+    "country": "namibia",
+    "linkedTrips": [
+      "NA02"
+    ],
+    "lat": -17.4,
+    "lng": 13.85
+  },
+  {
+    "id": "walvis-bay",
+    "name": "Walvis Bay & Namib Coast",
+    "pic": 405,
+    "region": "Central Atlantic Coast",
+    "summary": "Where towering golden Namib dunes plunge directly into the Atlantic Ocean at Sandwich Harbour, pairing coastal flamingo lagoons with exhilarating sea kayaking alongside thousands of playful Cape fur seals.",
+    "notes": "A refreshing ocean pause between Sossusvlei and Damaraland, offering marine kayak tours, dolphin catamarans, 4x4 dune drives along Sandwich Harbour, and charming coastal dining in nearby Swakopmund.\n\nBest time to visit: Year-round; May to October brings crisp clear days.",
+    "country": "namibia",
+    "linkedTrips": [
+      "NA01"
+    ],
+    "lat": -22.96,
+    "lng": 14.51
+  },
+  {
+    "id": "south-luangwa",
+    "name": "South Luangwa National Park",
+    "pic": 406,
+    "region": "Luangwa Valley",
+    "summary": "Widely celebrated as the birthplace of the walking safari and one of Africa’s finest wildlife sanctuaries, winding along oxbow lagoons teeming with leopards, elephants, hippos, African wild dogs, and endemic Thornicroft’s giraffes.",
+    "notes": "Walk quietly between intimate seasonal bush camps accompanied by master Zambian naturalist guides and armed scouts, pairing daytime foot safaris with thrilling night drives searching for leopards and nocturnal bush life.\n\nBest time to visit: June to October for walking safaris and peak dry-season game along the Luangwa River.",
+    "country": "zambia",
+    "linkedTrips": [
+      "ZM01"
+    ],
+    "lat": -13.08,
+    "lng": 31.78
+  },
+  {
+    "id": "lower-zambezi",
+    "name": "Lower Zambezi National Park",
+    "pic": 407,
+    "region": "Zambezi Valley",
+    "summary": "Backed by a dramatic rift escarpment along the broad channels of the Zambezi River, Lower Zambezi combines serene canoe safaris past elephants, hippos, and crocodiles with classic game drives, boat fishing, and guided walks.",
+    "notes": "Drift silently down reed-fringed side channels by canoe as elephants swim between islands, fish for fighting tigerfish on catch-and-release excursions, and watch lions patrol beneath winterthorn groves.\n\nBest time to visit: June to October.",
+    "country": "zambia",
+    "linkedTrips": [
+      "ZM01"
+    ],
+    "lat": -15.52,
+    "lng": 29.55
+  },
+  {
+    "id": "kafue",
+    "name": "Kafue National Park & Busanga Plains",
+    "pic": 408,
+    "region": "Western Zambia",
+    "summary": "Zambia’s oldest and largest national park, famed for the misty seasonal floodplains of the Busanga Plains where lions, cheetahs, roan and sable antelope, red lechwe, and wattled cranes roam almost crowd-free.",
+    "notes": "Covering over 22,000 square kilometres of miombo woodland, rivers, and dambos, Kafue delivers remarkable antelope diversity, atmospheric hot-air balloon flights over Busanga, and authentic remote solitude.\n\nBest time to visit: July to October when Busanga Plains camps are open and dry.",
+    "country": "zambia",
+    "linkedTrips": [
+      "ZM02"
+    ],
+    "lat": -14.35,
+    "lng": 25.85
+  },
+  {
+    "id": "livingstone",
+    "name": "Livingstone & Victoria Falls (Zambia)",
+    "pic": 409,
+    "region": "Southern Zambia",
+    "summary": "Zambia’s historic riverside gateway to Victoria Falls and Mosi-oa-Tunya National Park, offering close-up knife-edge waterfall walks, Zambezi sunset cruises, whitewater rafting, and white rhino walks.",
+    "notes": "Stay in tranquil upstream river lodges along the Zambezi just minutes from the thunder of the falls, adding helicopter flights, island picnics, and seamless transfers onward to Botswana’s Chobe or Zambia’s bush parks.\n\nBest time to visit: March to May for peak roaring water; July to October for clear dry skies and safari pairings.",
+    "country": "zambia",
+    "linkedTrips": [
+      "ZM02"
+    ],
+    "lat": -17.85,
+    "lng": 25.85
+  },
+  {
+    "id": "victoria-falls",
+    "name": "Victoria Falls (Mosi-oa-Tunya)",
+    "pic": 410,
+    "region": "Matabeleland North",
+    "summary": "Known locally as Mosi-oa-Tunya, The Smoke That Thunders, this UNESCO Seven Natural Wonders landmark sends the mighty Zambezi River cascading over a mile-wide basalt curtain into a mist-drenched rainforest gorge.",
+    "notes": "Walk the lush rainforest rim facing the main cataract, soar above the zig-zagging Batoka Gorge by helicopter, drift along the upper Zambezi on a golden sunset cruise past hippos and elephants, and pair effortlessly with Hwange and Mana Pools.\n\nBest time to visit: March to May for peak waterfall spray; June to October for sunny dry skies and clear views.",
+    "country": "zimbabwe",
+    "linkedTrips": [
+      "ZW01",
+      "ZW02"
+    ],
+    "lat": -17.95,
+    "lng": 25.82
+  },
+  {
+    "id": "hwange",
+    "name": "Hwange National Park",
+    "pic": 411,
+    "region": "Western Zimbabwe",
+    "summary": "Zimbabwe’s largest national park, celebrated for one of Africa’s grandest elephant populations alongside sweeping teak forests, Kalahari grasslands, pumped dry-season waterholes, lions, leopards, cheetahs, and endangered African wild dogs.",
+    "notes": "Led by Zimbabwe’s famously rigorous professional guides, Hwange delivers astonishing photographic safaris around permanent waterholes and intimate walking trails through ancient woodland.\n\nBest time to visit: July to October for massive dry-season elephant congregations.",
+    "country": "zimbabwe",
+    "linkedTrips": [
+      "ZW01",
+      "ZW02"
+    ],
+    "lat": -19.12,
+    "lng": 26.58
+  },
+  {
+    "id": "mana-pools",
+    "name": "Mana Pools National Park",
+    "pic": 412,
+    "region": "Lower Zambezi Valley",
+    "summary": "A pristine UNESCO World Heritage sanctuary along the southern banks of the Zambezi River, where towering winterthorn, mahogany, fig, and baobab groves set the stage for Africa’s premier walking and canoe safaris.",
+    "notes": "With much of the park preserved beyond conventional vehicle tracks, Mana Pools lets you track elephants, buffalo, lions, leopards, and painted wolves on foot with licensed Zimbabwean guides and glide past riverbanks by canoe.\n\nBest time to visit: June to October when floodplains dry and elephants stretch onto hind legs for winterthorn pods.",
+    "country": "zimbabwe",
+    "linkedTrips": [
+      "ZW01"
+    ],
+    "lat": -15.85,
+    "lng": 29.35
+  },
+  {
+    "id": "lake-kariba",
+    "name": "Lake Kariba & Matusadona",
+    "pic": 413,
+    "region": "Northern Zimbabwe",
+    "summary": "Vast mountain-framed waters and sculptural drowned mopane forests meet the wildlife-rich southern shores of Matusadona National Park, blending sunset boat safaris and fishing with elephants, lions, and buffalo.",
+    "notes": "Watch dramatic crimson sunsets reflect off fossilized trees rising from the lake, explore quiet bays by houseboat or tender boat, and step ashore in Matusadona for relaxed land-and-water wildlife viewing.\n\nBest time to visit: May to October for mild dry days and clear evening skies.",
+    "country": "zimbabwe",
+    "linkedTrips": [
+      "ZW02"
+    ],
+    "lat": -16.88,
+    "lng": 28.6
+  },
+  {
+    "id": "great-zimbabwe",
+    "name": "Great Zimbabwe Ruins",
+    "pic": 414,
+    "region": "Masvingo Highlands",
+    "summary": "A monumental UNESCO World Heritage Site of soaring medieval mortarless granite walls, the iconic Conical Tower, and hilltop enclosures celebrating the ancient Shona kingdom that gave Zimbabwe its name.",
+    "notes": "Walk with a local historian through the Hill Complex and Great Enclosure to trace centuries of gold and Indian Ocean trade, pairing deep African cultural heritage with southern Zimbabwe’s granite kopjes and wildlife sanctuaries.\n\nBest time to visit: May to October for pleasant dry walking weather.",
+    "country": "zimbabwe",
+    "linkedTrips": [
+      "ZW02"
+    ],
+    "lat": -20.27,
+    "lng": 30.93
   }
 ]

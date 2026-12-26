@@ -41,7 +41,7 @@ export const TIMELINE_CHAPTERS = [
   {
     id: 'today',
     label: 'Today · Regional Reach',
-    heading: 'Six African countries, same personal desk',
+    heading: 'Nine African countries, same personal desk',
     body: 'Today our Arusha specialists and Puyallup, Washington desk tailor private safaris, Kilimanjaro climbs, primate treks, and Zanzibar coastal extensions across East and Southern Africa, still designed around how you want to spend your days.',
   },
 ] as const

@@ -19,6 +19,9 @@ export const PRIORITY_COUNTRY_ORDER = [
   'uganda',
   'botswana',
   'south-africa',
+  'namibia',
+  'zambia',
+  'zimbabwe',
 ] as const
 
 export const ALL_AFRICAN_COUNTRIES: AfricanCountryMeta[] = [

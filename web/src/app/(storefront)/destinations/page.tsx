@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = buildPageMetadata({
   title: 'African Safari Destinations, Parks & Reserves',
   description:
-    'Explore mapped national parks, wildlife reserves, and safari countries across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa.',
+    'Explore mapped national parks, wildlife reserves, and safari countries across Tanzania, Kenya, Rwanda, Uganda, Botswana, South Africa, Namibia, Zambia, and Zimbabwe.',
   path: '/destinations',
   image: '/assets/243.webp',
   keywords: [

@@ -45,7 +45,7 @@ export const MONTHLY_SAFARI_BRIEFS: MonthlySafariBrief[] = [
   {
     headline: 'Dry season opens across Africa',
     migration: 'Grumeti River crossings and northward movement into Lamai & Mara',
-    climate: 'Cool, clear dry mornings across all six safari countries',
+    climate: 'Cool, clear dry mornings across East & Southern Africa',
     crowds: 'Building steadily; prime balance of clarity and lighter traffic',
     bestFor: ['Grumeti crossings', 'Tarangire elephants', 'Gorilla treks', 'Okavango'],
   },

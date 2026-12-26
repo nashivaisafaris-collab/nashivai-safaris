@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = buildPageMetadata({
   title: `${SITE_NAME} · Private African Safaris from Arusha, Tanzania`,
   description:
-    'Private, unhurried African safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, and South Africa. Explore 56 tailor-made itineraries, Serengeti migration seasons, luxury lodges, and interactive reserve maps.',
+    'Private, unhurried African safaris across Tanzania, Kenya, Rwanda, Uganda, Botswana, South Africa, Namibia, Zambia, and Zimbabwe. Explore tailor-made itineraries, Serengeti migration seasons, luxury lodges, and interactive reserve maps.',
   path: '/',
   image: '/media/posters/hero-serengeti.webp',
   noTitleSuffix: true,

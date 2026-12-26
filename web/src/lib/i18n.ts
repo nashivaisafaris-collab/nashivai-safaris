@@ -22,7 +22,7 @@ export const LANGUAGES: LanguageOption[] = [
 ]
 
 export const LANGUAGE_STORAGE_KEY = 'nashivai:preferred-language:v1'
-const DICT_VERSION = '2026-04-v3'
+const DICT_VERSION = '2026-04-v6'
 
 // Map UI labels to keys that exist in /assets/languages/*.json
 const KEY_ALIASES: Record<string, string> = {
