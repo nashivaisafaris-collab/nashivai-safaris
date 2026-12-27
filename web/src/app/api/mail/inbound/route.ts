@@ -56,11 +56,18 @@ export async function POST(req: Request) {
         .filter(Boolean),
     )
 
+    const ownDisplayEmail =
+      splitDisplayAddress(process.env.RESEND_FROM_EMAIL || 'info@nashivaisafaris.com').email ||
+      'info@nashivaisafaris.com'
     const rawToEmails = rawTo.map((v) => splitDisplayAddress(v).email).filter(Boolean)
     const rawCcEmails = fetched?.cc || []
-    const toWithoutRelay = inboundAddr ? rawToEmails.filter((a) => a !== inboundAddr) : rawToEmails
-    const toEmails = toWithoutRelay.length > 0 ? toWithoutRelay : rawToEmails
-    const ccWithoutRelay = inboundAddr ? rawCcEmails.filter((a) => a !== inboundAddr) : rawCcEmails
+    const toWithoutRelay = inboundAddr
+      ? rawToEmails.filter((a) => a !== inboundAddr && !/\.resend\.app$/i.test(a))
+      : rawToEmails.filter((a) => !/\.resend\.app$/i.test(a))
+    const toEmails = toWithoutRelay.length > 0 ? toWithoutRelay : [ownDisplayEmail]
+    const ccWithoutRelay = inboundAddr
+      ? rawCcEmails.filter((a) => a !== inboundAddr && !/\.resend\.app$/i.test(a))
+      : rawCcEmails.filter((a) => !/\.resend\.app$/i.test(a))
     const ccEmails = ccWithoutRelay
 
     const externalRecipients = toEmails.filter(

@@ -11,19 +11,31 @@ import type { ComposeMailDraft, MailConfigStatus, MailFolderCounts } from '@/lib
 import { CustomSelect, type SelectOption } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 
-export const SAFARI_MAIL_TEMPLATES: { id: string; label: string; subject?: string; body: string }[] = [
+export const SAFARI_MAIL_TEMPLATES: { id: string; label: string; subject: string; body: string }[] = [
   {
     id: 'quote_followup',
     label: 'Safari quote follow-up',
+    subject: 'Following up on your Nashivai Safaris quote',
     body:
       'Asante for reaching out to Nashivai Safaris.\n\n' +
-      'We have reviewed your preferred dates and route ideas and put together an initial private safari outline. ' +
+      'We have reviewed your preferred dates and route ideas and prepared an initial private safari outline. ' +
       'Please let us know your preferred accommodation tier (mid-range lodge, luxury tented camp, or private camping) and we will refine exact camp availability and rates.\n\n' +
+      'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
+  },
+  {
+    id: 'itinerary_ready',
+    label: 'Custom itinerary ready',
+    subject: 'Your custom Nashivai Safaris itinerary is ready',
+    body:
+      'Hello,\n\n' +
+      'Thank you for your patience. Your bespoke safari itinerary is now ready for review, including day-by-day drives, lodge pairings, park fees, and private 4x4 guiding.\n\n' +
+      'Please take a look and let us know any pacing or lodge adjustments you would like us to make. Once you are happy with the plan, we will place provisional holds on the camps for you.\n\n' +
       'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
   },
   {
     id: 'availability_check',
     label: 'Checking lodge availability',
+    subject: 'Checking camp availability for your safari dates',
     body:
       'Asante for your note.\n\n' +
       'We are checking live availability directly with our partner camps and lodges for your dates and will come back to you with confirmed options within 24 hours.\n\n' +
@@ -32,14 +44,74 @@ export const SAFARI_MAIL_TEMPLATES: { id: string; label: string; subject?: strin
   {
     id: 'call_invite',
     label: 'Schedule planning call',
+    subject: 'Let us schedule your Nashivai Safaris planning call',
     body:
       'Asante for sharing your travel plans.\n\n' +
       'Would a quick 20-minute video or WhatsApp call work well to walk through the route, parks, and seasonal highlights together? Share two times that suit your timezone and we will send an invite.\n\n' +
       'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
   },
+  {
+    id: 'booking_confirmation',
+    label: 'Booking confirmation & deposit',
+    subject: 'Booking confirmation and deposit details',
+    body:
+      'Congratulations, your Nashivai Safaris journey is provisionally reserved.\n\n' +
+      'To secure all lodges, park permits, and internal flights:\n' +
+      '- Deposit due: 30% within 7 days of confirmation\n' +
+      '- Final balance: due 45 days before arrival\n' +
+      '- Please share passport full names and any dietary preferences\n\n' +
+      'Reply to this email with your preferred payment option (bank transfer or card link) and we will send the invoice right away.\n\n' +
+      'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
+  },
+  {
+    id: 'pre_departure',
+    label: 'Pre-departure packing & visa',
+    subject: 'Pre-departure guide for your upcoming safari',
+    body:
+      'Your safari is coming up soon and our team in Arusha is excited to welcome you.\n\n' +
+      'A few helpful reminders before you fly:\n' +
+      '- Travel with soft-sided duffel bags (15 kg limit for bush flights)\n' +
+      '- Pack neutral layers, a warm fleece for early crater drives, sun protection, and binoculars\n' +
+      '- Confirm your e-Visa and travel insurance are saved offline\n' +
+      '- Share your final flight arrival number and landing time when ready\n\n' +
+      'Let us know if you have any last-minute questions.\n\n' +
+      'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
+  },
+  {
+    id: 'arrival_pickup',
+    label: 'Airport pickup & welcome',
+    subject: 'Welcome details and airport transfer',
+    body:
+      'Karibu Tanzania! We look forward to welcoming you on arrival.\n\n' +
+      'Your Nashivai Safaris guide will be waiting directly outside the arrivals hall holding a signboard with your name and our lion emblem. ' +
+      'From there, we will handle your luggage, transfer you comfortably to your hotel in Arusha, and give you a relaxed briefing ahead of your first morning.\n\n' +
+      'If your flight schedule shifts in any way, simply reply here or message us on WhatsApp and we will adjust automatically.\n\n' +
+      'Safe travels,\nNashivai Safaris Team\nArusha, Tanzania',
+  },
+  {
+    id: 'post_safari_review',
+    label: 'Post-safari thank you & review',
+    subject: 'Asante for travelling with Nashivai Safaris',
+    body:
+      'Asante sana for choosing Nashivai Safaris for your time in the wild.\n\n' +
+      'We hope you are settling back home with wonderful memories of the landscapes, wildlife, and guiding crew. ' +
+      'If you have two minutes, we would be grateful to hear how everything went, and feel free to share a short review so future travellers can plan with confidence.\n\n' +
+      'Whenever you are ready for your next East or Southern Africa journey, we are right here in Arusha.\n\n' +
+      'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
+  },
+  {
+    id: 'partner_inquiry',
+    label: 'Partnership / agency reply',
+    subject: 'Thank you for connecting with Nashivai Safaris',
+    body:
+      'Hello,\n\n' +
+      'Thank you for reaching out to Nashivai Safaris in Arusha. We appreciate you thinking of us and have shared your message with our partnerships desk.\n\n' +
+      'If you have a concise overview, brochure, or proposed collaboration details, feel free to send them along in this thread and our team will follow up if there is a strong fit.\n\n' +
+      'Warm regards,\nNashivai Safaris Team\nArusha, Tanzania',
+  },
 ]
 
-const TEMPLATE_OPTIONS: SelectOption[] = SAFARI_MAIL_TEMPLATES.map((t) => ({
+export const SAFARI_MAIL_TEMPLATE_OPTIONS: SelectOption[] = SAFARI_MAIL_TEMPLATES.map((t) => ({
   value: t.id,
   label: t.label,
 }))
@@ -70,6 +142,7 @@ export function StudioMailCompose({
 }: StudioMailComposeProps) {
   const { toast } = useToast()
   const fileRef = useRef<HTMLInputElement | null>(null)
+  const lastAutoSubjectRef = useRef<string>('')
   const [minimized, setMinimized] = useState(false)
   const [showCcBcc, setShowCcBcc] = useState(Boolean(draft.cc || draft.bcc))
   const [to, setTo] = useState(draft.to || '')
@@ -86,8 +159,14 @@ export function StudioMailCompose({
     setTemplateId(id)
     const tpl = SAFARI_MAIL_TEMPLATES.find((t) => t.id === id)
     if (!tpl) return
-    setBodyText((prev) => (prev.trim() ? `${prev.trim()}\n\n${tpl.body}` : tpl.body))
-    if (!subject.trim() && tpl.subject) setSubject(tpl.subject)
+    setBodyText(tpl.body)
+    if (
+      tpl.subject &&
+      (!subject.trim() || subject.trim() === lastAutoSubjectRef.current)
+    ) {
+      setSubject(tpl.subject)
+      lastAutoSubjectRef.current = tpl.subject
+    }
   }
 
   const handleFiles = async (files: FileList | null) => {
@@ -372,13 +451,13 @@ export function StudioMailCompose({
               </button>
             </div>
 
-            <div className="w-[170px]">
+            <div className="w-[215px]">
               <CustomSelect
                 size="sm"
                 ariaLabel="Insert reply template"
-                placeholder="Insert template..."
+                placeholder="Choose template..."
                 value={templateId}
-                options={TEMPLATE_OPTIONS}
+                options={SAFARI_MAIL_TEMPLATE_OPTIONS}
                 onChange={handleApplyTemplate}
               />
             </div>

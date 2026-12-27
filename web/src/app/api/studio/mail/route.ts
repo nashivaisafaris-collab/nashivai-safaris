@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { renderBrandedEmailHtml } from '@/lib/mail/emailTemplate'
 import { appendSentToImap } from '@/lib/mail/imap'
 import { getMailConfigStatus, sendMailViaResend } from '@/lib/mail/resend'
 import {
@@ -15,7 +16,6 @@ import {
   buildRfc822Message,
   MAX_ATTACHMENT_BYTES,
   parseAddressList,
-  textToBasicHtml,
 } from '@/lib/mail/utils'
 import { requireStudioApiAuth } from '@/lib/studioAuth'
 
@@ -134,7 +134,11 @@ export async function POST(req: Request) {
           bccEmails,
           subject: subject || '(No subject)',
           bodyText,
-          bodyHtml: textToBasicHtml(bodyText),
+          bodyHtml: renderBrandedEmailHtml({
+            bodyText,
+            subject: subject || '(No subject)',
+            enquiryRef,
+          }),
           isRead: true,
           enquiryRef,
           receivedAt: new Date(),
@@ -178,7 +182,11 @@ export async function POST(req: Request) {
     }
 
     const finalSubject = subject || '(No subject)'
-    const bodyHtml = textToBasicHtml(bodyText)
+    const bodyHtml = renderBrandedEmailHtml({
+      bodyText,
+      subject: finalSubject,
+      enquiryRef,
+    })
 
     const sent = await sendMailViaResend({
       to: toEmails,

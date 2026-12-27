@@ -6,6 +6,7 @@ import {
   ArrowSquareOut,
   Bell,
   CaretRight,
+  ChartLineUp,
   Checks,
   Compass,
   EnvelopeSimple,
@@ -38,6 +39,7 @@ import type {
   StudioPayload,
   Trip,
 } from '@/lib/types'
+import { StudioAnalytics } from './studio/StudioAnalytics'
 import { StudioAtlasEditor } from './studio/StudioAtlasEditor'
 import { StudioEnquiries } from './studio/StudioEnquiries'
 import { StudioHomepage } from './studio/StudioHomepage'
@@ -58,6 +60,11 @@ const SECTION_META: Record<
   dashboard: {
     title: 'Overview',
     subtitle: 'Enquiries, packages, homepage videos, and live safari metrics.',
+    group: 'Operations',
+  },
+  analytics: {
+    title: 'Analytics',
+    subtitle: 'Live storefront visitors, top safaris, countries, and conversion funnel from PostHog.',
     group: 'Operations',
   },
   mail: {
@@ -110,6 +117,7 @@ const NAV_GROUPS: {
     label: 'Operations',
     items: [
       { id: 'dashboard', title: 'Overview', icon: SquaresFour },
+      { id: 'analytics', title: 'Analytics', icon: ChartLineUp },
       { id: 'mail', title: 'Mail', icon: EnvelopeSimple },
       { id: 'inbox', title: 'Enquiries', icon: Tray },
     ],
@@ -966,6 +974,14 @@ export function StudioCockpit({
 
           {section === 'dashboard' && (
             <StudioOverview data={data} onNavigate={navigateSection} onOpenInbox={openInbox} />
+          )}
+
+          {section === 'analytics' && (
+            <StudioAnalytics
+              data={data}
+              onInspectPackage={inspectPackage}
+              onOpenInbox={() => openInbox()}
+            />
           )}
 
           {section === 'mail' && (

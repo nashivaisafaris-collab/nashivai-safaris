@@ -27,11 +27,16 @@ import type {
   MailThreadSummary,
   MailViewFolder,
 } from '@/lib/mail/types'
+import { CustomSelect } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
-import { SAFARI_MAIL_TEMPLATES } from './StudioMailCompose'
+import {
+  SAFARI_MAIL_TEMPLATE_OPTIONS,
+  SAFARI_MAIL_TEMPLATES,
+} from './StudioMailCompose'
 import {
   avatarToneClass,
   buildSafeEmailSrcDoc,
+  formatDisplayRecipients,
   MAIL_FOLDERS,
   senderInitials,
   sourceLabel,
@@ -82,6 +87,7 @@ export function StudioMail({
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
   const [replyOpen, setReplyOpen] = useState(false)
   const [quickReply, setQuickReply] = useState('')
+  const [quickTemplateId, setQuickTemplateId] = useState('')
   const [sendingReply, setSendingReply] = useState(false)
   const [setupOpen, setSetupOpen] = useState(false)
   const replyInputRef = useRef<HTMLTextAreaElement | null>(null)
@@ -396,6 +402,7 @@ export function StudioMail({
       setMessages((prev) => [...prev, json.message!])
       setExpandedIds((prev) => new Set([...prev, json.message!.id]))
       setQuickReply('')
+      setQuickTemplateId('')
       setReplyOpen(false)
       if (json.counts) {
         setCounts(json.counts)
@@ -901,7 +908,7 @@ export function StudioMail({
                     <article
                       key={msg.id}
                       className={`overflow-hidden rounded-[5px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] ${
-                        expandCardToFill ? 'flex min-h-[360px] flex-1 flex-col' : 'shrink-0'
+                        expandCardToFill ? 'flex min-h-[280px] flex-1 flex-col lg:min-h-0' : 'shrink-0'
                       }`}
                     >
                       <button
@@ -940,8 +947,10 @@ export function StudioMail({
                               <p className="truncate text-[12px] text-[#635B52]">{msg.snippet}</p>
                             ) : (
                               <p className="truncate text-[11.5px] text-[#635B52]">
-                                To: {msg.toEmails.join(', ') || 'None'}
-                                {msg.ccEmails.length > 0 ? ` · Cc: ${msg.ccEmails.join(', ')}` : ''}
+                                To: {formatDisplayRecipients(msg.toEmails)}
+                                {msg.ccEmails.length > 0
+                                  ? ` · Cc: ${formatDisplayRecipients(msg.ccEmails, '')}`
+                                  : ''}
                               </p>
                             )}
                           </div>
@@ -954,22 +963,29 @@ export function StudioMail({
                       {isExpanded && (
                         <div
                           className={`border-t border-[rgba(43,41,38,0.08)] ${
-                            expandCardToFill ? 'flex min-h-0 flex-1 flex-col' : 'flex flex-col'
+                            expandCardToFill
+                              ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
+                              : 'flex flex-col'
                           }`}
                         >
                           {htmlMode && msg.bodyHtml ? (
                             <iframe
                               sandbox=""
+                              scrolling="yes"
                               title={`Email body ${msg.subject}`}
                               srcDoc={buildSafeEmailSrcDoc(msg.bodyHtml)}
                               className={
                                 expandCardToFill
-                                  ? 'min-h-[380px] w-full flex-1 border-0 bg-white'
-                                  : 'h-[420px] w-full border-0 bg-white'
+                                  ? 'h-full min-h-0 w-full flex-1 border-0 bg-white'
+                                  : 'h-[460px] w-full border-0 bg-white'
                               }
                             />
                           ) : (
-                            <div className={expandCardToFill ? 'flex-1 overflow-y-auto p-4' : 'p-4'}>
+                            <div
+                              className={
+                                expandCardToFill ? 'min-h-0 flex-1 overflow-y-auto p-4 pb-6' : 'p-4'
+                              }
+                            >
                               <pre className="whitespace-pre-wrap font-sans text-[13.5px] leading-relaxed text-[#262421]">
                                 {msg.bodyText || msg.snippet || '(Empty message)'}
                               </pre>
@@ -1056,27 +1072,27 @@ export function StudioMail({
                       <ArrowBendUpLeft size={14} className="shrink-0 text-[#8C4E31]" />
                       <span className="truncate">Replying to {replyTarget || 'sender'}</span>
                     </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {SAFARI_MAIL_TEMPLATES.map((tpl) => (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          onClick={() =>
-                            setQuickReply((prev) =>
-                              prev.trim() ? `${prev.trim()}\n\n${tpl.body}` : tpl.body,
-                            )
-                          }
-                          className="rounded-full border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] px-2 py-0.5 text-[11px] text-[#46403A] hover:border-[#B87352] hover:text-[#1F1D1A]"
-                        >
-                          {tpl.label}
-                        </button>
-                      ))}
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-[195px]">
+                        <CustomSelect
+                          size="sm"
+                          ariaLabel="Choose reply template"
+                          placeholder="Choose template..."
+                          value={quickTemplateId}
+                          options={SAFARI_MAIL_TEMPLATE_OPTIONS}
+                          onChange={(id) => {
+                            setQuickTemplateId(id)
+                            const tpl = SAFARI_MAIL_TEMPLATES.find((t) => t.id === id)
+                            if (tpl) setQuickReply(tpl.body)
+                          }}
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => setReplyOpen(false)}
                         aria-label="Collapse reply"
                         title="Collapse reply"
-                        className="flex h-6 w-6 items-center justify-center rounded-full text-[#635B52] hover:bg-[#EAE4DA] hover:text-[#1F1D1A]"
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-[#635B52] hover:bg-[#EAE4DA] hover:text-[#1F1D1A]"
                       >
                         <X size={13} />
                       </button>

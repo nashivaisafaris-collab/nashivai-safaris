@@ -1,9 +1,14 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { isPostgresConfigured } from '@/lib/db'
 import type { Enquiry } from '@/lib/types'
+import {
+  renderBrandedEmailHtml,
+  renderEnquiryAlertHtml,
+  renderGuestConfirmationHtml,
+} from './emailTemplate'
 import { upsertMailMessage } from './store'
 import type { MailAttachmentInput, MailConfigStatus } from './types'
-import { escapeHtml, MAX_ATTACHMENT_BYTES, parseAddressList, textToBasicHtml } from './utils'
+import { MAX_ATTACHMENT_BYTES, parseAddressList } from './utils'
 
 const RESEND_USER_AGENT = 'Nashivai-Safaris-Admin/1.0'
 
@@ -66,7 +71,12 @@ export async function sendMailViaResend(params: {
     to: params.to,
     subject: params.subject,
     text: params.bodyText,
-    html: params.bodyHtml || textToBasicHtml(params.bodyText),
+    html:
+      params.bodyHtml ||
+      renderBrandedEmailHtml({
+        bodyText: params.bodyText,
+        subject: params.subject,
+      }),
     headers,
   }
   if (params.cc && params.cc.length > 0) payload.cc = params.cc
@@ -272,15 +282,7 @@ export async function sendEnquiryNotificationEmails(enquiry: Enquiry): Promise<v
   if (notifyTo.length > 0) {
     const ownerSubject = `New ${kindLabel} (${enquiry.refCode}) from ${enquiry.name}`
     const ownerText = `${detailLines.join('\n')}\n\nOpen Admin to reply directly in Mail.`
-    const ownerHtml = `
-      <div style="font-family:Inter,Arial,sans-serif;max-width:580px;margin:0 auto;padding:24px;background:#FCFBF8;border:1px solid #E5DFD6;border-radius:6px;color:#262421;">
-        <p style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#B87352;margin:0 0 6px;">Nashivai Safaris · New ${escapeHtml(kindLabel)}</p>
-        <h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 16px;font-size:24px;color:#1F1D1A;">${escapeHtml(enquiry.name)}</h2>
-        <div style="background:#F4F1EC;padding:14px 16px;border-radius:4px;font-size:13.5px;line-height:1.65;">
-          ${detailLines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}
-        </div>
-        <p style="margin:18px 0 0;font-size:12.5px;color:#635B52;">Reply directly from this email or inside Nashivai Admin Mail.</p>
-      </div>`
+    const ownerHtml = renderEnquiryAlertHtml(enquiry)
 
     try {
       const sentOwner = await sendMailViaResend({
@@ -327,17 +329,7 @@ export async function sendEnquiryNotificationEmails(enquiry: Enquiry): Promise<v
     ]
       .filter((line) => line !== undefined)
       .join('\n')
-    const guestHtml = `
-      <div style="font-family:Inter,Arial,sans-serif;max-width:580px;margin:0 auto;padding:28px 24px;background:#FCFBF8;border:1px solid #E5DFD6;border-radius:6px;color:#262421;">
-        <p style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#B87352;margin:0 0 8px;">Nashivai Safaris · Arusha, Tanzania</p>
-        <h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 14px;font-size:26px;color:#1F1D1A;">Asante, ${escapeHtml(firstName)}.</h2>
-        <p style="font-size:14px;line-height:1.65;color:#46403A;margin:0 0 16px;">
-          We have received your ${escapeHtml(kindLabel.toLowerCase())} under reference <strong style="color:#8C4E31;">${escapeHtml(enquiry.refCode)}</strong>. One of our safari specialists in Arusha will reply personally within 24 hours.
-        </p>
-        <div style="border-top:1px solid #E5DFD6;padding-top:14px;font-size:12.5px;color:#635B52;">
-          Reply directly to this email if you would like to add dates, travellers, or special requests.
-        </div>
-      </div>`
+    const guestHtml = renderGuestConfirmationHtml(enquiry)
 
     try {
       const sentGuest = await sendMailViaResend({

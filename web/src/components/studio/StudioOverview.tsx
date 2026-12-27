@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
+  ChartLineUp,
   Compass,
   FilmStrip,
   Globe,
@@ -11,6 +13,7 @@ import {
   Star,
   Tray,
 } from '@phosphor-icons/react'
+import type { AnalyticsResponse } from '@/app/api/studio/analytics/route'
 import { formatDateShort } from '@/lib/format'
 import type { StudioPayload } from '@/lib/types'
 import { collectUniquePhotos } from './StudioMedia'
@@ -18,6 +21,7 @@ import type { WebsiteTabId } from './StudioWebsiteContent'
 
 export type StudioSectionId =
   | 'dashboard'
+  | 'analytics'
   | 'mail'
   | 'inbox'
   | 'homepage'
@@ -34,6 +38,21 @@ interface StudioOverviewProps {
 }
 
 export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverviewProps) {
+  const [traffic, setTraffic] = useState<AnalyticsResponse | null>(null)
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/studio/analytics?days=30', { cache: 'no-store' })
+      .then((res) => (res.ok ? (res.json() as Promise<AnalyticsResponse>) : null))
+      .then((json) => {
+        if (active && json) setTraffic(json)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   const publishedCount = data.allTrips.filter((t) => t.status === 'published').length
   const hiddenCount = data.allTrips.length - publishedCount
   const unreadEnquiries = data.enquiries.filter((e) => !e.isRead).length
@@ -143,6 +162,34 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
       </div>
 
       {/* Main Split */}
+      <div className="rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[5px] bg-[#B87352]/12 text-[#8C4E31]">
+              <ChartLineUp size={17} />
+            </span>
+            <div>
+              <div className="text-[13.5px] font-semibold text-[#1F1D1A]">
+                Live Website Traffic (30d)
+              </div>
+              <div className="text-[12px] text-[#635B52]">
+                {traffic?.configured && traffic.kpis
+                  ? `${traffic.kpis.visitors.toLocaleString()} visitors · ${traffic.kpis.pageviews.toLocaleString()} pageviews · ${traffic.kpis.safariViews.toLocaleString()} safari views${traffic.topCountries?.[0] ? ` · Top: ${traffic.topCountries[0].country}` : ''}`
+                  : 'PostHog tracking is active on storefront. Connect read key to stream charts here.'}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('analytics')}
+            className="tactile inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1.5 text-[12.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
+          >
+            <span>Open Analytics</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="min-w-0 rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-6 lg:col-span-7">
           <div className="flex items-baseline justify-between gap-2 border-b border-[rgba(43,41,38,0.1)] pb-3.5">

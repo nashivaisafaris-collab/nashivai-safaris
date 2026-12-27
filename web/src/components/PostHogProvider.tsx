@@ -34,6 +34,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       capture_pageview: false,
       capture_pageleave: true,
       autocapture: true,
+      enable_heatmaps: true,
+      capture_dead_clicks: true,
+      capture_performance: true,
+      capture_exceptions: true,
     })
   }, [])
 

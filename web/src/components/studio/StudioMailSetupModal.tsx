@@ -70,16 +70,35 @@ export function avatarToneClass(seed: string): string {
   return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length]
 }
 
+export function formatDisplayRecipients(
+  emails: string[],
+  fallbackEmail = 'info@nashivaisafaris.com',
+): string {
+  const mapped = emails
+    .map((e) => e.trim())
+    .filter(Boolean)
+    .map((e) => (/\.resend\.app$/i.test(e) ? fallbackEmail : e))
+  const unique = Array.from(new Set(mapped))
+  return unique.length > 0 ? unique.join(', ') : fallbackEmail
+}
+
 export function buildSafeEmailSrcDoc(html: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-html, body {
+html {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+}
+body {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.62;
   color: #262421;
   background: #ffffff;
   margin: 0;
-  padding: 10px 12px;
+  padding: 14px 16px 28px;
   max-width: 100%;
   overflow-x: hidden;
   word-break: break-word;
