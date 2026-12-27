@@ -9,10 +9,17 @@ const storefrontOrigin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://nashivais
 )
 const adminOrigin = `https://${adminHostName}`
 const adminHost = { type: 'host' as const, value: adminHostName }
+const rawPosthogHost = (process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com').replace(
+  /\/$/,
+  '',
+)
+const posthogAssetsHost = rawPosthogHost.includes('eu.')
+  ? 'https://eu-assets.i.posthog.com'
+  : 'https://us-assets.i.posthog.com'
 
 const nextConfig: NextConfig = {
   ...(isStandalone ? { output: 'standalone' } : {}),
-  serverExternalPackages: ['pg', 'sharp'],
+  serverExternalPackages: ['pg', 'sharp', 'imapflow', 'mailparser'],
   compress: true,
   poweredByHeader: false,
   images: { unoptimized: true },
@@ -47,12 +54,17 @@ const nextConfig: NextConfig = {
     ]
   },
   async rewrites() {
-    if (!enableSubdomain) return { beforeFiles: [] }
+    const posthogRewrites = [
+      { source: '/ingest/static/:path*', destination: `${posthogAssetsHost}/static/:path*` },
+      { source: '/ingest/:path*', destination: `${rawPosthogHost}/:path*` },
+    ]
+    if (!enableSubdomain) return { beforeFiles: posthogRewrites }
     return {
       beforeFiles: [
+        ...posthogRewrites,
         { source: '/', has: [adminHost], destination: '/admin' },
         {
-          source: '/:section(dashboard|inbox|homepage|packages|parks|hubs|media|website)',
+          source: '/:section(dashboard|mail|inbox|homepage|packages|parks|hubs|media|website)',
           has: [adminHost],
           destination: '/admin',
         },

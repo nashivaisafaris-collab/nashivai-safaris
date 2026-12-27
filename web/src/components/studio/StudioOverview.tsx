@@ -18,6 +18,7 @@ import type { WebsiteTabId } from './StudioWebsiteContent'
 
 export type StudioSectionId =
   | 'dashboard'
+  | 'mail'
   | 'inbox'
   | 'homepage'
   | 'packages'

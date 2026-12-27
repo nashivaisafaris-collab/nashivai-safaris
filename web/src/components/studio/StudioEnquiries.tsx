@@ -23,6 +23,7 @@ import {
 } from '@phosphor-icons/react'
 import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
 import { formatDateShort } from '@/lib/format'
+import type { ComposeMailDraft } from '@/lib/mail/types'
 import { printEnquiryBriefPdf } from '@/lib/printPdf'
 import type {
   ContactInfo,
@@ -58,6 +59,7 @@ interface StudioEnquiriesProps {
   onDeleted: (id: string) => void
   onNewsletterUpdated?: (list: NewsletterSignup[]) => void
   onNewsletterDeleted?: (email: string) => void
+  onReplyInMail?: (draft: ComposeMailDraft) => void
 }
 
 const STATUS_FILTERS: { id: 'all' | EnquiryStatus; label: string }[] = [
@@ -116,6 +118,7 @@ export function StudioEnquiries({
   onDeleted,
   onNewsletterUpdated,
   onNewsletterDeleted,
+  onReplyInMail,
 }: StudioEnquiriesProps) {
   const { toast } = useToast()
   const [subTab, setSubTab] = useState<'enquiries' | 'newsletter'>(initialTab)
@@ -610,13 +613,32 @@ export function StudioEnquiries({
                       {/* Quick Specialist Action Bar */}
                       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[rgba(43,41,38,0.08)] pt-4">
                         {contact.isEmail && (
-                          <a
-                            href={`mailto:${encodeURIComponent(contact.clean)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`}
-                            className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#9F5F41]"
-                          >
-                            <EnvelopeSimple size={14} />
-                            <span>Reply by email</span>
-                          </a>
+                          <>
+                            {onReplyInMail ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onReplyInMail({
+                                    to: contact.clean,
+                                    subject: mailSubject,
+                                    bodyText: mailBody,
+                                    enquiryRef: selected.refCode,
+                                  })
+                                }
+                                className="tactile inline-flex items-center gap-1.5 rounded-[4px] bg-[#B87352] px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#9F5F41]"
+                              >
+                                <EnvelopeSimple size={14} />
+                                <span>Reply in Mail</span>
+                              </button>
+                            ) : null}
+                            <a
+                              href={`mailto:${encodeURIComponent(contact.clean)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`}
+                              className="tactile inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-3 py-2 text-[12.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
+                            >
+                              <EnvelopeSimple size={14} />
+                              <span>{onReplyInMail ? 'Email app' : 'Reply by email'}</span>
+                            </a>
+                          </>
                         )}
                         {contact.isPhone && (
                           <>

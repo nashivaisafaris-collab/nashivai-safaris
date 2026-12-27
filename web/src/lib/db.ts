@@ -57,13 +57,24 @@ export function getDatabaseStatus(connected = true): DatabaseStatus {
 
 export function getPgPool(): Pool {
   if (!globalThis.__nashivaiPgPool) {
-    const connectionString = getDatabaseUrl()
-    const target = detectDatabaseTarget(connectionString)
+    const rawConnectionString = getDatabaseUrl()
+    const target = detectDatabaseTarget(rawConnectionString)
     const wantsSsl =
       target === 'supabase' ||
       target === 'remote' ||
-      /sslmode=(require|verify-ca|verify-full)/i.test(connectionString) ||
+      /sslmode=(require|verify-ca|verify-full)/i.test(rawConnectionString) ||
       process.env.PGSSLMODE === 'require'
+
+    let connectionString = rawConnectionString
+    if (wantsSsl) {
+      try {
+        const parsed = new URL(rawConnectionString)
+        parsed.searchParams.delete('sslmode')
+        connectionString = parsed.toString()
+      } catch {
+        // Leave original URI untouched if URL parsing fails
+      }
+    }
 
     globalThis.__nashivaiPgPool = new Pool({
       connectionString,

@@ -42,10 +42,13 @@ import { StudioAtlasEditor } from './studio/StudioAtlasEditor'
 import { StudioEnquiries } from './studio/StudioEnquiries'
 import { StudioHomepage } from './studio/StudioHomepage'
 import { StudioHubs } from './studio/StudioHubs'
+import { StudioMail } from './studio/StudioMail'
+import { StudioMailCompose } from './studio/StudioMailCompose'
 import { buildPhotoChoices, collectUniquePhotos, StudioMedia } from './studio/StudioMedia'
 import { StudioOverview, type StudioSectionId } from './studio/StudioOverview'
 import { StudioPackages } from './studio/StudioPackages'
 import { StudioWebsiteContent, type WebsiteTabId } from './studio/StudioWebsiteContent'
+import type { ComposeMailDraft, MailConfigStatus, MailFolderCounts } from '@/lib/mail/types'
 import { useToast } from './ToastProvider'
 
 const SECTION_META: Record<
@@ -55,6 +58,11 @@ const SECTION_META: Record<
   dashboard: {
     title: 'Overview',
     subtitle: 'Enquiries, packages, homepage videos, and live safari metrics.',
+    group: 'Operations',
+  },
+  mail: {
+    title: 'Mail',
+    subtitle: 'Gmail-style inbox, replies, and Yatosha IMAP sync powered by Resend.',
     group: 'Operations',
   },
   inbox: {
@@ -102,6 +110,7 @@ const NAV_GROUPS: {
     label: 'Operations',
     items: [
       { id: 'dashboard', title: 'Overview', icon: SquaresFour },
+      { id: 'mail', title: 'Mail', icon: EnvelopeSimple },
       { id: 'inbox', title: 'Enquiries', icon: Tray },
     ],
   },
@@ -149,8 +158,35 @@ export function StudioCockpit({
   const [pendingInboxTab, setPendingInboxTab] = useState<'enquiries' | 'newsletter'>('enquiries')
   const [pendingPackageCode, setPendingPackageCode] = useState<string | null>(null)
   const [websiteTab, setWebsiteTab] = useState<WebsiteTabId>('contact')
+  const [mailCounts, setMailCounts] = useState<MailFolderCounts | null>(null)
+  const [mailConfig, setMailConfig] = useState<MailConfigStatus | null>(null)
+  const [mailReloadSignal, setMailReloadSignal] = useState(0)
+  const [composeDraft, setComposeDraft] = useState<ComposeMailDraft | null>(null)
 
   const notifRef = useRef<HTMLDivElement | null>(null)
+
+  const fetchMailCounts = useCallback(async () => {
+    try {
+      const res = await fetch('/api/studio/mail?countsOnly=1', { cache: 'no-store' })
+      if (!res.ok) return
+      const json = (await res.json()) as {
+        counts: MailFolderCounts
+        config: MailConfigStatus
+      }
+      if (json.counts) setMailCounts(json.counts)
+      if (json.config) setMailConfig(json.config)
+    } catch {
+      // Non-blocking badge poll
+    }
+  }, [])
+
+  useEffect(() => {
+    void fetchMailCounts()
+    const timer = window.setInterval(() => {
+      void fetchMailCounts()
+    }, 60_000)
+    return () => window.clearInterval(timer)
+  }, [fetchMailCounts])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -181,6 +217,8 @@ export function StudioCockpit({
       if (!res.ok) throw new Error('Refresh failed')
       const fresh = (await res.json()) as StudioPayload
       setData(fresh)
+      void fetchMailCounts()
+      setMailReloadSignal((n) => n + 1)
       toast({ title: 'Admin synced with live store', tone: 'info' })
     } catch {
       toast({ title: 'Could not refresh admin data', tone: 'error' })
@@ -197,7 +235,8 @@ export function StudioCockpit({
     () => data.newsletter.filter((n) => !n.isRead),
     [data.newsletter],
   )
-  const unreadCount = unreadEnquiries.length + unreadNewsletter.length
+  const unreadMailCount = mailCounts?.inboxUnread ?? 0
+  const unreadCount = unreadEnquiries.length + unreadNewsletter.length + unreadMailCount
   const totalInboxCount = data.enquiries.length + data.newsletter.length
   const uniquePhotoCount = useMemo(() => collectUniquePhotos(data).length, [data])
   const photoChoices = useMemo(() => buildPhotoChoices(data), [data])
@@ -251,6 +290,28 @@ export function StudioCockpit({
       setSection('inbox')
       setNotifOpen(false)
       setMobileNavOpen(false)
+    },
+    [],
+  )
+
+  const openEnquiryByRef = useCallback(
+    (refCode: string) => {
+      const found = data.enquiries.find(
+        (e) => e.refCode.toUpperCase() === refCode.trim().toUpperCase(),
+      )
+      if (found) {
+        openInbox(found.id, 'enquiries')
+      } else {
+        openInbox()
+      }
+    },
+    [data.enquiries, openInbox],
+  )
+
+  const handleMailCountsChange = useCallback(
+    (nextCounts: MailFolderCounts, nextConfig: MailConfigStatus | null) => {
+      setMailCounts(nextCounts)
+      if (nextConfig) setMailConfig(nextConfig)
     },
     [],
   )
@@ -476,8 +537,15 @@ export function StudioCockpit({
     setData((prev) => ({ ...prev, contact }))
 
   function badgeFor(id: StudioSectionId): { label: string; highlight: boolean } | null {
+    if (id === 'mail') {
+      if (unreadMailCount > 0) return { label: `${unreadMailCount} new`, highlight: true }
+      if (mailCounts && mailCounts.inbox > 0) return { label: String(mailCounts.inbox), highlight: false }
+      return null
+    }
     if (id === 'inbox') {
-      if (unreadCount > 0) return { label: `${unreadCount} new`, highlight: true }
+      if (unreadEnquiries.length + unreadNewsletter.length > 0) {
+        return { label: `${unreadEnquiries.length + unreadNewsletter.length} new`, highlight: true }
+      }
       if (totalInboxCount > 0) return { label: String(totalInboxCount), highlight: false }
       return null
     }
@@ -552,7 +620,10 @@ export function StudioCockpit({
                 const Icon = item.icon
                 const active = section === item.id
                 const badge = badgeFor(item.id)
-                const showCollapsedDot = collapsed && item.id === 'inbox' && unreadCount > 0
+                const showCollapsedDot =
+                  collapsed &&
+                  ((item.id === 'inbox' && unreadEnquiries.length + unreadNewsletter.length > 0) ||
+                    (item.id === 'mail' && unreadMailCount > 0))
 
                 return (
                   <li key={item.id}>
@@ -828,13 +899,23 @@ export function StudioCockpit({
                   </div>
                 )}
 
-                <div className="border-t border-[rgba(43,41,38,0.1)] p-1.5">
+                <div className="grid grid-cols-2 gap-1.5 border-t border-[rgba(43,41,38,0.1)] p-1.5">
                   <button
                     type="button"
                     onClick={() => openInbox()}
-                    className="tactile w-full rounded-[3px] py-1.5 text-center text-[12px] font-medium text-[#8C4E31] hover:bg-[#F4F1EC]"
+                    className="tactile rounded-[3px] py-1.5 text-center text-[12px] font-medium text-[#8C4E31] hover:bg-[#F4F1EC]"
                   >
-                    View all enquiries
+                    Enquiries
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigateSection('mail')
+                      setNotifOpen(false)
+                    }}
+                    className="tactile rounded-[3px] py-1.5 text-center text-[12px] font-medium text-[#262421] hover:bg-[#F4F1EC]"
+                  >
+                    Mail{unreadMailCount > 0 ? ` (${unreadMailCount})` : ''}
                   </button>
                 </div>
               </div>
@@ -882,6 +963,15 @@ export function StudioCockpit({
             <StudioOverview data={data} onNavigate={navigateSection} onOpenInbox={openInbox} />
           )}
 
+          {section === 'mail' && (
+            <StudioMail
+              onCompose={(draft) => setComposeDraft(draft)}
+              onCountsChange={handleMailCountsChange}
+              onOpenEnquiryByRef={openEnquiryByRef}
+              reloadSignal={mailReloadSignal}
+            />
+          )}
+
           {section === 'inbox' && (
             <StudioEnquiries
               enquiries={data.enquiries}
@@ -897,6 +987,7 @@ export function StudioCockpit({
               onDeleted={handleEnquiryDeleted}
               onNewsletterUpdated={handleNewsletterUpdated}
               onNewsletterDeleted={handleNewsletterDeleted}
+              onReplyInMail={(draft) => setComposeDraft(draft)}
             />
           )}
 
@@ -988,6 +1079,23 @@ export function StudioCockpit({
           )}
         </main>
       </div>
+
+      {composeDraft && (
+        <StudioMailCompose
+          draft={composeDraft}
+          config={mailConfig}
+          onClose={() => setComposeDraft(null)}
+          onSent={(nextCounts) => {
+            if (nextCounts) setMailCounts(nextCounts)
+            else void fetchMailCounts()
+            setMailReloadSignal((n) => n + 1)
+          }}
+          onDraftSaved={() => {
+            void fetchMailCounts()
+            setMailReloadSignal((n) => n + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

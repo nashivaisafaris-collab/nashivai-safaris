@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { sendEnquiryNotificationEmails } from '@/lib/mail/resend'
 import { createEnquiry } from '@/lib/store'
 
 export async function POST(req: Request) {
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
       packageCode: typeof body?.packageCode === 'string' && body.packageCode.trim() ? body.packageCode.trim().toUpperCase() : null,
       preferences: body?.preferences && typeof body.preferences === 'object' ? body.preferences : {},
     })
+    await sendEnquiryNotificationEmails(created).catch(() => {})
     return NextResponse.json({ ok: true, id: created.id, refCode: created.refCode, enquiry: created }, { status: 201 })
   } catch {
     return NextResponse.json({ error: 'Could not submit enquiry. Please check your input.' }, { status: 400 })
