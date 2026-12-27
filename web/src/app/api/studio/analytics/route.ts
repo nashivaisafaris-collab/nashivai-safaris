@@ -5,11 +5,30 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const CACHE_TTL_MS = 5 * 60 * 1000
-const HEATMAP_URLS = [
-  'https://nashivaisafaris.com/',
-  'https://nashivaisafaris.com/safaris',
-  'https://nashivaisafaris.com/map',
-]
+const SAVED_HEATMAPS = [
+  { id: 'iDxXxroL', label: 'Homepage', path: '/', targetUrl: 'https://nashivaisafaris.com/' },
+  {
+    id: 'I8nJQzg5',
+    label: 'Safaris Catalogue',
+    path: '/safaris',
+    targetUrl: 'https://nashivaisafaris.com/safaris',
+  },
+  {
+    id: 'XxexCQ1l',
+    label: 'Interactive Safari Map',
+    path: '/map',
+    targetUrl: 'https://nashivaisafaris.com/map',
+  },
+] as const
+const HEATMAP_URLS = SAVED_HEATMAPS.map((h) => h.targetUrl)
+
+export interface SavedHeatmapLink {
+  id: string
+  label: string
+  path: string
+  targetUrl: string
+  posthogHref: string
+}
 
 export interface AnalyticsResponse {
   configured: boolean
@@ -20,6 +39,7 @@ export interface AnalyticsResponse {
   cached?: boolean
   error?: string
   heatmapUrls?: string[]
+  savedHeatmaps?: SavedHeatmapLink[]
   kpis?: {
     visitors: number
     visitorsPrev: number
@@ -117,6 +137,10 @@ export async function GET(req: Request) {
   const days = rawDays === 7 ? 7 : rawDays === 90 ? 90 : 30
   const forceRefresh = url.searchParams.get('refresh') === '1'
   const { apiKey, projectId, uiHost, posthogUrl } = getPostHogConfig()
+  const savedHeatmaps: SavedHeatmapLink[] = SAVED_HEATMAPS.map((h) => ({
+    ...h,
+    posthogHref: `${posthogUrl}/heatmaps/${h.id}`,
+  }))
 
   if (!apiKey) {
     const payload: AnalyticsResponse = {
@@ -125,6 +149,7 @@ export async function GET(req: Request) {
       posthogUrl,
       days,
       heatmapUrls: HEATMAP_URLS,
+      savedHeatmaps,
       fetchedAt: new Date().toISOString(),
     }
     return NextResponse.json(payload, { headers: { 'Cache-Control': 'no-store' } })
@@ -296,6 +321,7 @@ export async function GET(req: Request) {
       posthogUrl,
       days,
       heatmapUrls: HEATMAP_URLS,
+      savedHeatmaps,
       fetchedAt: new Date().toISOString(),
       kpis: {
         visitors,
@@ -365,6 +391,7 @@ export async function GET(req: Request) {
         posthogUrl,
         days,
         heatmapUrls: HEATMAP_URLS,
+        savedHeatmaps,
         fetchedAt: new Date().toISOString(),
         error: err instanceof Error ? err.message : 'Failed to query PostHog analytics.',
       } satisfies AnalyticsResponse,

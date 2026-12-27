@@ -630,31 +630,51 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
                 <div className="text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#867E74]">
                   Tracked Heatmap Pages (3/3 Free Plan)
                 </div>
-                {(report.heatmapUrls || [
-                  'https://nashivaisafaris.com/',
-                  'https://nashivaisafaris.com/safaris',
-                  'https://nashivaisafaris.com/map',
-                ]).map((hmUrl) => {
-                  const shortPath = hmUrl.replace(/^https?:\/\/[^/]+/, '') || '/'
-                  return (
-                    <div
-                      key={hmUrl}
-                      className="flex items-center justify-between gap-2 rounded-[4px] border border-[rgba(43,41,38,0.09)] bg-[#F4F1EC]/55 px-3 py-1.5"
-                    >
+                {(report.savedHeatmaps || [
+                  {
+                    id: 'iDxXxroL',
+                    label: 'Homepage',
+                    path: '/',
+                    targetUrl: 'https://nashivaisafaris.com/',
+                    posthogHref: `${posthogUrl}/heatmaps/iDxXxroL`,
+                  },
+                  {
+                    id: 'I8nJQzg5',
+                    label: 'Safaris Catalogue',
+                    path: '/safaris',
+                    targetUrl: 'https://nashivaisafaris.com/safaris',
+                    posthogHref: `${posthogUrl}/heatmaps/I8nJQzg5`,
+                  },
+                  {
+                    id: 'XxexCQ1l',
+                    label: 'Interactive Safari Map',
+                    path: '/map',
+                    targetUrl: 'https://nashivaisafaris.com/map',
+                    posthogHref: `${posthogUrl}/heatmaps/XxexCQ1l`,
+                  },
+                ]).map((hm) => (
+                  <div
+                    key={hm.id}
+                    className="flex items-center justify-between gap-2 rounded-[4px] border border-[rgba(43,41,38,0.09)] bg-[#F4F1EC]/55 px-3 py-1.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
                       <span className="truncate font-mono text-[12px] text-[#262421]">
-                        {shortPath}
+                        {hm.path}
                       </span>
-                      <a
-                        href={`${posthogUrl}/heatmaps`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 text-[11.5px] font-medium text-[#8C4E31] hover:underline"
-                      >
-                        View heatmap
-                      </a>
+                      <span className="hidden truncate text-[11.5px] text-[#635B52] sm:inline">
+                        {hm.label}
+                      </span>
                     </div>
-                  )
-                })}
+                    <a
+                      href={hm.posthogHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 text-[11.5px] font-medium text-[#8C4E31] hover:underline"
+                    >
+                      View heatmap
+                    </a>
+                  </div>
+                ))}
               </div>
 
               <div className="mt-4 border-t border-[rgba(43,41,38,0.09)] pt-3">
