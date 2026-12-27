@@ -4,7 +4,7 @@ import { formatDaysLabel, formatUsd, getPeakWindowLabel } from '@/lib/format'
 import { SITE_NAME, SITE_URL } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export async function GET() {
   const { trips, countries, parks, experiences, stays, articles, faq, reviews, contact } =

@@ -16,7 +16,7 @@ import { buildPageMetadata, SITE_NAME } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 import { getJournalCoverSrc } from '@/lib/travelGuide'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
   title: `${SITE_NAME} · Private African Safaris from Arusha, Tanzania`,

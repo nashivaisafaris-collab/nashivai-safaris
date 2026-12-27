@@ -5,7 +5,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 import { GUIDE_PAGES, GUIDE_SLUGS } from '@/lib/travelGuide'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export async function GET() {
   const { trips, countries, parks, stays, experiences, articles, contact, homeContent } =

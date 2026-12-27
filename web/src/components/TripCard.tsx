@@ -39,7 +39,7 @@ export function TripCard({
       <article className="editorial-card group grid items-center gap-8 overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] p-5 sm:p-6 lg:grid-cols-12 lg:gap-10 lg:p-7">
         <div className="min-w-0 lg:col-span-7">
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] bg-[#EAE4DA]">
-            <Link href={`/safaris/${trip.id}`} className="block h-full w-full">
+            <Link prefetch={false} href={`/safaris/${trip.id}`} className="block h-full w-full">
               <img
                 src={assetPath(trip.pic)}
                 alt={trip.title}
@@ -69,7 +69,7 @@ export function TripCard({
             <span>{getStyleShort(trip.style)}</span>
           </div>
 
-          <Link href={`/safaris/${trip.id}`} className="mt-2.5 block">
+          <Link prefetch={false} href={`/safaris/${trip.id}`} className="mt-2.5 block">
             <h3 className="font-editorial text-[32px] font-light leading-[1.12] text-[#262421] transition-colors group-hover:text-[#B87352] sm:text-[38px]">
               {trip.title}
             </h3>
@@ -141,7 +141,7 @@ export function TripCard({
     return (
       <article className="editorial-card hover-hairline group flex h-full flex-col overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#EAE4DA]">
-          <Link href={`/safaris/${trip.id}`} className="block h-full w-full">
+          <Link prefetch={false} href={`/safaris/${trip.id}`} className="block h-full w-full">
             <img
               src={assetPath(trip.pic)}
               alt={trip.title}
@@ -195,7 +195,7 @@ export function TripCard({
           <div className="tabular-nums text-[12px] font-light text-[#867E74]">
             {formatDaysLabel(trip.days)} · {getStyleShort(trip.style)}
           </div>
-          <Link href={`/safaris/${trip.id}`} className="mt-1 block">
+          <Link prefetch={false} href={`/safaris/${trip.id}`} className="mt-1 block">
             <h3 className="font-editorial text-[22px] font-normal leading-[1.18] text-[#262421] transition-colors group-hover:text-[#B87352]">
               {trip.title}
             </h3>
@@ -245,7 +245,7 @@ export function TripCard({
   return (
     <article className="editorial-card hover-hairline group flex min-w-0 flex-col overflow-hidden rounded-[4px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE4DA]">
-        <Link href={`/safaris/${trip.id}`} className="block h-full w-full">
+        <Link prefetch={false} href={`/safaris/${trip.id}`} className="block h-full w-full">
           <img
             src={assetPath(trip.pic)}
             alt={trip.title}
@@ -300,7 +300,7 @@ export function TripCard({
       </div>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <Link href={`/safaris/${trip.id}`} className="block">
+        <Link prefetch={false} href={`/safaris/${trip.id}`} className="block">
           <h3 className="font-editorial text-[22px] font-normal leading-[1.18] text-[#262421] transition-colors group-hover:text-[#B87352]">
             {trip.title}
           </h3>

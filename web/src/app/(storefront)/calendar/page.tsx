@@ -17,7 +17,7 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 })
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function CalendarPage() {
   const { countries, parks, trips } = await getCatalogue()

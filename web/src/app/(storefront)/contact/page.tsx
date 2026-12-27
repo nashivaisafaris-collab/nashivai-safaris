@@ -5,7 +5,7 @@ import { ContactFormClient } from '@/components/ContactFormClient'
 import { buildPageMetadata } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Contact Nashivai Safaris · Arusha & USA Offices',

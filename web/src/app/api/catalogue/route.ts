@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getCatalogue } from '@/lib/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export async function GET() {
-  return NextResponse.json(await getCatalogue(), { headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json(await getCatalogue(), {
+    headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' },
+  })
 }

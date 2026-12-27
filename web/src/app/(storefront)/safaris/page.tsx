@@ -6,7 +6,7 @@ import { slimTripForListing } from '@/lib/catalogueSlim'
 import { buildPageMetadata, buildTripsCollectionJsonLd } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Private African Safari Itineraries',

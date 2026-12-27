@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { buildFaqJsonLd, buildPageMetadata } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Safari Field Journal, Planning Notes & Guest Voices',

@@ -15,6 +15,7 @@ import {
   buildSnippet,
   extractEnquiryRef,
   MAX_ATTACHMENT_BYTES,
+  normalizeMessageId,
   normalizeSubject,
 } from './utils'
 
@@ -70,6 +71,25 @@ CREATE TABLE IF NOT EXISTS mail_attachments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_mail_attachments_message ON mail_attachments (message_id);
+
+CREATE TABLE IF NOT EXISTS mail_deleted_ids (
+  message_id_header TEXT PRIMARY KEY,
+  deleted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS mail_sync_cursors (
+  imap_folder TEXT PRIMARY KEY,
+  last_uid INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+DO $$
+BEGIN
+  ALTER TABLE mail_deleted_ids ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE mail_sync_cursors ENABLE ROW LEVEL SECURITY;
+EXCEPTION WHEN OTHERS THEN
+  NULL;
+END $$;
 `
 
 export async function ensureMailTablesReady(): Promise<boolean> {
@@ -414,64 +434,105 @@ export async function upsertMailMessage(
       sizeBytes: att.content.length,
     }))
 
-    // Deduplicate cleanly by message_id_header so Resend Inbound & IMAP never create duplicates
+    // Deduplicate cleanly by normalized message_id_header so Resend Inbound & IMAP never create duplicates
+    // and never resurrect trashed or archived messages back into Inbox.
     let row: Record<string, unknown>
-    if (input.messageIdHeader) {
-      const { rows } = await client.query(
-        `INSERT INTO mail_messages (
-          id, thread_id, message_id_header, in_reply_to, references_ids,
-          folder, direction, source, from_name, from_email,
-          to_emails, cc_emails, bcc_emails, reply_to, subject,
-          snippet, body_text, body_html, attachments, is_read, is_starred,
-          enquiry_ref, imap_uid, imap_folder, resend_id, received_at
-        ) VALUES (
-          $1,$2,$3,$4,$5::jsonb,
-          $6,$7,$8,$9,$10,
-          $11::jsonb,$12::jsonb,$13::jsonb,$14,$15,
-          $16,$17,$18,$19::jsonb,$20,$21,
-          $22,$23,$24,$25,$26
-        )
-        ON CONFLICT (message_id_header) DO UPDATE SET
-          imap_uid = COALESCE(mail_messages.imap_uid, EXCLUDED.imap_uid),
-          imap_folder = COALESCE(mail_messages.imap_folder, EXCLUDED.imap_folder),
-          resend_id = COALESCE(mail_messages.resend_id, EXCLUDED.resend_id),
-          enquiry_ref = COALESCE(mail_messages.enquiry_ref, EXCLUDED.enquiry_ref),
-          is_read = CASE WHEN EXCLUDED.source = 'imap' THEN EXCLUDED.is_read ELSE mail_messages.is_read END,
-          is_starred = CASE WHEN EXCLUDED.source = 'imap' THEN (mail_messages.is_starred OR EXCLUDED.is_starred) ELSE mail_messages.is_starred END,
-          body_html = CASE WHEN LENGTH(mail_messages.body_html) = 0 THEN EXCLUDED.body_html ELSE mail_messages.body_html END,
-          body_text = CASE WHEN LENGTH(mail_messages.body_text) = 0 THEN EXCLUDED.body_text ELSE mail_messages.body_text END,
-          updated_at = NOW()
-        RETURNING *`,
-        [
-          id,
-          threadId,
-          input.messageIdHeader,
-          input.inReplyTo || null,
-          JSON.stringify(input.referencesIds || []),
-          input.folder,
-          input.direction,
-          input.source,
-          input.fromName || '',
-          input.fromEmail || '',
-          JSON.stringify(input.toEmails || []),
-          JSON.stringify(input.ccEmails || []),
-          JSON.stringify(input.bccEmails || []),
-          input.replyTo || null,
-          cleanSubject,
-          snippet,
-          input.bodyText || '',
-          input.bodyHtml || '',
-          JSON.stringify(metaList),
-          Boolean(input.isRead),
-          Boolean(input.isStarred),
-          enquiryRef || null,
-          input.imapUid ?? null,
-          input.imapFolder || null,
-          input.resendId || null,
-          receivedAt.toISOString(),
-        ],
+    const normalizedMsgId = normalizeMessageId(input.messageIdHeader)
+    const canonicalMsgIdHeader = normalizedMsgId ? `<${normalizedMsgId}>` : null
+
+    if (normalizedMsgId) {
+      const existing = await client.query<{ id: string }>(
+        `SELECT id FROM mail_messages
+         WHERE LOWER(TRIM(BOTH '<> ' FROM COALESCE(message_id_header, ''))) = $1
+         LIMIT 1`,
+        [normalizedMsgId],
       )
-      row = rows[0]
+
+      if (existing.rows[0]?.id) {
+        const { rows } = await client.query(
+          `UPDATE mail_messages SET
+             imap_uid = COALESCE(mail_messages.imap_uid, $2),
+             imap_folder = COALESCE(mail_messages.imap_folder, $3),
+             resend_id = COALESCE(mail_messages.resend_id, $4),
+             enquiry_ref = COALESCE(mail_messages.enquiry_ref, $5),
+             is_read = CASE WHEN $6 = 'imap' AND mail_messages.folder = 'inbox' THEN $7 ELSE mail_messages.is_read END,
+             is_starred = CASE WHEN $6 = 'imap' THEN (mail_messages.is_starred OR $8) ELSE mail_messages.is_starred END,
+             body_html = CASE WHEN LENGTH(mail_messages.body_html) = 0 THEN $9 ELSE mail_messages.body_html END,
+             body_text = CASE WHEN LENGTH(mail_messages.body_text) = 0 THEN $10 ELSE mail_messages.body_text END,
+             updated_at = NOW()
+           WHERE id = $1
+           RETURNING *`,
+          [
+            existing.rows[0].id,
+            input.imapUid ?? null,
+            input.imapFolder || null,
+            input.resendId || null,
+            enquiryRef || null,
+            input.source,
+            Boolean(input.isRead),
+            Boolean(input.isStarred),
+            input.bodyHtml || '',
+            input.bodyText || '',
+          ],
+        )
+        row = rows[0]
+      } else {
+        const { rows } = await client.query(
+          `INSERT INTO mail_messages (
+            id, thread_id, message_id_header, in_reply_to, references_ids,
+            folder, direction, source, from_name, from_email,
+            to_emails, cc_emails, bcc_emails, reply_to, subject,
+            snippet, body_text, body_html, attachments, is_read, is_starred,
+            enquiry_ref, imap_uid, imap_folder, resend_id, received_at
+          ) VALUES (
+            $1,$2,$3,$4,$5::jsonb,
+            $6,$7,$8,$9,$10,
+            $11::jsonb,$12::jsonb,$13::jsonb,$14,$15,
+            $16,$17,$18,$19::jsonb,$20,$21,
+            $22,$23,$24,$25,$26
+          )
+          ON CONFLICT (message_id_header) DO UPDATE SET
+            imap_uid = COALESCE(mail_messages.imap_uid, EXCLUDED.imap_uid),
+            imap_folder = COALESCE(mail_messages.imap_folder, EXCLUDED.imap_folder),
+            resend_id = COALESCE(mail_messages.resend_id, EXCLUDED.resend_id),
+            enquiry_ref = COALESCE(mail_messages.enquiry_ref, EXCLUDED.enquiry_ref),
+            is_read = CASE WHEN EXCLUDED.source = 'imap' AND mail_messages.folder = 'inbox' THEN EXCLUDED.is_read ELSE mail_messages.is_read END,
+            is_starred = CASE WHEN EXCLUDED.source = 'imap' THEN (mail_messages.is_starred OR EXCLUDED.is_starred) ELSE mail_messages.is_starred END,
+            body_html = CASE WHEN LENGTH(mail_messages.body_html) = 0 THEN EXCLUDED.body_html ELSE mail_messages.body_html END,
+            body_text = CASE WHEN LENGTH(mail_messages.body_text) = 0 THEN EXCLUDED.body_text ELSE mail_messages.body_text END,
+            updated_at = NOW()
+          RETURNING *`,
+          [
+            id,
+            threadId,
+            canonicalMsgIdHeader,
+            input.inReplyTo || null,
+            JSON.stringify(input.referencesIds || []),
+            input.folder,
+            input.direction,
+            input.source,
+            input.fromName || '',
+            input.fromEmail || '',
+            JSON.stringify(input.toEmails || []),
+            JSON.stringify(input.ccEmails || []),
+            JSON.stringify(input.bccEmails || []),
+            input.replyTo || null,
+            cleanSubject,
+            snippet,
+            input.bodyText || '',
+            input.bodyHtml || '',
+            JSON.stringify(metaList),
+            Boolean(input.isRead),
+            Boolean(input.isStarred),
+            enquiryRef || null,
+            input.imapUid ?? null,
+            input.imapFolder || null,
+            input.resendId || null,
+            receivedAt.toISOString(),
+          ],
+        )
+        row = rows[0]
+      }
     } else {
       const { rows } = await client.query(
         `INSERT INTO mail_messages (
@@ -609,51 +670,104 @@ export async function patchMailThread(
   return rows.map(mapMailRow)
 }
 
+export interface AffectedMailRef {
+  id: string
+  imapFolder: string | null
+  imapUid: number | null
+  messageIdHeader: string | null
+  folder: MailFolder
+}
+
 export async function deleteMailMessageOrThread(opts: {
   id?: string
   threadId?: string
-}): Promise<{ action: 'trashed' | 'deleted'; count: number }> {
+}): Promise<{ action: 'trashed' | 'deleted'; count: number; affectedMessages: AffectedMailRef[] }> {
   await ensureMailTablesReady()
   const pool = getPgPool()
 
   if (opts.threadId) {
-    const check = await pool.query<{ folder: string }>(
-      'SELECT folder FROM mail_messages WHERE thread_id = $1',
+    const check = await pool.query<{
+      id: string
+      folder: string
+      imap_folder: string | null
+      imap_uid: number | null
+      message_id_header: string | null
+    }>(
+      'SELECT id, folder, imap_folder, imap_uid, message_id_header FROM mail_messages WHERE thread_id = $1',
       [opts.threadId],
     )
-    if (check.rowCount === 0) return { action: 'deleted', count: 0 }
+    if (check.rowCount === 0) return { action: 'deleted', count: 0, affectedMessages: [] }
+    const affectedMessages: AffectedMailRef[] = check.rows.map((r) => ({
+      id: r.id,
+      imapFolder: r.imap_folder,
+      imapUid: r.imap_uid !== null && r.imap_uid !== undefined ? Number(r.imap_uid) : null,
+      messageIdHeader: r.message_id_header,
+      folder: r.folder as MailFolder,
+    }))
     const allInTrash = check.rows.every((r) => r.folder === 'trash')
     if (allInTrash) {
+      for (const r of check.rows) {
+        const norm = normalizeMessageId(r.message_id_header)
+        if (norm) {
+          await pool.query(
+            'INSERT INTO mail_deleted_ids (message_id_header) VALUES ($1) ON CONFLICT DO NOTHING',
+            [norm],
+          )
+        }
+      }
       const res = await pool.query('DELETE FROM mail_messages WHERE thread_id = $1', [
         opts.threadId,
       ])
-      return { action: 'deleted', count: res.rowCount || 0 }
+      return { action: 'deleted', count: res.rowCount || 0, affectedMessages }
     }
     const res = await pool.query(
       "UPDATE mail_messages SET folder = 'trash', updated_at = NOW() WHERE thread_id = $1",
       [opts.threadId],
     )
-    return { action: 'trashed', count: res.rowCount || 0 }
+    return { action: 'trashed', count: res.rowCount || 0, affectedMessages }
   }
 
   if (opts.id) {
-    const check = await pool.query<{ folder: string }>(
-      'SELECT folder FROM mail_messages WHERE id = $1 LIMIT 1',
+    const check = await pool.query<{
+      id: string
+      folder: string
+      imap_folder: string | null
+      imap_uid: number | null
+      message_id_header: string | null
+    }>(
+      'SELECT id, folder, imap_folder, imap_uid, message_id_header FROM mail_messages WHERE id = $1 LIMIT 1',
       [opts.id],
     )
-    if (!check.rows[0]) return { action: 'deleted', count: 0 }
-    if (check.rows[0].folder === 'trash' || check.rows[0].folder === 'drafts') {
+    const row = check.rows[0]
+    if (!row) return { action: 'deleted', count: 0, affectedMessages: [] }
+    const affectedMessages: AffectedMailRef[] = [
+      {
+        id: row.id,
+        imapFolder: row.imap_folder,
+        imapUid: row.imap_uid !== null && row.imap_uid !== undefined ? Number(row.imap_uid) : null,
+        messageIdHeader: row.message_id_header,
+        folder: row.folder as MailFolder,
+      },
+    ]
+    if (row.folder === 'trash' || row.folder === 'drafts') {
+      const norm = normalizeMessageId(row.message_id_header)
+      if (norm) {
+        await pool.query(
+          'INSERT INTO mail_deleted_ids (message_id_header) VALUES ($1) ON CONFLICT DO NOTHING',
+          [norm],
+        )
+      }
       const res = await pool.query('DELETE FROM mail_messages WHERE id = $1', [opts.id])
-      return { action: 'deleted', count: res.rowCount || 0 }
+      return { action: 'deleted', count: res.rowCount || 0, affectedMessages }
     }
     const res = await pool.query(
       "UPDATE mail_messages SET folder = 'trash', updated_at = NOW() WHERE id = $1",
       [opts.id],
     )
-    return { action: 'trashed', count: res.rowCount || 0 }
+    return { action: 'trashed', count: res.rowCount || 0, affectedMessages }
   }
 
-  return { action: 'deleted', count: 0 }
+  return { action: 'deleted', count: 0, affectedMessages: [] }
 }
 
 export async function markEnquiryRepliedByRef(refCode: string | null | undefined) {
@@ -693,12 +807,43 @@ export async function getMailAttachmentById(id: string): Promise<{
   }
 }
 
+export async function isMessageIdDeleted(messageIdHeader: string | null | undefined): Promise<boolean> {
+  const norm = normalizeMessageId(messageIdHeader)
+  if (!norm || !(await ensureMailTablesReady())) return false
+  const pool = getPgPool()
+  const { rows } = await pool.query(
+    'SELECT 1 FROM mail_deleted_ids WHERE message_id_header = $1 LIMIT 1',
+    [norm],
+  )
+  return Boolean(rows[0])
+}
+
+export async function recordImapSyncCursor(imapFolder: string, maxUid: number): Promise<void> {
+  if (!imapFolder || !Number.isFinite(maxUid) || maxUid <= 0) return
+  if (!(await ensureMailTablesReady())) return
+  const pool = getPgPool()
+  await pool.query(
+    `INSERT INTO mail_sync_cursors (imap_folder, last_uid, updated_at)
+     VALUES ($1, $2, NOW())
+     ON CONFLICT (imap_folder) DO UPDATE SET
+       last_uid = GREATEST(mail_sync_cursors.last_uid, EXCLUDED.last_uid),
+       updated_at = NOW()`,
+    [imapFolder, Math.floor(maxUid)],
+  )
+}
+
 export async function getMaxImapUidForFolder(imapFolder: string): Promise<number> {
   if (!(await ensureMailTablesReady())) return 0
   const pool = getPgPool()
-  const { rows } = await pool.query<{ max_uid: number | null }>(
-    'SELECT MAX(imap_uid)::int AS max_uid FROM mail_messages WHERE imap_folder = $1',
-    [imapFolder],
-  )
-  return Number(rows[0]?.max_uid || 0)
+  const [msgRes, curRes] = await Promise.all([
+    pool.query<{ max_uid: number | null }>(
+      'SELECT MAX(imap_uid)::int AS max_uid FROM mail_messages WHERE imap_folder = $1',
+      [imapFolder],
+    ),
+    pool.query<{ last_uid: number | null }>(
+      'SELECT last_uid::int AS last_uid FROM mail_sync_cursors WHERE imap_folder = $1 LIMIT 1',
+      [imapFolder],
+    ),
+  ])
+  return Math.max(Number(msgRes.rows[0]?.max_uid || 0), Number(curRes.rows[0]?.last_uid || 0))
 }

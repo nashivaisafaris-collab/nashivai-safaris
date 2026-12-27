@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
-import { mirrorFlagsToImap } from '@/lib/mail/imap'
+import { after, NextResponse } from 'next/server'
+import { mirrorFlagsBatchToImap, syncMailFolderChangesToImap } from '@/lib/mail/imap'
 import {
+  type AffectedMailRef,
   deleteMailMessageOrThread,
   getMailFolderCounts,
   patchMailMessage,
@@ -13,6 +14,24 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const VALID_FOLDERS = new Set<MailFolder>(['inbox', 'sent', 'drafts', 'archive', 'trash'])
+
+function toAffectedRefs(
+  items: {
+    id: string
+    imapFolder: string | null
+    imapUid: number | null
+    messageIdHeader: string | null
+    folder: MailFolder
+  }[],
+): AffectedMailRef[] {
+  return items.map((m) => ({
+    id: m.id,
+    imapFolder: m.imapFolder,
+    imapUid: m.imapUid,
+    messageIdHeader: m.messageIdHeader,
+    folder: m.folder,
+  }))
+}
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const denied = await requireStudioApiAuth()
@@ -35,16 +54,18 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
     if (body.scope === 'thread') {
       const updated = await patchMailThread(id, patch)
-      if (typeof patch.isRead === 'boolean' || typeof patch.isStarred === 'boolean') {
-        for (const msg of updated) {
-          if (msg.imapFolder && msg.imapUid) {
-            void mirrorFlagsToImap(msg.imapFolder, msg.imapUid, {
-              isRead: patch.isRead,
-              isStarred: patch.isStarred,
-            })
-          }
+      const refs = toAffectedRefs(updated)
+      after(async () => {
+        if (typeof patch.isRead === 'boolean' || typeof patch.isStarred === 'boolean') {
+          await mirrorFlagsBatchToImap(refs, {
+            isRead: patch.isRead,
+            isStarred: patch.isStarred,
+          })
         }
-      }
+        if (patch.folder === 'trash' || patch.folder === 'archive' || patch.folder === 'inbox') {
+          await syncMailFolderChangesToImap(refs, patch.folder)
+        }
+      })
       const counts = await getMailFolderCounts()
       return NextResponse.json({ ok: true, updated, counts })
     }
@@ -53,16 +74,18 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     if (!updated) {
       return NextResponse.json({ error: 'Message not found.' }, { status: 404 })
     }
-    if (
-      updated.imapFolder &&
-      updated.imapUid &&
-      (typeof patch.isRead === 'boolean' || typeof patch.isStarred === 'boolean')
-    ) {
-      void mirrorFlagsToImap(updated.imapFolder, updated.imapUid, {
-        isRead: patch.isRead,
-        isStarred: patch.isStarred,
-      })
-    }
+    const refs = toAffectedRefs([updated])
+    after(async () => {
+      if (typeof patch.isRead === 'boolean' || typeof patch.isStarred === 'boolean') {
+        await mirrorFlagsBatchToImap(refs, {
+          isRead: patch.isRead,
+          isStarred: patch.isStarred,
+        })
+      }
+      if (patch.folder === 'trash' || patch.folder === 'archive' || patch.folder === 'inbox') {
+        await syncMailFolderChangesToImap(refs, patch.folder)
+      }
+    })
     const counts = await getMailFolderCounts()
     return NextResponse.json({ ok: true, message: updated, counts })
   } catch (err) {
@@ -84,8 +107,21 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
     const result = await deleteMailMessageOrThread(
       scope === 'thread' ? { threadId: id } : { id },
     )
+    if (result.affectedMessages.length > 0) {
+      after(async () => {
+        await syncMailFolderChangesToImap(
+          result.affectedMessages,
+          result.action === 'deleted' ? 'delete' : 'trash',
+        )
+      })
+    }
     const counts = await getMailFolderCounts()
-    return NextResponse.json({ ok: true, ...result, counts })
+    return NextResponse.json({
+      ok: true,
+      action: result.action,
+      count: result.count,
+      counts,
+    })
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Could not delete mail.' },

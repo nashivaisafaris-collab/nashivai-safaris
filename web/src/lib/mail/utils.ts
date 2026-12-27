@@ -2,6 +2,12 @@ import { randomBytes } from 'node:crypto'
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
+export function normalizeMessageId(value: string | null | undefined): string | null {
+  if (!value) return null
+  const cleaned = String(value).trim().replace(/^<+|>+$/g, '').trim().toLowerCase()
+  return cleaned || null
+}
+
 export function normalizeSubject(subject: string): string {
   let clean = (subject || '').trim()
   while (/^(re|fwd|fw)\s*:\s*/i.test(clean)) {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { fetchResendReceivedEmail, verifyResendWebhookSignature } from '@/lib/mail/resend'
-import { upsertMailMessage } from '@/lib/mail/store'
+import { isMessageIdDeleted, upsertMailMessage } from '@/lib/mail/store'
 import { sanitizeEmailHtml, splitDisplayAddress, stripHtmlToText } from '@/lib/mail/utils'
 
 export const runtime = 'nodejs'
@@ -82,11 +82,17 @@ export async function POST(req: Request) {
     const bodyText =
       fetched?.text || (typeof data.text === 'string' ? data.text : stripHtmlToText(bodyHtml))
 
+    const candidateMsgId =
+      fetched?.messageIdHeader ||
+      (typeof data.message_id === 'string' ? data.message_id : null)
+
+    if (await isMessageIdDeleted(candidateMsgId)) {
+      return NextResponse.json({ ok: true, skipped: 'deleted' })
+    }
+
     const saved = await upsertMailMessage(
       {
-        messageIdHeader:
-          fetched?.messageIdHeader ||
-          (typeof data.message_id === 'string' ? data.message_id : null),
+        messageIdHeader: candidateMsgId,
         inReplyTo: fetched?.inReplyTo || null,
         referencesIds: fetched?.referencesIds || [],
         folder: isOutboundCopy ? 'sent' : 'inbox',

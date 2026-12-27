@@ -15,7 +15,15 @@ import {
   Users,
 } from '@phosphor-icons/react'
 import type { AnalyticsResponse } from '@/app/api/studio/analytics/route'
+import { formatDateShort } from '@/lib/format'
 import type { StudioPayload } from '@/lib/types'
+
+function formatDuration(sec: number): string {
+  if (sec < 60) return `${sec}s`
+  const mins = Math.floor(sec / 60)
+  const rem = sec % 60
+  return rem > 0 ? `${mins}m ${rem}s` : `${mins}m`
+}
 
 interface StudioAnalyticsProps {
   data: StudioPayload
@@ -498,6 +506,147 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
                 })),
               ]}
             />
+          </div>
+
+          {/* Session Replays & Heatmaps Row */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[rgba(43,41,38,0.09)] pb-3">
+                <div className="flex items-center gap-2">
+                  <Eye size={16} className="text-[#B87352]" />
+                  <h3 className="text-[14.5px] font-semibold text-[#1F1D1A]">
+                    Recent Session Replays
+                  </h3>
+                </div>
+                <a
+                  href={`${posthogUrl}/replay/home`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[12px] font-medium text-[#8C4E31] hover:underline"
+                >
+                  View all replays
+                </a>
+              </div>
+              {!report.recentSessions || report.recentSessions.length === 0 ? (
+                <p className="py-8 text-center text-[12.5px] text-[#635B52]">
+                  No recorded sessions yet in this range.
+                </p>
+              ) : (
+                <div className="mt-2 divide-y divide-[rgba(43,41,38,0.08)]">
+                  {report.recentSessions.map((s) => (
+                    <div
+                      key={s.sessionId}
+                      className="flex items-center justify-between gap-3 py-2.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-medium text-[#1F1D1A]">
+                          <span className="truncate">{s.country}</span>
+                          <span className="text-[#867E74]">·</span>
+                          <span className="text-[#5E5850]">{s.device}</span>
+                          <span className="rounded-[2px] bg-[#F4F1EC] px-1.5 py-0.5 font-mono text-[10.5px] text-[#46403A]">
+                            {s.entryPath}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11.5px] text-[#635B52]">
+                          {formatDuration(s.durationSec)} · {s.pageviews}{' '}
+                          {s.pageviews === 1 ? 'page' : 'pages'} · {s.eventsCount} events ·{' '}
+                          {formatDateShort(s.startedAt)}
+                        </div>
+                      </div>
+                      <a
+                        href={`${posthogUrl}/replay/${encodeURIComponent(s.sessionId)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tactile inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-2.5 py-1 text-[11.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
+                      >
+                        <Eye size={12} className="text-[#8C4E31]" />
+                        <span>Watch</span>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[rgba(43,41,38,0.09)] pb-3">
+                <div className="flex items-center gap-2">
+                  <Flame size={16} className="text-[#B87352]" />
+                  <h3 className="text-[14.5px] font-semibold text-[#1F1D1A]">
+                    Heatmaps &amp; Top Clicks
+                  </h3>
+                </div>
+                <a
+                  href={`${posthogUrl}/heatmaps`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[12px] font-medium text-[#8C4E31] hover:underline"
+                >
+                  Open Heatmaps
+                </a>
+              </div>
+
+              <div className="mt-3 space-y-1.5">
+                <div className="text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#867E74]">
+                  Tracked Heatmap Pages (3/3 Free Plan)
+                </div>
+                {(report.heatmapUrls || [
+                  'https://nashivaisafaris.com/',
+                  'https://nashivaisafaris.com/safaris',
+                  'https://nashivaisafaris.com/plan',
+                ]).map((hmUrl) => {
+                  const shortPath = hmUrl.replace(/^https?:\/\/[^/]+/, '') || '/'
+                  return (
+                    <div
+                      key={hmUrl}
+                      className="flex items-center justify-between gap-2 rounded-[4px] border border-[rgba(43,41,38,0.09)] bg-[#F4F1EC]/55 px-3 py-1.5"
+                    >
+                      <span className="truncate font-mono text-[12px] text-[#262421]">
+                        {shortPath}
+                      </span>
+                      <a
+                        href={`${posthogUrl}/heatmaps`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 text-[11.5px] font-medium text-[#8C4E31] hover:underline"
+                      >
+                        View heatmap
+                      </a>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="mt-4 border-t border-[rgba(43,41,38,0.09)] pt-3">
+                <div className="mb-2 text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#867E74]">
+                  Most Clicked Elements
+                </div>
+                {!report.topClicks || report.topClicks.length === 0 ? (
+                  <p className="py-3 text-[12px] text-[#635B52]">
+                    Click activity will appear here as visitors browse the site.
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {report.topClicks.slice(0, 5).map((click, idx) => (
+                      <div
+                        key={`${click.label}-${click.path}-${idx}`}
+                        className="flex items-center justify-between gap-2 text-[12.5px]"
+                      >
+                        <div className="min-w-0 flex-1 truncate text-[#262421]">
+                          <span className="font-medium">{click.label}</span>
+                          <span className="ml-1.5 font-mono text-[11px] text-[#867E74]">
+                            {click.path}
+                          </span>
+                        </div>
+                        <span className="shrink-0 tabular-nums text-[#5E5850]">
+                          {click.clicks} clicks
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </>
       )}

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/seo'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 const DISALLOW_PRIVATE = ['/admin', '/admin/', '/studio', '/studio/', '/api/studio/']
 

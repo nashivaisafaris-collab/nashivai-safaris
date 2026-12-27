@@ -28,7 +28,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!POSTHOG_KEY || posthog.__loaded) return
     posthog.init(POSTHOG_KEY, {
-      api_host: '/ingest',
+      api_host: RAW_HOST,
       ui_host: UI_HOST,
       person_profiles: 'identified_only',
       capture_pageview: false,

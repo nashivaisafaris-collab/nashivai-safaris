@@ -14,7 +14,7 @@ import { getCatalogue } from '@/lib/store'
 import { getJournalCoverSrc } from '@/lib/travelGuide'
 import type { Article, Trip } from '@/lib/types'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export async function generateMetadata({
   params,

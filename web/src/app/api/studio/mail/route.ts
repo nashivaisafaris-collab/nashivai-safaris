@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { renderBrandedEmailHtml } from '@/lib/mail/emailTemplate'
 import { appendSentToImap } from '@/lib/mail/imap'
 import { getMailConfigStatus, sendMailViaResend } from '@/lib/mail/resend'
@@ -244,7 +244,9 @@ export async function POST(req: Request) {
         referencesIds,
         attachments,
       })
-      void appendSentToImap(rawRfc)
+      after(async () => {
+        await appendSentToImap(rawRfc)
+      })
     }
 
     await markEnquiryRepliedByRef(savedMessage.enquiryRef)

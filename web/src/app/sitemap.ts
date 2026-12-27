@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 import { GUIDE_SLUGS } from '@/lib/travelGuide'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { trips, countries, parks, articles } = await getCatalogue()

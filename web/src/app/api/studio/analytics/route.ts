@@ -5,6 +5,11 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const CACHE_TTL_MS = 5 * 60 * 1000
+const HEATMAP_URLS = [
+  'https://nashivaisafaris.com/',
+  'https://nashivaisafaris.com/safaris',
+  'https://nashivaisafaris.com/plan',
+]
 
 export interface AnalyticsResponse {
   configured: boolean
@@ -14,6 +19,7 @@ export interface AnalyticsResponse {
   fetchedAt: string
   cached?: boolean
   error?: string
+  heatmapUrls?: string[]
   kpis?: {
     visitors: number
     visitorsPrev: number
@@ -32,6 +38,21 @@ export interface AnalyticsResponse {
   topCountries?: { country: string; visitors: number }[]
   topSources?: { source: string; visitors: number }[]
   devices?: { device: string; visitors: number }[]
+  recentSessions?: {
+    sessionId: string
+    startedAt: string
+    durationSec: number
+    eventsCount: number
+    pageviews: number
+    entryPath: string
+    country: string
+    device: string
+  }[]
+  topClicks?: {
+    label: string
+    path: string
+    clicks: number
+  }[]
 }
 
 declare global {
@@ -103,6 +124,7 @@ export async function GET(req: Request) {
       projectId,
       posthogUrl,
       days,
+      heatmapUrls: HEATMAP_URLS,
       fetchedAt: new Date().toISOString(),
     }
     return NextResponse.json(payload, { headers: { 'Cache-Control': 'no-store' } })
@@ -124,6 +146,8 @@ export async function GET(req: Request) {
       countryRows,
       sourceRows,
       deviceRows,
+      sessionRows,
+      clickRows,
     ] = await Promise.all([
       runHogQl(
         uiHost,
@@ -221,6 +245,39 @@ export async function GET(req: Request) {
         ORDER BY visitors DESC
         LIMIT 6`,
       ),
+      runHogQl(
+        uiHost,
+        projectId,
+        apiKey,
+        `SELECT
+          toString(properties.$session_id) AS session_id,
+          toString(min(timestamp)) AS started_at,
+          dateDiff('second', min(timestamp), max(timestamp)) AS duration_sec,
+          count() AS events_count,
+          countIf(event = '$pageview') AS pageviews,
+          argMin(coalesce(nullIf(properties.$pathname, ''), '/'), timestamp) AS entry_path,
+          any(coalesce(nullIf(properties.$geoip_country_name, ''), 'Unknown')) AS country,
+          any(coalesce(nullIf(properties.$device_type, ''), 'Unknown')) AS device
+        FROM events
+        WHERE timestamp >= now() - interval ${days} day AND coalesce(toString(properties.$session_id), '') != ''
+        GROUP BY session_id
+        ORDER BY max(timestamp) DESC
+        LIMIT 8`,
+      ).catch(() => []),
+      runHogQl(
+        uiHost,
+        projectId,
+        apiKey,
+        `SELECT
+          coalesce(nullIf(trim(toString(properties.$el_text)), ''), nullIf(elements_chain_texts[1], ''), 'Interactive element') AS label,
+          coalesce(nullIf(properties.$pathname, ''), '/') AS path,
+          count() AS clicks
+        FROM events
+        WHERE event = '$autocapture' AND timestamp >= now() - interval ${days} day
+        GROUP BY label, path
+        ORDER BY clicks DESC
+        LIMIT 8`,
+      ).catch(() => []),
     ])
 
     const kpi = kpiRows[0] || []
@@ -238,6 +295,7 @@ export async function GET(req: Request) {
       projectId,
       posthogUrl,
       days,
+      heatmapUrls: HEATMAP_URLS,
       fetchedAt: new Date().toISOString(),
       kpis: {
         visitors,
@@ -278,6 +336,23 @@ export async function GET(req: Request) {
         device: String(r[0] || 'Unknown'),
         visitors: toNum(r[1]),
       })),
+      recentSessions: sessionRows
+        .map((r) => ({
+          sessionId: String(r[0] || ''),
+          startedAt: String(r[1] || ''),
+          durationSec: Math.max(0, toNum(r[2])),
+          eventsCount: toNum(r[3]),
+          pageviews: toNum(r[4]),
+          entryPath: String(r[5] || '/'),
+          country: String(r[6] || 'Unknown'),
+          device: String(r[7] || 'Unknown'),
+        }))
+        .filter((s) => s.sessionId),
+      topClicks: clickRows.map((r) => ({
+        label: String(r[0] || 'Element').slice(0, 60),
+        path: String(r[1] || '/'),
+        clicks: toNum(r[2]),
+      })),
     }
 
     cache.set(days, { ts: Date.now(), data: payload })
@@ -289,6 +364,7 @@ export async function GET(req: Request) {
         projectId,
         posthogUrl,
         days,
+        heatmapUrls: HEATMAP_URLS,
         fetchedAt: new Date().toISOString(),
         error: err instanceof Error ? err.message : 'Failed to query PostHog analytics.',
       } satisfies AnalyticsResponse,

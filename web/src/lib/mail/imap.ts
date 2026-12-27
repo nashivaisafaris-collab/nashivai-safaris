@@ -1,8 +1,14 @@
 import { ImapFlow } from 'imapflow'
 import { simpleParser } from 'mailparser'
-import { getMaxImapUidForFolder, upsertMailMessage } from './store'
+import {
+  type AffectedMailRef,
+  getMaxImapUidForFolder,
+  isMessageIdDeleted,
+  recordImapSyncCursor,
+  upsertMailMessage,
+} from './store'
 import type { MailAttachmentInput, MailFolder } from './types'
-import { MAX_ATTACHMENT_BYTES, sanitizeEmailHtml } from './utils'
+import { MAX_ATTACHMENT_BYTES, normalizeMessageId, sanitizeEmailHtml } from './utils'
 
 declare global {
   var __nashivaiImapLastSyncAt: number | undefined
@@ -43,6 +49,22 @@ async function resolveSentMailboxPath(client: ImapFlow): Promise<string | null> 
   const special = list.find((mb) => mb.specialUse === '\\Sent')
   if (special) return special.path
   const byName = list.find((mb) => /^(INBOX\.)?Sent(\s|$| Items| Messages)/i.test(mb.path))
+  return byName ? byName.path : null
+}
+
+async function resolveTrashMailboxPath(client: ImapFlow): Promise<string | null> {
+  const list = await client.list()
+  const special = list.find((mb) => mb.specialUse === '\\Trash')
+  if (special) return special.path
+  const byName = list.find((mb) => /^(INBOX\.)?(Trash|Deleted(\sItems|\sMessages)?|Bin)$/i.test(mb.path))
+  return byName ? byName.path : null
+}
+
+async function resolveArchiveMailboxPath(client: ImapFlow): Promise<string | null> {
+  const list = await client.list()
+  const special = list.find((mb) => mb.specialUse === '\\Archive')
+  if (special) return special.path
+  const byName = list.find((mb) => /^(INBOX\.)?(Archive|All\sMail)$/i.test(mb.path))
   return byName ? byName.path : null
 }
 
@@ -97,6 +119,7 @@ export async function syncImapMailbox(limitPerFolder = 35): Promise<ImapSyncResu
 
     for (const target of targets) {
       const lock = await client.getMailboxLock(target.path)
+      let highestUidSeen = 0
       try {
         const mailbox = client.mailbox && typeof client.mailbox === 'object' ? client.mailbox : null
         const total = mailbox ? mailbox.exists : 0
@@ -105,6 +128,7 @@ export async function syncImapMailbox(limitPerFolder = 35): Promise<ImapSyncResu
         const uidNext = mailbox && typeof mailbox.uidNext === 'number' ? mailbox.uidNext : 0
         const maxUid = await getMaxImapUidForFolder(target.path)
         const isIncremental = maxUid > 0
+        highestUidSeen = maxUid
 
         if (isIncremental && uidNext > 0 && uidNext <= maxUid + 1) {
           continue
@@ -126,9 +150,17 @@ export async function syncImapMailbox(limitPerFolder = 35): Promise<ImapSyncResu
           },
           fetchOptions,
         )) {
+          if (typeof msg.uid === 'number' && msg.uid > highestUidSeen) {
+            highestUidSeen = msg.uid
+          }
           if (!msg.source) continue
           if (isIncremental && typeof msg.uid === 'number' && msg.uid <= maxUid) continue
+
           const parsed = await simpleParser(msg.source)
+          if (await isMessageIdDeleted(parsed.messageId)) {
+            continue
+          }
+
           const fromVal = parsed.from?.value?.[0]
           const fromEmail = (fromVal?.address || '').trim().toLowerCase()
           const fromName = (fromVal?.name || '').trim()
@@ -179,6 +211,10 @@ export async function syncImapMailbox(limitPerFolder = 35): Promise<ImapSyncResu
 
           if (target.folder === 'inbox') inboxSynced++
           else sentSynced++
+        }
+
+        if (highestUidSeen > 0) {
+          await recordImapSyncCursor(target.path, highestUidSeen)
         }
       } finally {
         lock.release()
@@ -266,32 +302,147 @@ export async function appendSentToImap(rawRfc822: Buffer): Promise<boolean> {
   }
 }
 
+async function findUidByMessageId(
+  client: ImapFlow,
+  mailboxPath: string,
+  messageIdHeader: string | null | undefined,
+): Promise<number | null> {
+  const norm = normalizeMessageId(messageIdHeader)
+  if (!norm) return null
+  const lock = await client.getMailboxLock(mailboxPath)
+  try {
+    const candidates = [`<${norm}>`, norm]
+    for (const candidate of candidates) {
+      const found = await client.search({ header: { 'message-id': candidate } }, { uid: true })
+      if (Array.isArray(found) && found.length > 0) {
+        return Number(found[found.length - 1])
+      }
+    }
+    return null
+  } catch {
+    return null
+  } finally {
+    lock.release()
+  }
+}
+
+export async function mirrorFlagsBatchToImap(
+  messages: { imapFolder: string | null; imapUid: number | null }[],
+  patch: { isRead?: boolean; isStarred?: boolean },
+): Promise<void> {
+  if (typeof patch.isRead !== 'boolean' && typeof patch.isStarred !== 'boolean') return
+  const targets = messages.filter((m) => m.imapFolder && m.imapUid)
+  if (targets.length === 0) return
+
+  const cfg = getImapSettings()
+  if (!cfg) return
+  const client = createClient(cfg)
+  try {
+    await client.connect()
+    const byFolder = new Map<string, number[]>()
+    for (const m of targets) {
+      const list = byFolder.get(m.imapFolder!) || []
+      list.push(m.imapUid!)
+      byFolder.set(m.imapFolder!, list)
+    }
+
+    for (const [folderPath, uids] of byFolder.entries()) {
+      const lock = await client.getMailboxLock(folderPath)
+      try {
+        const uidSet = uids.join(',')
+        if (typeof patch.isRead === 'boolean') {
+          if (patch.isRead) await client.messageFlagsAdd(uidSet, ['\\Seen'], { uid: true })
+          else await client.messageFlagsRemove(uidSet, ['\\Seen'], { uid: true })
+        }
+        if (typeof patch.isStarred === 'boolean') {
+          if (patch.isStarred) await client.messageFlagsAdd(uidSet, ['\\Flagged'], { uid: true })
+          else await client.messageFlagsRemove(uidSet, ['\\Flagged'], { uid: true })
+        }
+      } finally {
+        lock.release()
+      }
+    }
+    await client.logout().catch(() => {})
+  } catch {
+    await client.logout().catch(() => {})
+  }
+}
+
 export async function mirrorFlagsToImap(
   imapFolder: string,
   imapUid: number,
   patch: { isRead?: boolean; isStarred?: boolean },
 ): Promise<void> {
+  await mirrorFlagsBatchToImap([{ imapFolder, imapUid }], patch)
+}
+
+export async function syncMailFolderChangesToImap(
+  messages: AffectedMailRef[],
+  targetAction: 'trash' | 'archive' | 'inbox' | 'delete',
+): Promise<void> {
+  if (messages.length === 0) return
   const cfg = getImapSettings()
-  if (!cfg || !imapFolder || !imapUid) return
+  if (!cfg) return
+
   const client = createClient(cfg)
   try {
     await client.connect()
-    const lock = await client.getMailboxLock(imapFolder)
-    try {
-      if (typeof patch.isRead === 'boolean') {
-        if (patch.isRead) await client.messageFlagsAdd({ uid: imapUid }, ['\\Seen'], { uid: true })
-        else await client.messageFlagsRemove({ uid: imapUid }, ['\\Seen'], { uid: true })
-      }
-      if (typeof patch.isStarred === 'boolean') {
-        if (patch.isStarred) {
-          await client.messageFlagsAdd({ uid: imapUid }, ['\\Flagged'], { uid: true })
-        } else {
-          await client.messageFlagsRemove({ uid: imapUid }, ['\\Flagged'], { uid: true })
+    const [trashPath, archivePath, sentPath] = await Promise.all([
+      resolveTrashMailboxPath(client),
+      resolveArchiveMailboxPath(client),
+      resolveSentMailboxPath(client),
+    ])
+
+    const searchFolders = Array.from(
+      new Set(['INBOX', sentPath, trashPath, archivePath].filter((f): f is string => Boolean(f))),
+    )
+
+    for (const msg of messages) {
+      let locatedFolder: string | null = msg.imapFolder || null
+      let locatedUid: number | null = msg.imapUid || null
+
+      if (!locatedFolder || !locatedUid) {
+        const probeOrder = msg.imapFolder
+          ? [msg.imapFolder, ...searchFolders.filter((f) => f !== msg.imapFolder)]
+          : searchFolders
+        for (const folderPath of probeOrder) {
+          const foundUid = await findUidByMessageId(client, folderPath, msg.messageIdHeader)
+          if (foundUid) {
+            locatedFolder = folderPath
+            locatedUid = foundUid
+            break
+          }
         }
       }
-    } finally {
-      lock.release()
+
+      if (!locatedFolder || !locatedUid) continue
+
+      const lock = await client.getMailboxLock(locatedFolder)
+      try {
+        if (targetAction === 'delete') {
+          await client.messageDelete({ uid: locatedUid }, { uid: true })
+        } else if (targetAction === 'trash') {
+          if (trashPath && locatedFolder !== trashPath) {
+            await client.messageMove({ uid: locatedUid }, trashPath, { uid: true })
+          } else if (!trashPath) {
+            await client.messageDelete({ uid: locatedUid }, { uid: true })
+          }
+        } else if (targetAction === 'archive') {
+          if (archivePath && locatedFolder !== archivePath) {
+            await client.messageMove({ uid: locatedUid }, archivePath, { uid: true })
+          }
+        } else if (targetAction === 'inbox') {
+          if (locatedFolder !== 'INBOX') {
+            await client.messageMove({ uid: locatedUid }, 'INBOX', { uid: true })
+          }
+        }
+      } catch {
+        // Non-blocking best-effort mirror for individual messages
+      } finally {
+        lock.release()
+      }
     }
+
     await client.logout().catch(() => {})
   } catch {
     await client.logout().catch(() => {})

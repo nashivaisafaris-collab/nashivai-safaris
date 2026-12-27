@@ -96,6 +96,9 @@ export function revalidateLiveSite(changedPaths?: string[]) {
   invalidateCatalogueCache()
   try {
     revalidatePath('/', 'layout')
+    revalidatePath('/sitemap.xml')
+    revalidatePath('/llms.txt')
+    revalidatePath('/llms-full.txt')
   } catch {
     // Safe no-op outside Next.js request lifecycle (e.g. CLI scripts)
   }

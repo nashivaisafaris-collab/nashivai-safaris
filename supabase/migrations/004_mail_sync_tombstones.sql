@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS mail_deleted_ids (
+  message_id_header TEXT PRIMARY KEY,
+  deleted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS mail_sync_cursors (
+  imap_folder TEXT PRIMARY KEY,
+  last_uid INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE mail_deleted_ids ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mail_sync_cursors ENABLE ROW LEVEL SECURITY;

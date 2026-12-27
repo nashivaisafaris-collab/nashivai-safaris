@@ -10,6 +10,8 @@ export const metadata: Metadata = buildPageMetadata({
   image: GUIDE_INTROS.guide.heroPhoto,
 })
 
+export const revalidate = 3600
+
 export default function GuidePage() {
   return <TravelGuideIndex />
 }

@@ -6,7 +6,7 @@ import { toWorkspaceCatalogue } from '@/lib/catalogueSlim'
 import { buildOrganizationAndWebsiteJsonLd } from '@/lib/seo'
 import { getCatalogue } from '@/lib/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function StorefrontLayout({
   children,
