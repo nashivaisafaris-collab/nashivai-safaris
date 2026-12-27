@@ -248,3 +248,14 @@ export interface StudioPayload extends CataloguePayload {
   mediaLibrary: MediaAssetItem[]
   database?: DatabaseStatus
 }
+
+export interface AdminUser {
+  id: string
+  name: string
+  email: string
+  notifyEnquiries: boolean
+  notifyMail: boolean
+  lastNotifiedAt: string | null
+  createdAt: string
+  updatedAt: string
+}

@@ -20,10 +20,11 @@ import {
   SignOut,
   SquaresFour,
   Tray,
+  UsersThree,
   X,
 } from '@phosphor-icons/react'
 import { sortCountriesByPriority } from '@/lib/africanCountries'
-import { formatDateShort } from '@/lib/format'
+import { formatMailFullTime, formatMailListTime } from '@/lib/format'
 import type {
   Article,
   ContactInfo,
@@ -49,7 +50,9 @@ import { StudioMailCompose } from './studio/StudioMailCompose'
 import { buildPhotoChoices, collectUniquePhotos, StudioMedia } from './studio/StudioMedia'
 import { StudioOverview, type StudioSectionId } from './studio/StudioOverview'
 import { StudioPackages } from './studio/StudioPackages'
+import { StudioUsers } from './studio/StudioUsers'
 import { StudioWebsiteContent, type WebsiteTabId } from './studio/StudioWebsiteContent'
+import { useAdminRealtime } from './studio/useAdminRealtime'
 import type {
   ComposeMailDraft,
   MailConfigStatus,
@@ -112,6 +115,11 @@ const SECTION_META: Record<
     subtitle: 'Contact info, field journal stories, guest reviews, and FAQs.',
     group: 'Site',
   },
+  users: {
+    title: 'Users',
+    subtitle: 'Team members who receive email alerts for new enquiries and mail.',
+    group: 'Site',
+  },
 }
 
 const NAV_GROUPS: {
@@ -141,6 +149,7 @@ const NAV_GROUPS: {
       { id: 'homepage', title: 'Homepage & Videos', icon: FilmStrip },
       { id: 'media', title: 'Videos & Photos', icon: Images },
       { id: 'website', title: 'Site & Content', icon: Globe },
+      { id: 'users', title: 'Users', icon: UsersThree },
     ],
   },
 ]
@@ -198,6 +207,16 @@ export function StudioCockpit({
           json.counts.inboxUnread > prevUnreadMailRef.current
         ) {
           setMailReloadSignal((n) => n + 1)
+          const newest = Array.isArray(json.recentUnread) ? json.recentUnread[0] : null
+          if (newest) {
+            const fromLabel = newest.fromName || newest.fromEmail || 'New sender'
+            const subj = newest.subject || '(No subject)'
+            toast({
+              title: 'New email',
+              description: `${fromLabel} · ${subj}`,
+              tone: 'info',
+            })
+          }
         }
         prevUnreadMailRef.current = json.counts.inboxUnread
         setMailCounts(json.counts)
@@ -209,7 +228,45 @@ export function StudioCockpit({
     } catch {
       // Non-blocking badge refresh
     }
-  }, [])
+  }, [toast])
+
+  const refreshData = useCallback(
+    async (silent = false) => {
+      if (!silent) setRefreshing(true)
+      try {
+        const res = await fetch('/api/studio/data', { cache: 'no-store' })
+        if (!res.ok) throw new Error('Refresh failed')
+        const fresh = (await res.json()) as StudioPayload
+        setData(fresh)
+        if (!silent) {
+          void fetchMailCounts()
+          setMailReloadSignal((n) => n + 1)
+          toast({ title: 'Admin synced with live store', tone: 'info' })
+        }
+      } catch {
+        if (!silent) {
+          toast({ title: 'Could not refresh admin data', tone: 'error' })
+        }
+      } finally {
+        if (!silent) setRefreshing(false)
+      }
+    },
+    [fetchMailCounts, toast],
+  )
+
+  const handleRealtimeEvent = useCallback(
+    (event: 'mail' | 'enquiry') => {
+      if (event === 'mail') {
+        void fetchMailCounts()
+        setMailReloadSignal((n) => n + 1)
+      } else {
+        void refreshData(true)
+      }
+    },
+    [fetchMailCounts, refreshData],
+  )
+
+  const realtimeStatus = useAdminRealtime(handleRealtimeEvent)
 
   useEffect(() => {
     void fetchMailCounts()
@@ -218,11 +275,12 @@ export function StudioCockpit({
       if (Date.now() - lastCountsFetchRef.current < 4_000) return
       void fetchMailCounts()
     }
+    const pollMs = realtimeStatus === 'live' ? 60_000 : 15_000
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         void fetchMailCounts()
       }
-    }, 15_000)
+    }, pollMs)
     document.addEventListener('visibilitychange', maybeRefresh)
     window.addEventListener('focus', maybeRefresh)
     return () => {
@@ -230,7 +288,7 @@ export function StudioCockpit({
       document.removeEventListener('visibilitychange', maybeRefresh)
       window.removeEventListener('focus', maybeRefresh)
     }
-  }, [fetchMailCounts])
+  }, [fetchMailCounts, realtimeStatus])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -255,21 +313,8 @@ export function StudioCockpit({
   }, [notifOpen])
 
   const refreshAll = useCallback(async () => {
-    setRefreshing(true)
-    try {
-      const res = await fetch('/api/studio/data', { cache: 'no-store' })
-      if (!res.ok) throw new Error('Refresh failed')
-      const fresh = (await res.json()) as StudioPayload
-      setData(fresh)
-      void fetchMailCounts()
-      setMailReloadSignal((n) => n + 1)
-      toast({ title: 'Admin synced with live store', tone: 'info' })
-    } catch {
-      toast({ title: 'Could not refresh admin data', tone: 'error' })
-    } finally {
-      setRefreshing(false)
-    }
-  }, [toast])
+    await refreshData(false)
+  }, [refreshData])
 
   const unreadEnquiries = useMemo(
     () => data.enquiries.filter((e) => !e.isRead),
@@ -347,6 +392,23 @@ export function StudioCockpit({
     },
     [],
   )
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const target = params.get('section')
+    const enquiryId = params.get('enquiry')
+    const threadId = params.get('thread')
+    if (!target && !enquiryId && !threadId) return
+    if (threadId) {
+      setPendingMailThreadId(threadId)
+      setSection('mail')
+    } else if (enquiryId) {
+      openInbox(enquiryId, 'enquiries')
+    } else if (target && target in SECTION_META) {
+      setSection(target as StudioSectionId)
+    }
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [openInbox])
 
   const openEnquiryByRef = useCallback(
     (refCode: string) => {
@@ -980,8 +1042,11 @@ export function StudioCockpit({
                             <span className="truncate text-[12.5px] font-medium text-[#262421]">
                               {item.title}
                             </span>
-                            <span className="shrink-0 tabular-nums text-[10.5px] font-light text-[#867E74]">
-                              {formatDateShort(item.at)}
+                            <span
+                              title={formatMailFullTime(item.at)}
+                              className="shrink-0 tabular-nums text-[10.5px] font-light text-[#867E74]"
+                            >
+                              {formatMailListTime(item.at)}
                             </span>
                           </div>
                           <p className="truncate text-[11.5px] font-light text-[#5E5850]">
@@ -1071,6 +1136,7 @@ export function StudioCockpit({
               onCountsChange={handleMailCountsChange}
               onOpenEnquiryByRef={openEnquiryByRef}
               reloadSignal={mailReloadSignal}
+              realtimeLive={realtimeStatus === 'live'}
               initialThreadId={pendingMailThreadId}
               onClearInitialThread={clearPendingMailThread}
             />
@@ -1181,6 +1247,8 @@ export function StudioCockpit({
               onMediaCreated={handleMediaCreated}
             />
           )}
+
+          {section === 'users' && <StudioUsers />}
         </main>
       </div>
 

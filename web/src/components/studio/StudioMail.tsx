@@ -24,7 +24,7 @@ import {
   Tray,
   X,
 } from '@phosphor-icons/react'
-import { formatDateShort } from '@/lib/format'
+import { formatMailFullTime, formatMailListTime, formatRelativeShort } from '@/lib/format'
 import type {
   ComposeMailDraft,
   MailAttachmentMeta,
@@ -56,6 +56,7 @@ interface StudioMailProps {
   onCountsChange: (counts: MailFolderCounts, config: MailConfigStatus | null) => void
   onOpenEnquiryByRef?: (refCode: string) => void
   reloadSignal?: number
+  realtimeLive?: boolean
   initialThreadId?: string | null
   onClearInitialThread?: () => void
 }
@@ -80,6 +81,7 @@ export function StudioMail({
   onCountsChange,
   onOpenEnquiryByRef,
   reloadSignal = 0,
+  realtimeLive = false,
   initialThreadId = null,
   onClearInitialThread,
 }: StudioMailProps) {
@@ -700,7 +702,7 @@ export function StudioMail({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {config?.imapSyncReady && (
+          {(config?.imapSyncReady || realtimeLive) && (
             <span className="hidden items-center gap-1.5 rounded-full border border-[rgba(43,41,38,0.12)] bg-[#F4F1EC] px-2.5 py-1 text-[11px] font-medium text-[#5E5850] sm:inline-flex">
               <span
                 aria-hidden="true"
@@ -709,9 +711,11 @@ export function StudioMail({
               <span>
                 {syncingImap
                   ? 'Syncing...'
-                  : lastSyncedAt
-                    ? `Synced ${lastSyncedAt}`
-                    : 'Auto-sync'}
+                  : realtimeLive
+                    ? 'Live'
+                    : lastSyncedAt
+                      ? `Synced ${lastSyncedAt}`
+                      : 'Auto-sync'}
               </span>
             </span>
           )}
@@ -1142,8 +1146,11 @@ export function StudioMail({
                             </span>
                           )}
                         </span>
-                        <span className="shrink-0 tabular-nums text-[10.5px] text-[#635B52] lg:group-hover:opacity-0">
-                          {formatDateShort(t.latestAt)}
+                        <span
+                          title={formatMailFullTime(t.latestAt)}
+                          className="shrink-0 tabular-nums text-[10.5px] text-[#635B52] lg:group-hover:opacity-0"
+                        >
+                          {formatMailListTime(t.latestAt)}
                         </span>
                       </div>
 
@@ -1402,8 +1409,15 @@ export function StudioMail({
                             )}
                           </div>
                         </div>
-                        <span className="shrink-0 tabular-nums text-[11.5px] text-[#635B52]">
-                          {formatDateShort(msg.receivedAt)}
+                        <span
+                          title={formatMailFullTime(msg.receivedAt)}
+                          className="shrink-0 tabular-nums text-[11.5px] text-[#635B52]"
+                        >
+                          {formatMailFullTime(msg.receivedAt)}
+                          {(() => {
+                            const rel = formatRelativeShort(msg.receivedAt)
+                            return rel ? ` (${rel})` : ''
+                          })()}
                         </span>
                       </button>
 

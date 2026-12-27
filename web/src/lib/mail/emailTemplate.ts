@@ -22,7 +22,7 @@ function linkifyAndEscape(text: string): string {
     .join('')
 }
 
-function formatBodyParagraphs(bodyText: string): string {
+export function formatBodyParagraphs(bodyText: string): string {
   const normalized = String(bodyText || '').replace(/\r\n/g, '\n').trim()
   if (!normalized) {
     return '<p style="margin:0;color:#635B52;font-size:14px;line-height:1.65;">(No message body)</p>'
@@ -49,7 +49,7 @@ function formatBodyParagraphs(bodyText: string): string {
     .join('')
 }
 
-function wrapStationeryShell(opts: {
+export function wrapStationeryShell(opts: {
   eyebrow: string
   preheader?: string
   enquiryRef?: string | null

@@ -82,6 +82,69 @@ export function formatDateShort(iso: string): string {
   }
 }
 
+export function formatMailListTime(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso.slice(0, 10)
+  const now = new Date()
+  const sameYear = date.getFullYear() === now.getFullYear()
+  const sameDay =
+    sameYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()
+
+  try {
+    if (sameDay) {
+      return new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+      }).format(date)
+    }
+    if (sameYear) {
+      return new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }).format(date)
+    }
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(date)
+  } catch {
+    return iso.slice(0, 10)
+  }
+}
+
+export function formatMailFullTime(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso.slice(0, 16)
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date)
+  } catch {
+    return iso.slice(0, 16)
+  }
+}
+
+export function formatRelativeShort(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const diffMs = Date.now() - date.getTime()
+  if (diffMs < 0) return ''
+  const mins = Math.floor(diffMs / 60_000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins} min ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs} hr ago`
+  return ''
+}
+
 export function getPeakWindowLabel(country: Destination): string {
   const months = country.months || []
   let indices = months.map((m, i) => (m.tone === 'peak' ? i : -1)).filter((i) => i >= 0)

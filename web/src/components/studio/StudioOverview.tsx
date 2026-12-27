@@ -30,6 +30,7 @@ export type StudioSectionId =
   | 'hubs'
   | 'media'
   | 'website'
+  | 'users'
 
 interface StudioOverviewProps {
   data: StudioPayload

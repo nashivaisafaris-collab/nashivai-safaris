@@ -1,7 +1,9 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { fetchResendReceivedEmail, verifyResendWebhookSignature } from '@/lib/mail/resend'
 import { isMessageIdDeleted, upsertMailMessage } from '@/lib/mail/store'
+import { notifyTeamOfMail } from '@/lib/mail/teamNotifications'
 import { sanitizeEmailHtml, splitDisplayAddress, stripHtmlToText } from '@/lib/mail/utils'
+import { broadcastAdminEvent } from '@/lib/realtime'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -90,6 +92,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, skipped: 'deleted' })
     }
 
+    const subject = fetched?.subject || String(data.subject || '(No subject)')
+
     const saved = await upsertMailMessage(
       {
         messageIdHeader: candidateMsgId,
@@ -103,7 +107,7 @@ export async function POST(req: Request) {
         toEmails,
         ccEmails,
         replyTo: fetched?.replyTo || null,
-        subject: fetched?.subject || String(data.subject || '(No subject)'),
+        subject,
         bodyText,
         bodyHtml,
         isRead: isOutboundCopy,
@@ -112,6 +116,20 @@ export async function POST(req: Request) {
       },
       fetched?.attachments || [],
     )
+
+    after(() =>
+      broadcastAdminEvent('mail', { folder: isOutboundCopy ? 'sent' : 'inbox' }),
+    )
+    if (!isOutboundCopy && fromEmail && !ownEmails.has(fromEmail)) {
+      after(() =>
+        notifyTeamOfMail({
+          threadId: saved.threadId,
+          fromName,
+          fromEmail,
+          subject,
+        }),
+      )
+    }
 
     return NextResponse.json({ ok: true, id: saved.id, threadId: saved.threadId })
   } catch (err) {

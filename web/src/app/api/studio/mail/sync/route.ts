@@ -1,7 +1,8 @@
 import { timingSafeEqual } from 'node:crypto'
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { syncImapMailboxAuto } from '@/lib/mail/imap'
 import { getMailFolderCounts } from '@/lib/mail/store'
+import { broadcastAdminEvent } from '@/lib/realtime'
 import { isCurrentStudioRequestAuthenticated } from '@/lib/studioAuth'
 
 export const runtime = 'nodejs'
@@ -25,6 +26,9 @@ async function runSync(req: Request) {
   const url = new URL(req.url)
   const isAuto = url.searchParams.get('auto') === '1'
   const result = await syncImapMailboxAuto({ force: !isAuto, minIntervalMs: 60_000 })
+  if (result.synced > 0) {
+    after(() => broadcastAdminEvent('mail', { synced: result.synced }))
+  }
   const counts = await getMailFolderCounts()
   return NextResponse.json({ ...result, counts })
 }

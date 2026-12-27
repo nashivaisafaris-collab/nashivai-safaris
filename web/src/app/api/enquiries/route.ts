@@ -1,5 +1,7 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { sendEnquiryNotificationEmails } from '@/lib/mail/resend'
+import { notifyTeamOfEnquiry } from '@/lib/mail/teamNotifications'
+import { broadcastAdminEvent } from '@/lib/realtime'
 import { createEnquiry } from '@/lib/store'
 
 export async function POST(req: Request) {
@@ -19,6 +21,8 @@ export async function POST(req: Request) {
       packageCode: typeof body?.packageCode === 'string' && body.packageCode.trim() ? body.packageCode.trim().toUpperCase() : null,
       preferences: body?.preferences && typeof body.preferences === 'object' ? body.preferences : {},
     })
+    after(() => broadcastAdminEvent('enquiry', { kind }))
+    after(() => notifyTeamOfEnquiry(created))
     await sendEnquiryNotificationEmails(created).catch(() => {})
     return NextResponse.json({ ok: true, id: created.id, refCode: created.refCode, enquiry: created }, { status: 201 })
   } catch {
