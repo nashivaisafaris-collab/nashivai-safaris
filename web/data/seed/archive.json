@@ -18237,6 +18237,185 @@
       ],
       "style": "Mid-Range Lodge",
       "country": "zimbabwe"
+    },
+    "R05": {
+      "id": "R05",
+      "title": "5-Day Gorilla Trekking & Virunga Lodge Experience",
+      "type": "Luxury",
+      "days": 5,
+      "pic": 311,
+      "intro": "A refined 5-day Rwanda primate journey pairing Kigali boutique hospitality at The Retreat with Virunga Lodge overlooking the twin lakes of Burera and Ruhondo and a once-in-a-lifetime mountain gorilla trek in Volcanoes National Park.",
+      "route": [
+        [
+          "Day 1 Arrival in Kigali",
+          [
+            "Upon arrival at Kigali International Airport, you will be warmly welcomed by your private safari driver-guide, who will assist with your luggage before transferring you to The Retreat, a luxury boutique hotel in the heart of Kigali.",
+            "Check in, unwind after your journey, and enjoy dinner followed by a relaxing overnight stay.",
+            "Meals: Dinner",
+            "Accommodation: The Retreat, Kigali"
+          ]
+        ],
+        [
+          "Day 2 Kigali to Volcanoes National Park (Virunga Lodge)",
+          [
+            "After breakfast at The Retreat, depart Kigali for the scenic drive north towards Volcanoes National Park (approximately 2.5 to 3 hours). Depending on your departure time, enjoy an optional guided Kigali city tour including the Kigali Genocide Memorial.",
+            "Continue past rolling green hills, picturesque villages, and views of the Virunga volcanic mountains to Virunga Lodge, perched on a hillside overlooking the twin lakes of Burera and Ruhondo. Enjoy lunch, an afternoon at leisure, and dinner ahead of tomorrow's gorilla trek.",
+            "Meals: Breakfast, Lunch, Dinner",
+            "Accommodation: Virunga Lodge"
+          ]
+        ],
+        [
+          "Day 3 Mountain Gorilla Trekking in Volcanoes National Park",
+          [
+            "After an early breakfast at the lodge, transfer to park headquarters in Kinigi for a ranger briefing covering trekking etiquette and gorilla family introductions.",
+            "Venture with experienced ranger guides into the montane forests of the Virunga Mountains to locate a habituated mountain gorilla family. Spend one extraordinary hour observing them feed, groom, and care for their young before descending back to Virunga Lodge for lunch, relaxation, and dinner.",
+            "Meals: Breakfast, Lunch, Dinner",
+            "Accommodation: Virunga Lodge"
+          ]
+        ],
+        [
+          "Day 4 Golden Monkey Trekking & Cultural Experience",
+          [
+            "After breakfast at Virunga Lodge, choose between an optional golden monkey trek in the bamboo forests of Volcanoes National Park or a guided cultural experience visiting a nearby local community to learn about traditional Rwandan life and heritage.",
+            "Return to Virunga Lodge for lunch, a relaxed afternoon taking in views of the Virunga volcanoes and twin lakes, and a farewell dinner.",
+            "Meals: Breakfast, Lunch, Dinner",
+            "Accommodation: Virunga Lodge"
+          ]
+        ],
+        [
+          "Day 5 Departure: Virunga Lodge to Kigali International Airport",
+          [
+            "After a leisurely breakfast at Virunga Lodge, bid farewell to the Virunga Mountains and enjoy the scenic drive back through Rwanda's rolling hills to Kigali International Airport in good time for your onward flight.",
+            "Meals: Breakfast",
+            "Accommodation: None (end of tour)"
+          ]
+        ]
+      ],
+      "includes": [
+        "4x4 private safari car",
+        "Personal professional tour guide",
+        "Meals as stipulated in the itinerary",
+        "Entrance fees",
+        "All government taxes and levies including 18% VAT",
+        "Mineral water",
+        "Accommodation as stipulated in the itinerary",
+        "Travel insurance",
+        "Airport transfers",
+        "Excursion as stipulated in the itinerary"
+      ],
+      "excludes": [
+        "Tips and gratuities",
+        "Personal items",
+        "International flights",
+        "Government-imposed increases in taxes and/or park fees"
+      ],
+      "lodging": [
+        [
+          "Day 1",
+          "The Retreat, Kigali",
+          "Dinner & breakfast"
+        ],
+        [
+          "Days 2-4",
+          "Virunga Lodge, Volcanoes National Park",
+          "Full board"
+        ]
+      ],
+      "dayMeta": [
+        {
+          "meals": "Dinner",
+          "stay": "The Retreat, Kigali",
+          "trek": ""
+        },
+        {
+          "meals": "Breakfast, Lunch, Dinner",
+          "stay": "Virunga Lodge",
+          "trek": "Optional Kigali city tour (2.5 to 3 hr drive)"
+        },
+        {
+          "meals": "Breakfast, Lunch, Dinner",
+          "stay": "Virunga Lodge",
+          "trek": "Mountain gorilla trek (1 hr encounter)"
+        },
+        {
+          "meals": "Breakfast, Lunch, Dinner",
+          "stay": "Virunga Lodge",
+          "trek": "Optional golden monkey trek or cultural visit"
+        },
+        {
+          "meals": "Breakfast",
+          "stay": "None (end of tour)",
+          "trek": "Transfer to Kigali Airport"
+        }
+      ],
+      "highlights": [
+        "Spend one unforgettable hour with a habituated mountain gorilla family in Volcanoes National Park",
+        "Three nights at iconic Virunga Lodge overlooking the Virunga volcanoes and twin lakes of Burera and Ruhondo",
+        "Boutique arrival night at The Retreat in Kigali with optional Genocide Memorial city tour",
+        "Optional golden monkey trekking through bamboo forests or a guided Rwandan community cultural experience"
+      ],
+      "bestTime": "June to September and December to February offer the driest trekking trails. March to May is the long rainy season; October to November is the short rainy season.",
+      "fromPrice": 5100,
+      "rateIntro": "Indicative rate per person for a private group of 2 guests sharing.",
+      "rates": {
+        "headers": [
+          "Group Size",
+          "Rate per Person"
+        ],
+        "rows": [
+          [
+            "2 Guests (Private)",
+            ",100 pp"
+          ]
+        ]
+      },
+      "stayTable": {
+        "title": "Accommodations",
+        "headers": [
+          "Day",
+          "Accommodation",
+          "Location",
+          "Type"
+        ],
+        "rows": [
+          [
+            "Day 1",
+            "The Retreat, Kigali",
+            "Kigali",
+            "Luxury Boutique Hotel"
+          ],
+          [
+            "Days 2-4",
+            "Virunga Lodge",
+            "Volcanoes National Park",
+            "Luxury Volcano Lodge"
+          ]
+        ]
+      },
+      "tipping": "Driver-guide and gorilla trackers tipping is discretionary and excluded from the package rate.",
+      "notes": [
+        "Minimum age for gorilla trekking in Rwanda is 15 years.",
+        "Reasonable physical fitness is recommended; trekking duration varies over steep, sometimes muddy forest terrain.",
+        "Maximum encounter time is strictly 1 hour; maintain at least 10 metres distance, no flash photography, no eating or drinking near gorillas, and do not trek if unwell.",
+        "Health and safety: consult a travel clinic before departure, pack prescription medications, carry medical evacuation insurance, and use insect repellent."
+      ],
+      "logistics": [
+        {
+          "title": "What to Pack for Gorilla Trekking",
+          "body": "Lightweight long-sleeved shirts and trousers, waterproof hiking boots with ankle support, long socks, waterproof jacket or rain poncho, gardening gloves, hat and sunglasses, sunscreen and insect repellent, small backpack, reusable water bottle, camera with spare batteries, optional binoculars, and personal medication."
+        },
+        {
+          "title": "Seasonal Trekking Conditions",
+          "body": "Available year-round. June to September and December to February are drier and more favorable for hiking. March to May brings long rains and October to November brings short rains, when trails can be muddy and slippery."
+        }
+      ],
+      "stops": [
+        "Kigali",
+        "Volcanoes National Park",
+        "Twin Lakes"
+      ],
+      "style": "Luxury Lodge",
+      "country": "rwanda"
     }
   },
   "articles": [

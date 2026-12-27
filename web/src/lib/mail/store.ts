@@ -946,3 +946,9 @@ export async function bulkUpdateMailThreads(
   ])
   return { action, count: res.rowCount || 0, affectedMessages }
 }
+
+export async function getRecentUnreadMailThreads(limit = 5): Promise<MailThreadSummary[]> {
+  if (!(await ensureMailTablesReady())) return []
+  const allInbox = await listMailThreads({ folder: 'inbox', limit: 60 })
+  return allInbox.filter((t) => !t.isRead).slice(0, limit)
+}

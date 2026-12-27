@@ -50,7 +50,12 @@ import { buildPhotoChoices, collectUniquePhotos, StudioMedia } from './studio/St
 import { StudioOverview, type StudioSectionId } from './studio/StudioOverview'
 import { StudioPackages } from './studio/StudioPackages'
 import { StudioWebsiteContent, type WebsiteTabId } from './studio/StudioWebsiteContent'
-import type { ComposeMailDraft, MailConfigStatus, MailFolderCounts } from '@/lib/mail/types'
+import type {
+  ComposeMailDraft,
+  MailConfigStatus,
+  MailFolderCounts,
+  MailThreadSummary,
+} from '@/lib/mail/types'
 import { useToast } from './ToastProvider'
 
 const SECTION_META: Record<
@@ -167,12 +172,15 @@ export function StudioCockpit({
   const [pendingPackageCode, setPendingPackageCode] = useState<string | null>(null)
   const [websiteTab, setWebsiteTab] = useState<WebsiteTabId>('contact')
   const [mailCounts, setMailCounts] = useState<MailFolderCounts | null>(null)
+  const [unreadMailThreads, setUnreadMailThreads] = useState<MailThreadSummary[]>([])
+  const [pendingMailThreadId, setPendingMailThreadId] = useState<string | null>(null)
   const [mailConfig, setMailConfig] = useState<MailConfigStatus | null>(null)
   const [mailReloadSignal, setMailReloadSignal] = useState(0)
   const [composeDraft, setComposeDraft] = useState<ComposeMailDraft | null>(null)
 
   const notifRef = useRef<HTMLDivElement | null>(null)
   const lastCountsFetchRef = useRef<number>(0)
+  const prevUnreadMailRef = useRef<number | null>(null)
 
   const fetchMailCounts = useCallback(async () => {
     lastCountsFetchRef.current = Date.now()
@@ -181,9 +189,22 @@ export function StudioCockpit({
       if (!res.ok) return
       const json = (await res.json()) as {
         counts: MailFolderCounts
+        recentUnread?: MailThreadSummary[]
         config: MailConfigStatus
       }
-      if (json.counts) setMailCounts(json.counts)
+      if (json.counts) {
+        if (
+          prevUnreadMailRef.current !== null &&
+          json.counts.inboxUnread > prevUnreadMailRef.current
+        ) {
+          setMailReloadSignal((n) => n + 1)
+        }
+        prevUnreadMailRef.current = json.counts.inboxUnread
+        setMailCounts(json.counts)
+      }
+      if (Array.isArray(json.recentUnread)) {
+        setUnreadMailThreads(json.recentUnread)
+      }
       if (json.config) setMailConfig(json.config)
     } catch {
       // Non-blocking badge refresh
@@ -192,13 +213,23 @@ export function StudioCockpit({
 
   useEffect(() => {
     void fetchMailCounts()
-    const onVisibility = () => {
+    const maybeRefresh = () => {
       if (document.visibilityState !== 'visible') return
-      if (Date.now() - lastCountsFetchRef.current < 30_000) return
+      if (Date.now() - lastCountsFetchRef.current < 4_000) return
       void fetchMailCounts()
     }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void fetchMailCounts()
+      }
+    }, 15_000)
+    document.addEventListener('visibilitychange', maybeRefresh)
+    window.addEventListener('focus', maybeRefresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', maybeRefresh)
+      window.removeEventListener('focus', maybeRefresh)
+    }
   }, [fetchMailCounts])
 
   useEffect(() => {
@@ -259,6 +290,16 @@ export function StudioCockpit({
   )
 
   const notificationItems = useMemo(() => {
+    const mailNotifs = unreadMailThreads.map((m) => ({
+      key: `mail:${m.threadId}`,
+      type: 'mail' as const,
+      id: m.threadId,
+      title: m.fromName || m.fromEmail || 'Email sender',
+      kind: 'Unread email',
+      sub: m.subject || '(No subject)',
+      at: m.latestAt,
+      unread: true,
+    }))
     const enquiryNotifs = unreadEnquiries.map((e) => ({
       key: `enq:${e.id}`,
       type: 'enquiry' as const,
@@ -282,10 +323,10 @@ export function StudioCockpit({
         at: n.requestedAt,
         unread: !n.isRead,
       }))
-    return [...enquiryNotifs, ...recentNewsletterNotifs].sort(
+    return [...mailNotifs, ...enquiryNotifs, ...recentNewsletterNotifs].sort(
       (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
     )
-  }, [unreadEnquiries, data.newsletter])
+  }, [unreadMailThreads, unreadEnquiries, data.newsletter])
 
   const navigateSection = useCallback(
     (next: StudioSectionId, nextWebsiteTab?: WebsiteTabId) => {
@@ -323,11 +364,19 @@ export function StudioCockpit({
 
   const handleMailCountsChange = useCallback(
     (nextCounts: MailFolderCounts, nextConfig: MailConfigStatus | null) => {
+      prevUnreadMailRef.current = nextCounts.inboxUnread
       setMailCounts(nextCounts)
       if (nextConfig) setMailConfig(nextConfig)
+      if (nextCounts.inboxUnread === 0) {
+        setUnreadMailThreads([])
+      }
     },
     [],
   )
+
+  const clearPendingMailThread = useCallback(() => {
+    setPendingMailThreadId(null)
+  }, [])
 
   const clearPendingInbox = useCallback(() => {
     setPendingEnquiryId(null)
@@ -366,6 +415,25 @@ export function StudioCockpit({
           body: JSON.stringify({}),
         })
         if (res.ok) nextNews = (await res.json()) as NewsletterSignup[]
+      }
+      if (unreadMailThreads.length > 0) {
+        const res = await fetch('/api/studio/mail/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            threadIds: unreadMailThreads.map((t) => t.threadId),
+            action: 'read',
+          }),
+        })
+        if (res.ok) {
+          const json = (await res.json()) as { counts?: MailFolderCounts }
+          if (json.counts) {
+            prevUnreadMailRef.current = json.counts.inboxUnread
+            setMailCounts(json.counts)
+          }
+          setUnreadMailThreads([])
+          setMailReloadSignal((n) => n + 1)
+        }
       }
       const byId = new Map(updated.map((u) => [u.id, u]))
       setData((prev) => ({
@@ -823,7 +891,13 @@ export function StudioCockpit({
             <div ref={notifRef} className="relative">
               <button
                 type="button"
-                onClick={() => setNotifOpen((prev) => !prev)}
+                onClick={() =>
+                  setNotifOpen((prev) => {
+                    const next = !prev
+                    if (next) void fetchMailCounts()
+                    return next
+                  })
+                }
                 aria-expanded={notifOpen}
                 aria-haspopup="dialog"
                 aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
@@ -873,12 +947,19 @@ export function StudioCockpit({
                       <button
                         key={item.key}
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          if (item.type === 'mail' && item.id) {
+                            setPendingMailThreadId(item.id)
+                            setSection('mail')
+                            setNotifOpen(false)
+                            setMobileNavOpen(false)
+                            return
+                          }
                           openInbox(
                             item.type === 'enquiry' ? item.id : undefined,
                             item.type === 'newsletter' ? 'newsletter' : 'enquiries',
                           )
-                        }
+                        }}
                         className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[#F4F1EC]"
                       >
                         <span
@@ -990,6 +1071,8 @@ export function StudioCockpit({
               onCountsChange={handleMailCountsChange}
               onOpenEnquiryByRef={openEnquiryByRef}
               reloadSignal={mailReloadSignal}
+              initialThreadId={pendingMailThreadId}
+              onClearInitialThread={clearPendingMailThread}
             />
           )}
 

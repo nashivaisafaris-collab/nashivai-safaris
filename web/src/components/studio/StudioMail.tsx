@@ -9,8 +9,10 @@ import {
   ArrowSquareOut,
   CaretDown,
   Check,
+  DownloadSimple,
   Envelope,
   EnvelopeOpen,
+  FileText,
   GearSix,
   MagnifyingGlass,
   Minus,
@@ -25,6 +27,7 @@ import {
 import { formatDateShort } from '@/lib/format'
 import type {
   ComposeMailDraft,
+  MailAttachmentMeta,
   MailConfigStatus,
   MailFolderCounts,
   MailMessage,
@@ -33,6 +36,7 @@ import type {
 } from '@/lib/mail/types'
 import { CustomSelect } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
+import { StudioMailAttachmentModal } from './StudioMailAttachmentModal'
 import {
   SAFARI_MAIL_TEMPLATE_OPTIONS,
   SAFARI_MAIL_TEMPLATES,
@@ -52,6 +56,8 @@ interface StudioMailProps {
   onCountsChange: (counts: MailFolderCounts, config: MailConfigStatus | null) => void
   onOpenEnquiryByRef?: (refCode: string) => void
   reloadSignal?: number
+  initialThreadId?: string | null
+  onClearInitialThread?: () => void
 }
 
 function StatusDot({ ok, label }: { ok: boolean; label: string }) {
@@ -74,6 +80,8 @@ export function StudioMail({
   onCountsChange,
   onOpenEnquiryByRef,
   reloadSignal = 0,
+  initialThreadId = null,
+  onClearInitialThread,
 }: StudioMailProps) {
   const { toast } = useToast()
   const [folder, setFolder] = useState<MailViewFolder>('inbox')
@@ -101,6 +109,7 @@ export function StudioMail({
   const [quickTemplateId, setQuickTemplateId] = useState('')
   const [sendingReply, setSendingReply] = useState(false)
   const [setupOpen, setSetupOpen] = useState(false)
+  const [previewAttachment, setPreviewAttachment] = useState<MailAttachmentMeta | null>(null)
   const replyInputRef = useRef<HTMLTextAreaElement | null>(null)
   const lastAutoSyncRef = useRef<number>(0)
   const folderRef = useRef<MailViewFolder>(folder)
@@ -226,6 +235,54 @@ export function StudioMail({
     },
     [onCountsChange, toast],
   )
+
+  useEffect(() => {
+    if (!initialThreadId) return
+    const match = threads.find((t) => t.threadId === initialThreadId)
+    if (match) {
+      void openThread(match)
+      onClearInitialThread?.()
+      return
+    }
+    setFolder('inbox')
+    setSelectedThreadId(initialThreadId)
+    setLoadingThread(true)
+    fetch(`/api/studio/mail?threadId=${encodeURIComponent(initialThreadId)}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (json: { messages?: MailMessage[]; config?: MailConfigStatus } | null) => {
+        if (!json) return
+        const loaded = json.messages || []
+        setMessages(loaded)
+        if (json.config) setConfig(json.config)
+        if (loaded.length > 0) {
+          setExpandedIds(new Set([loaded[loaded.length - 1].id]))
+        }
+        const patchRes = await fetch(
+          `/api/studio/mail/${encodeURIComponent(initialThreadId)}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scope: 'thread', isRead: true }),
+          },
+        )
+        if (patchRes.ok) {
+          const pJson = (await patchRes.json()) as { counts?: MailFolderCounts }
+          if (pJson.counts) {
+            setCounts(pJson.counts)
+            onCountsChange(pJson.counts, json.config || null)
+          }
+          setThreads((prev) =>
+            prev.map((t) =>
+              t.threadId === initialThreadId ? { ...t, isRead: true, unreadCount: 0 } : t,
+            ),
+          )
+        }
+      })
+      .finally(() => {
+        setLoadingThread(false)
+        onClearInitialThread?.()
+      })
+  }, [initialThreadId, onClearInitialThread, onCountsChange, openThread, threads])
 
   const patchThread = async (
     threadId: string,
@@ -1383,20 +1440,56 @@ export function StudioMail({
                           )}
 
                           {msg.attachments.length > 0 && (
-                            <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-[rgba(43,41,38,0.08)] bg-[#F4F1EC]/35 px-4 py-2.5">
-                              {msg.attachments.map((att) => (
-                                <a
-                                  key={att.id}
-                                  href={`/api/studio/mail/attachments/${encodeURIComponent(att.id)}`}
-                                  className="tactile inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-2.5 py-1.5 text-[12px] text-[#1F1D1A] hover:border-[#B87352]"
-                                >
-                                  <Paperclip size={12} className="text-[#8C4E31]" />
-                                  <span className="max-w-[200px] truncate">{att.filename}</span>
-                                  <span className="tabular-nums text-[11px] text-[#635B52]">
-                                    ({Math.max(1, Math.round(att.sizeBytes / 1024))} KB)
-                                  </span>
-                                </a>
-                              ))}
+                            <div className="flex shrink-0 flex-wrap gap-2 border-t border-[rgba(43,41,38,0.08)] bg-[#F4F1EC]/35 px-4 py-2.5">
+                              {msg.attachments.map((att) => {
+                                const mime = (att.contentType || '').split(';')[0].trim().toLowerCase()
+                                const isPdf = mime === 'application/pdf' || att.filename.toLowerCase().endsWith('.pdf')
+                                const isImg = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'].includes(mime)
+                                const dlUrl = `/api/studio/mail/attachments/${encodeURIComponent(att.id)}`
+                                const inlineUrl = `${dlUrl}?inline=1`
+                                return (
+                                  <div
+                                    key={att.id}
+                                    className="inline-flex max-w-full items-center overflow-hidden rounded-[5px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] transition-colors hover:border-[#B87352]"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => setPreviewAttachment(att)}
+                                      title={`Preview ${att.filename}`}
+                                      className="flex min-w-0 items-center gap-2 px-2.5 py-1.5 text-left text-[12px] text-[#1F1D1A] hover:bg-[#F4F1EC]/70"
+                                    >
+                                      {isImg ? (
+                                        <img
+                                          src={inlineUrl}
+                                          alt=""
+                                          className="h-6 w-6 shrink-0 rounded-[3px] border border-[rgba(43,41,38,0.12)] object-cover"
+                                        />
+                                      ) : isPdf ? (
+                                        <span className="shrink-0 rounded-[3px] bg-[#B84A39]/14 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-[#9A3323]">
+                                          PDF
+                                        </span>
+                                      ) : (
+                                        <FileText size={14} className="shrink-0 text-[#8C4E31]" />
+                                      )}
+                                      <span className="max-w-[180px] truncate font-medium">
+                                        {att.filename}
+                                      </span>
+                                      <span className="shrink-0 tabular-nums text-[11px] text-[#635B52]">
+                                        ({Math.max(1, Math.round(att.sizeBytes / 1024))} KB)
+                                      </span>
+                                    </button>
+                                    <a
+                                      href={dlUrl}
+                                      download={att.filename}
+                                      title={`Download ${att.filename}`}
+                                      aria-label={`Download ${att.filename}`}
+                                      className="flex h-full items-center border-l border-[rgba(43,41,38,0.12)] px-2 py-1.5 text-[#5E5850] hover:bg-[#EAE4DA] hover:text-[#1F1D1A]"
+                                    >
+                                      <DownloadSimple size={13} />
+                                    </a>
+                                  </div>
+                                )
+                              })}
                             </div>
                           )}
 
@@ -1525,6 +1618,11 @@ export function StudioMail({
         webhookUrl={webhookUrl}
         onClose={() => setSetupOpen(false)}
         onCopyFailed={() => toast({ title: 'Copy failed', tone: 'warning' })}
+      />
+
+      <StudioMailAttachmentModal
+        attachment={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
       />
     </div>
   )

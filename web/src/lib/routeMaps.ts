@@ -390,6 +390,7 @@ export const SAFARI_ROUTES: Record<string, SafariRouteEntry> = {
   R02: ['east', 'kigali volcanoes volcanoes arusha crater crater serengeti serengeti serengeti jro'],
   R03: ['rwanda-all', 'kigali akagera akagera nyungwe nyungwe volcanoes kigali'],
   R04: ['rwanda-all', 'kigali nyungwe nyungwe kivu kigali'],
+  R05: ['rwanda', 'kigali volcanoes volcanoes volcanoes kigali'],
   S01: ['kruger', 'cape cape peninsula franschhoek stellenbosch sabi sabi sabi sabi johannesburg'],
   S02: ['cape', 'cape peninsula hermanus knysna tsitsikamma eastern eastern eastern gqeberha'],
   S03: ['south-africa-east', 'waterberg waterberg waterberg madikwe madikwe madikwe johannesburg', 'johannesburg'],

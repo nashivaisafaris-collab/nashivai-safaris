@@ -976,6 +976,98 @@ async function syncAfrica9CountriesIfNeeded(client: PoolClient, initial: StudioP
   }
 }
 
+async function syncRwandaVirungaIfNeeded(
+  client: PoolClient,
+  initial: StudioPayload,
+): Promise<void> {
+  const flag = await client.query(
+    "SELECT 1 FROM site_settings WHERE key = 'rwanda_virunga_r05_v1' LIMIT 1",
+  )
+  if (flag.rowCount && flag.rowCount > 0) return
+
+  const r05 = initial.allTrips.find((t) => t.id.toUpperCase() === 'R05')
+  if (!r05) return
+
+  await client.query('BEGIN')
+  try {
+    const maxTripOrderRes = await client.query(
+      'SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM trips',
+    )
+    const nextTripOrder = Number(maxTripOrderRes.rows[0]?.max_order ?? 0) + 1
+
+    await client.query(
+      `INSERT INTO trips (
+        id, title, type, days, pic, intro, route, includes, excludes,
+        lodging, day_meta, highlights, best_time, from_price, rate_intro,
+        rates, stay_table, tipping, notes, logistics, stops, style,
+        country, status, route_map, sort_order
+      ) VALUES (
+        $1,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb,
+        $10::jsonb,$11::jsonb,$12::jsonb,$13,$14,$15,
+        $16::jsonb,$17::jsonb,$18::jsonb,$19::jsonb,$20::jsonb,$21::jsonb,$22,
+        $23,$24,$25::jsonb,$26
+      ) ON CONFLICT (id) DO NOTHING`,
+      [
+        r05.id,
+        r05.title ?? '',
+        r05.type ?? 'Luxury',
+        Number(r05.days ?? 5),
+        JSON.stringify(r05.pic ?? 311),
+        r05.intro ?? '',
+        JSON.stringify(r05.route ?? []),
+        JSON.stringify(r05.includes ?? []),
+        JSON.stringify(r05.excludes ?? []),
+        JSON.stringify(r05.lodging ?? []),
+        JSON.stringify(r05.dayMeta ?? []),
+        JSON.stringify(r05.highlights ?? []),
+        r05.bestTime ?? '',
+        typeof r05.fromPrice === 'number' ? r05.fromPrice : null,
+        r05.rateIntro ?? '',
+        r05.rates ? JSON.stringify(r05.rates) : null,
+        r05.stayTable ? JSON.stringify(r05.stayTable) : null,
+        JSON.stringify(r05.tipping ?? ''),
+        JSON.stringify(r05.notes ?? []),
+        JSON.stringify(r05.logistics ?? []),
+        JSON.stringify(r05.stops ?? []),
+        r05.style ?? 'Luxury Lodge',
+        r05.country ?? 'rwanda',
+        r05.status ?? 'published',
+        r05.routeMap ? JSON.stringify(r05.routeMap) : null,
+        nextTripOrder,
+      ],
+    )
+
+    for (const destId of ['volcanoes', 'kigali']) {
+      const existingRes = await client.query(
+        'SELECT linked_trips FROM destinations WHERE id = $1 LIMIT 1',
+        [destId],
+      )
+      if (existingRes.rowCount && existingRes.rowCount > 0) {
+        const prevLinks = Array.isArray(existingRes.rows[0].linked_trips)
+          ? (existingRes.rows[0].linked_trips as string[])
+          : []
+        if (!prevLinks.includes('R05')) {
+          await client.query(
+            'UPDATE destinations SET linked_trips = $2::jsonb, updated_at = NOW() WHERE id = $1',
+            [destId, JSON.stringify([...prevLinks, 'R05'])],
+          )
+        }
+      }
+    }
+
+    await client.query(
+      `INSERT INTO site_settings (key, value)
+       VALUES ('rwanda_virunga_r05_v1', $1::jsonb)
+       ON CONFLICT (key) DO NOTHING`,
+      [JSON.stringify({ syncedAt: new Date().toISOString() })],
+    )
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  }
+}
+
 export async function ensureDatabaseReady(buildInitialSeed: () => StudioPayload): Promise<void> {
   if (!isPostgresConfigured()) return
   if (!globalThis.__nashivaiDbReadyPromise) {
@@ -990,6 +1082,7 @@ export async function ensureDatabaseReady(buildInitialSeed: () => StudioPayload)
         await syncTanzaniaExpansionIfNeeded(client, initial)
         await syncLengaiNyasaIfNeeded(client, initial)
         await syncAfrica9CountriesIfNeeded(client, initial)
+        await syncRwandaVirungaIfNeeded(client, initial)
         await migrateLegacyMediaUrls(client)
       } finally {
         client.release()

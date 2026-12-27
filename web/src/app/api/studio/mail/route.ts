@@ -7,6 +7,7 @@ import {
   getMailFolderCounts,
   getMailMessageById,
   getMailThreadMessages,
+  getRecentUnreadMailThreads,
   listMailThreads,
   markEnquiryRepliedByRef,
   upsertMailMessage,
@@ -64,8 +65,11 @@ export async function GET(req: Request) {
     const config = getMailConfigStatus()
 
     if (searchParams.get('countsOnly') === '1') {
-      const counts = await getMailFolderCounts()
-      return NextResponse.json({ counts, config })
+      const [counts, recentUnread] = await Promise.all([
+        getMailFolderCounts(),
+        getRecentUnreadMailThreads(5),
+      ])
+      return NextResponse.json({ counts, recentUnread, config })
     }
 
     const threadId = (searchParams.get('threadId') || '').trim()
