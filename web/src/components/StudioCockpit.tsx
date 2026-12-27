@@ -118,7 +118,7 @@ const SECTION_META: Record<
   users: {
     title: 'Users',
     subtitle: 'Team members who receive email alerts for new enquiries and mail.',
-    group: 'Site',
+    group: 'Operations',
   },
 }
 
@@ -133,6 +133,7 @@ const NAV_GROUPS: {
       { id: 'analytics', title: 'Analytics', icon: ChartLineUp },
       { id: 'mail', title: 'Mail', icon: EnvelopeSimple },
       { id: 'inbox', title: 'Enquiries', icon: Tray },
+      { id: 'users', title: 'Users', icon: UsersThree },
     ],
   },
   {
@@ -149,7 +150,6 @@ const NAV_GROUPS: {
       { id: 'homepage', title: 'Homepage & Videos', icon: FilmStrip },
       { id: 'media', title: 'Videos & Photos', icon: Images },
       { id: 'website', title: 'Site & Content', icon: Globe },
-      { id: 'users', title: 'Users', icon: UsersThree },
     ],
   },
 ]
