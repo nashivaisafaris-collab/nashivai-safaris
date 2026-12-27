@@ -847,3 +847,102 @@ export async function getMaxImapUidForFolder(imapFolder: string): Promise<number
   ])
   return Math.max(Number(msgRes.rows[0]?.max_uid || 0), Number(curRes.rows[0]?.last_uid || 0))
 }
+
+export type BulkMailAction =
+  | 'read'
+  | 'unread'
+  | 'star'
+  | 'unstar'
+  | 'archive'
+  | 'inbox'
+  | 'trash'
+  | 'delete'
+
+export async function bulkUpdateMailThreads(
+  threadIds: string[],
+  action: BulkMailAction,
+): Promise<{ action: BulkMailAction; count: number; affectedMessages: AffectedMailRef[] }> {
+  const cleanIds = Array.from(
+    new Set(
+      threadIds
+        .map((v) => String(v || '').trim())
+        .filter((v) => v.length > 0 && v.length <= 120),
+    ),
+  ).slice(0, 100)
+
+  if (cleanIds.length === 0) {
+    return { action, count: 0, affectedMessages: [] }
+  }
+
+  await ensureMailTablesReady()
+  const pool = getPgPool()
+
+  const found = await pool.query<{
+    id: string
+    folder: string
+    imap_folder: string | null
+    imap_uid: number | null
+    message_id_header: string | null
+  }>(
+    `SELECT id, folder, imap_folder, imap_uid, message_id_header
+     FROM mail_messages
+     WHERE thread_id = ANY($1::text[])`,
+    [cleanIds],
+  )
+
+  const affectedMessages: AffectedMailRef[] = found.rows.map((r) => ({
+    id: r.id,
+    imapFolder: r.imap_folder,
+    imapUid: r.imap_uid !== null && r.imap_uid !== undefined ? Number(r.imap_uid) : null,
+    messageIdHeader: r.message_id_header,
+    folder: r.folder as MailFolder,
+  }))
+
+  if (affectedMessages.length === 0) {
+    return { action, count: 0, affectedMessages: [] }
+  }
+
+  if (action === 'read' || action === 'unread') {
+    const res = await pool.query(
+      'UPDATE mail_messages SET is_read = $2, updated_at = NOW() WHERE thread_id = ANY($1::text[])',
+      [cleanIds, action === 'read'],
+    )
+    return { action, count: res.rowCount || 0, affectedMessages }
+  }
+
+  if (action === 'star' || action === 'unstar') {
+    const res = await pool.query(
+      'UPDATE mail_messages SET is_starred = $2, updated_at = NOW() WHERE thread_id = ANY($1::text[])',
+      [cleanIds, action === 'star'],
+    )
+    return { action, count: res.rowCount || 0, affectedMessages }
+  }
+
+  if (action === 'archive' || action === 'inbox' || action === 'trash') {
+    const res = await pool.query(
+      'UPDATE mail_messages SET folder = $2, updated_at = NOW() WHERE thread_id = ANY($1::text[])',
+      [cleanIds, action],
+    )
+    return { action, count: res.rowCount || 0, affectedMessages }
+  }
+
+  const normalizedDeleted = Array.from(
+    new Set(
+      found.rows
+        .map((r) => normalizeMessageId(r.message_id_header))
+        .filter((v): v is string => Boolean(v)),
+    ),
+  )
+  if (normalizedDeleted.length > 0) {
+    await pool.query(
+      `INSERT INTO mail_deleted_ids (message_id_header)
+       SELECT UNNEST($1::text[])
+       ON CONFLICT DO NOTHING`,
+      [normalizedDeleted],
+    )
+  }
+  const res = await pool.query('DELETE FROM mail_messages WHERE thread_id = ANY($1::text[])', [
+    cleanIds,
+  ])
+  return { action, count: res.rowCount || 0, affectedMessages }
+}

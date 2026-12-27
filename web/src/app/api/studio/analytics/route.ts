@@ -8,7 +8,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000
 const HEATMAP_URLS = [
   'https://nashivaisafaris.com/',
   'https://nashivaisafaris.com/safaris',
-  'https://nashivaisafaris.com/plan',
+  'https://nashivaisafaris.com/map',
 ]
 
 export interface AnalyticsResponse {
@@ -262,7 +262,7 @@ export async function GET(req: Request) {
         WHERE timestamp >= now() - interval ${days} day AND coalesce(toString(properties.$session_id), '') != ''
         GROUP BY session_id
         ORDER BY max(timestamp) DESC
-        LIMIT 8`,
+        LIMIT 25`,
       ).catch(() => []),
       runHogQl(
         uiHost,

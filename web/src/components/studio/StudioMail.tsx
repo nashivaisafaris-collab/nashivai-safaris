@@ -1,21 +1,25 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Archive,
   ArrowBendUpLeft,
   ArrowLeft,
   ArrowsClockwise,
   ArrowSquareOut,
+  CaretDown,
+  Check,
   Envelope,
   EnvelopeOpen,
   GearSix,
   MagnifyingGlass,
+  Minus,
   Paperclip,
   PaperPlaneRight,
   PencilSimple,
   Star,
   Trash,
+  Tray,
   X,
 } from '@phosphor-icons/react'
 import { formatDateShort } from '@/lib/format'
@@ -73,6 +77,13 @@ export function StudioMail({
 }: StudioMailProps) {
   const { toast } = useToast()
   const [folder, setFolder] = useState<MailViewFolder>('inbox')
+  const [mailFilter, setMailFilter] = useState<
+    'all' | 'read' | 'unread' | 'starred' | 'unstarred' | 'enquiries' | 'attachments'
+  >('all')
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const filterMenuRef = useRef<HTMLDivElement | null>(null)
   const [query, setQuery] = useState('')
   const [threads, setThreads] = useState<MailThreadSummary[]>([])
   const [counts, setCounts] = useState<MailFolderCounts | null>(null)
@@ -144,6 +155,24 @@ export function StudioMail({
       window.setTimeout(() => replyInputRef.current?.focus(), 20)
     }
   }, [replyOpen])
+
+  useEffect(() => {
+    if (!filterMenuOpen) return
+    const onOutside = (e: MouseEvent) => {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(e.target as Node)) {
+        setFilterMenuOpen(false)
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilterMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onOutside)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onOutside)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [filterMenuOpen])
 
   const openThread = useCallback(
     async (summary: MailThreadSummary) => {
@@ -432,9 +461,139 @@ export function StudioMail({
 
   const selectFolder = (nextFolder: MailViewFolder) => {
     setFolder(nextFolder)
+    setMailFilter('all')
+    setSelectedIds(new Set())
     setSelectedThreadId(null)
     setMessages([])
     setReplyOpen(false)
+  }
+
+  const filteredThreads = useMemo(() => {
+    switch (mailFilter) {
+      case 'read':
+        return threads.filter((t) => t.isRead)
+      case 'unread':
+        return threads.filter((t) => !t.isRead)
+      case 'starred':
+        return threads.filter((t) => t.isStarred)
+      case 'unstarred':
+        return threads.filter((t) => !t.isStarred)
+      case 'enquiries':
+        return threads.filter((t) => Boolean(t.enquiryRef))
+      case 'attachments':
+        return threads.filter((t) => t.hasAttachments)
+      default:
+        return threads
+    }
+  }, [threads, mailFilter])
+
+  const FILTER_OPTIONS: {
+    id: 'all' | 'read' | 'unread' | 'starred' | 'unstarred' | 'enquiries' | 'attachments'
+    label: string
+    count: number
+  }[] = useMemo(
+    () => [
+      { id: 'all', label: 'All', count: threads.length },
+      { id: 'read', label: 'Read', count: threads.filter((t) => t.isRead).length },
+      { id: 'unread', label: 'Unread', count: threads.filter((t) => !t.isRead).length },
+      { id: 'starred', label: 'Starred', count: threads.filter((t) => t.isStarred).length },
+      { id: 'unstarred', label: 'Unstarred', count: threads.filter((t) => !t.isStarred).length },
+      { id: 'enquiries', label: 'Enquiries', count: threads.filter((t) => Boolean(t.enquiryRef)).length },
+      { id: 'attachments', label: 'Attachments', count: threads.filter((t) => t.hasAttachments).length },
+    ],
+    [threads],
+  )
+
+  const activeFilterLabel =
+    mailFilter === 'all'
+      ? ''
+      : FILTER_OPTIONS.find((o) => o.id === mailFilter)?.label || mailFilter
+
+  const visibleSelectedCount = useMemo(
+    () => filteredThreads.filter((t) => selectedIds.has(t.threadId)).length,
+    [filteredThreads, selectedIds],
+  )
+  const allVisibleSelected =
+    filteredThreads.length > 0 && visibleSelectedCount === filteredThreads.length
+  const someVisibleSelected = visibleSelectedCount > 0 && !allVisibleSelected
+
+  const toggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedIds(new Set())
+    } else {
+      setSelectedIds(new Set(filteredThreads.map((t) => t.threadId)))
+    }
+  }
+
+  const toggleSelectOne = (threadId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(threadId)) next.delete(threadId)
+      else next.add(threadId)
+      return next
+    })
+  }
+
+  const handleBulkAction = async (
+    action: 'read' | 'unread' | 'archive' | 'inbox' | 'trash' | 'delete',
+  ) => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0 || bulkBusy) return
+    setBulkBusy(true)
+    try {
+      const res = await fetch('/api/studio/mail/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ threadIds: ids, action }),
+      })
+      const json = (await res.json()) as {
+        ok?: boolean
+        counts?: MailFolderCounts
+        error?: string
+      }
+      if (!res.ok) throw new Error(json.error || 'Bulk update failed')
+      const idSet = new Set(ids)
+      const labelCount = `${ids.length} ${ids.length === 1 ? 'thread' : 'threads'}`
+
+      if (action === 'read' || action === 'unread') {
+        const isRead = action === 'read'
+        setThreads((prev) =>
+          prev.map((t) =>
+            idSet.has(t.threadId) ? { ...t, isRead, unreadCount: isRead ? 0 : 1 } : t,
+          ),
+        )
+        toast({ title: `Marked ${labelCount} ${isRead ? 'read' : 'unread'}`, tone: 'info' })
+      } else {
+        setThreads((prev) => prev.filter((t) => !idSet.has(t.threadId)))
+        if (selectedThreadId && idSet.has(selectedThreadId)) {
+          setSelectedThreadId(null)
+          setMessages([])
+          setReplyOpen(false)
+        }
+        const msg =
+          action === 'delete'
+            ? `Permanently deleted ${labelCount}`
+            : action === 'trash'
+              ? `Moved ${labelCount} to Trash`
+              : action === 'archive'
+                ? `Archived ${labelCount}`
+                : `Moved ${labelCount} to Inbox`
+        toast({ title: msg, tone: 'info' })
+      }
+
+      setSelectedIds(new Set())
+      if (json.counts) {
+        setCounts(json.counts)
+        onCountsChange(json.counts, config)
+      }
+    } catch (err) {
+      toast({
+        title: err instanceof Error ? err.message : 'Bulk action failed',
+        tone: 'error',
+      })
+    } finally {
+      setBulkBusy(false)
+    }
   }
 
   const selectedSummary = threads.find((t) => t.threadId === selectedThreadId) || null
@@ -628,9 +787,203 @@ export function StudioMail({
             selectedThreadId ? 'hidden' : 'flex'
           }`}
         >
-          <div className="flex shrink-0 items-center justify-between border-b border-[rgba(43,41,38,0.1)] px-3.5 py-2 text-[12px] text-[#635B52]">
-            <span className="font-semibold text-[#1F1D1A]">{activeFolderLabel}</span>
-            <span className="tabular-nums">{threads.length} threads</span>
+          {/* Thread List Header with Gmail-Style Select All + Filter Dropdown */}
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[rgba(43,41,38,0.1)] bg-[#FCFBF8] px-3 py-2 text-[12px] text-[#635B52]">
+            <div className="flex min-w-0 items-center gap-2">
+              <div ref={filterMenuRef} className="relative flex shrink-0 items-center">
+                <div className="flex items-center rounded-[4px] border border-[rgba(43,41,38,0.2)] bg-[#FCFBF8] hover:border-[#B87352]">
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={allVisibleSelected ? true : someVisibleSelected ? 'mixed' : false}
+                    aria-label="Select all visible threads"
+                    title="Select all visible threads"
+                    onClick={toggleSelectAll}
+                    disabled={filteredThreads.length === 0}
+                    className="flex h-6.5 w-6.5 items-center justify-center rounded-l-[3px] hover:bg-[#F4F1EC] disabled:opacity-40"
+                  >
+                    <span
+                      className={`flex h-3.5 w-3.5 items-center justify-center rounded-[2.5px] border transition-colors ${
+                        allVisibleSelected || someVisibleSelected
+                          ? 'border-[#B87352] bg-[#B87352] text-white'
+                          : 'border-[rgba(43,41,38,0.34)] bg-[#FCFBF8]'
+                      }`}
+                    >
+                      {allVisibleSelected ? (
+                        <Check size={9} weight="bold" />
+                      ) : someVisibleSelected ? (
+                        <Minus size={9} weight="bold" />
+                      ) : null}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={filterMenuOpen}
+                    aria-label="Filter conversations"
+                    title="Filter conversations"
+                    onClick={() => setFilterMenuOpen((open) => !open)}
+                    className="flex h-6.5 w-5 items-center justify-center rounded-r-[3px] border-l border-[rgba(43,41,38,0.12)] text-[#5E5850] hover:bg-[#F4F1EC] hover:text-[#1F1D1A]"
+                  >
+                    <CaretDown size={11} weight="bold" />
+                  </button>
+                </div>
+
+                {filterMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Filter mail"
+                    className="absolute top-[calc(100%+4px)] left-0 z-40 w-44 overflow-hidden rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] py-1 shadow-[0_12px_32px_rgba(29,28,25,0.16)]"
+                  >
+                    {FILTER_OPTIONS.map((opt) => {
+                      const isActive = mailFilter === opt.id
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMailFilter(opt.id)
+                            setSelectedIds(new Set())
+                            setFilterMenuOpen(false)
+                          }}
+                          className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-[12.5px] transition-colors ${
+                            isActive
+                              ? 'bg-[#EAE4DA]/80 font-semibold text-[#1F1D1A]'
+                              : 'text-[#35322E] hover:bg-[#F4F1EC]'
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          <span className="tabular-nums text-[11px] text-[#867E74]">
+                            {opt.count}
+                          </span>
+                        </button>
+                      )
+                    })}
+                    {selectedIds.size > 0 && (
+                      <>
+                        <div className="my-1 border-t border-[rgba(43,41,38,0.1)]" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSelectedIds(new Set())
+                            setFilterMenuOpen(false)
+                          }}
+                          className="flex w-full items-center justify-between px-3 py-1.5 text-left text-[12.5px] text-[#5E5850] hover:bg-[#F4F1EC] hover:text-[#1F1D1A]"
+                        >
+                          <span>None</span>
+                          <span className="text-[11px] text-[#867E74]">Clear</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <span className="truncate font-semibold text-[#1F1D1A]">
+                {selectedIds.size > 0 ? `${selectedIds.size} selected` : activeFolderLabel}
+              </span>
+
+              {selectedIds.size === 0 && mailFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMailFilter('all')
+                    setSelectedIds(new Set())
+                  }}
+                  title="Clear filter"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B87352]/35 bg-[#B87352]/10 px-2 py-0.5 text-[10.5px] font-medium text-[#8C4E31] hover:border-[#B87352]"
+                >
+                  <span>{activeFilterLabel}</span>
+                  <X size={10} />
+                </button>
+              )}
+            </div>
+
+            {selectedIds.size > 0 ? (
+              <div className="flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => void handleBulkAction('read')}
+                  title="Mark selected read"
+                  aria-label="Mark selected read"
+                  className="flex h-6.5 w-6.5 items-center justify-center rounded-[3px] text-[#46403A] hover:bg-[#EAE4DA] hover:text-[#1F1D1A] disabled:opacity-45"
+                >
+                  <EnvelopeOpen size={13.5} />
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => void handleBulkAction('unread')}
+                  title="Mark selected unread"
+                  aria-label="Mark selected unread"
+                  className="flex h-6.5 w-6.5 items-center justify-center rounded-[3px] text-[#46403A] hover:bg-[#EAE4DA] hover:text-[#1F1D1A] disabled:opacity-45"
+                >
+                  <Envelope size={13.5} />
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() =>
+                    void handleBulkAction(
+                      folder === 'archive' || folder === 'trash' ? 'inbox' : 'archive',
+                    )
+                  }
+                  title={
+                    folder === 'archive' || folder === 'trash'
+                      ? 'Move selected to Inbox'
+                      : 'Archive selected'
+                  }
+                  aria-label={
+                    folder === 'archive' || folder === 'trash'
+                      ? 'Move selected to Inbox'
+                      : 'Archive selected'
+                  }
+                  className="flex h-6.5 w-6.5 items-center justify-center rounded-[3px] text-[#46403A] hover:bg-[#EAE4DA] hover:text-[#1F1D1A] disabled:opacity-45"
+                >
+                  {folder === 'archive' || folder === 'trash' ? (
+                    <Tray size={13.5} />
+                  ) : (
+                    <Archive size={13.5} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => void handleBulkAction(folder === 'trash' ? 'delete' : 'trash')}
+                  title={
+                    folder === 'trash'
+                      ? 'Delete selected permanently'
+                      : 'Move selected to Trash'
+                  }
+                  aria-label={
+                    folder === 'trash'
+                      ? 'Delete selected permanently'
+                      : 'Move selected to Trash'
+                  }
+                  className="flex h-6.5 w-6.5 items-center justify-center rounded-[3px] text-[#46403A] hover:bg-[#F5E4E1] hover:text-[#B84A39] disabled:opacity-45"
+                >
+                  <Trash size={13.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set())}
+                  title="Clear selection"
+                  aria-label="Clear selection"
+                  className="flex h-6.5 w-6.5 items-center justify-center rounded-[3px] text-[#635B52] hover:bg-[#EAE4DA] hover:text-[#1F1D1A]"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+            ) : (
+              <span className="shrink-0 tabular-nums">
+                {mailFilter === 'all'
+                  ? `${threads.length} ${threads.length === 1 ? 'thread' : 'threads'}`
+                  : `${filteredThreads.length} of ${threads.length}`}
+              </span>
+            )}
           </div>
 
           <div className="min-h-0 flex-1 divide-y divide-[rgba(43,41,38,0.08)] overflow-y-auto">
@@ -648,21 +1001,58 @@ export function StudioMail({
                     : 'Incoming emails from Resend Inbound and Yatosha IMAP will appear here.'}
                 </p>
               </div>
+            ) : filteredThreads.length === 0 ? (
+              <div className="space-y-2.5 px-5 py-14 text-center">
+                <p className="text-[13px] font-medium text-[#262421]">
+                  No conversations match this filter
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMailFilter('all')
+                    setSelectedIds(new Set())
+                  }}
+                  className="tactile rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-3 py-1 text-[12px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
+                >
+                  Show all
+                </button>
+              </div>
             ) : (
-              threads.map((t) => {
+              filteredThreads.map((t) => {
                 const isSelected = selectedThreadId === t.threadId
+                const isChecked = selectedIds.has(t.threadId)
                 const displaySender = t.fromName || t.fromEmail || t.toEmails[0] || 'Unknown'
                 return (
                   <div
                     key={t.threadId}
-                    className={`group relative flex items-start gap-2.5 px-3 py-2.5 transition-colors ${
-                      isSelected
-                        ? 'bg-[#EAE4DA]/85'
-                        : !t.isRead
-                          ? 'bg-[#B87352]/[0.05] hover:bg-[#F4F1EC]'
-                          : 'hover:bg-[#F4F1EC]/80'
+                    className={`group relative flex items-start gap-2 px-3 py-2.5 transition-colors ${
+                      isChecked
+                        ? 'bg-[#B87352]/[0.09]'
+                        : isSelected
+                          ? 'bg-[#EAE4DA]/85'
+                          : !t.isRead
+                            ? 'bg-[#B87352]/[0.05] hover:bg-[#F4F1EC]'
+                            : 'hover:bg-[#F4F1EC]/80'
                     }`}
                   >
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={isChecked}
+                      aria-label={`Select ${displaySender}: ${t.subject}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleSelectOne(t.threadId)
+                      }}
+                      className={`mt-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
+                        isChecked
+                          ? 'border-[#B87352] bg-[#B87352] text-white'
+                          : 'border-[rgba(43,41,38,0.24)] bg-[#FCFBF8] hover:border-[#B87352]'
+                      }`}
+                    >
+                      {isChecked && <Check size={10} weight="bold" />}
+                    </button>
+
                     <div className="relative mt-0.5 shrink-0">
                       <span
                         className={`flex h-7 w-7 items-center justify-center rounded-full text-[10.5px] font-semibold ${avatarToneClass(displaySender)}`}

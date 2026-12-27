@@ -18,6 +18,8 @@ import type { AnalyticsResponse } from '@/app/api/studio/analytics/route'
 import { formatDateShort } from '@/lib/format'
 import type { StudioPayload } from '@/lib/types'
 
+const REPLAYS_PAGE_SIZE = 5
+
 function formatDuration(sec: number): string {
   if (sec < 60) return `${sec}s`
   const mins = Math.floor(sec / 60)
@@ -120,9 +122,11 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
   const [loading, setLoading] = useState(true)
   const [report, setReport] = useState<AnalyticsResponse | null>(null)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const [replaysPage, setReplaysPage] = useState(0)
 
   const loadAnalytics = useCallback(async (targetDays: 7 | 30 | 90, refresh = false) => {
     setLoading(true)
+    setReplaysPage(0)
     try {
       const qs = new URLSearchParams({ days: String(targetDays) })
       if (refresh) qs.set('refresh', '1')
@@ -531,41 +535,77 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
                 <p className="py-8 text-center text-[12.5px] text-[#635B52]">
                   No recorded sessions yet in this range.
                 </p>
-              ) : (
-                <div className="mt-2 divide-y divide-[rgba(43,41,38,0.08)]">
-                  {report.recentSessions.map((s) => (
-                    <div
-                      key={s.sessionId}
-                      className="flex items-center justify-between gap-3 py-2.5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-medium text-[#1F1D1A]">
-                          <span className="truncate">{s.country}</span>
-                          <span className="text-[#867E74]">·</span>
-                          <span className="text-[#5E5850]">{s.device}</span>
-                          <span className="rounded-[2px] bg-[#F4F1EC] px-1.5 py-0.5 font-mono text-[10.5px] text-[#46403A]">
-                            {s.entryPath}
-                          </span>
+              ) : (() => {
+                const allSessions = report.recentSessions
+                const totalPages = Math.max(1, Math.ceil(allSessions.length / REPLAYS_PAGE_SIZE))
+                const safePage = Math.min(replaysPage, totalPages - 1)
+                const startIdx = safePage * REPLAYS_PAGE_SIZE
+                const visibleSessions = allSessions.slice(startIdx, startIdx + REPLAYS_PAGE_SIZE)
+                return (
+                  <>
+                    <div className="mt-2 divide-y divide-[rgba(43,41,38,0.08)]">
+                      {visibleSessions.map((s) => (
+                        <div
+                          key={s.sessionId}
+                          className="flex items-center justify-between gap-3 py-2.5"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-medium text-[#1F1D1A]">
+                              <span className="truncate">{s.country}</span>
+                              <span className="text-[#867E74]">·</span>
+                              <span className="text-[#5E5850]">{s.device}</span>
+                              <span className="rounded-[2px] bg-[#F4F1EC] px-1.5 py-0.5 font-mono text-[10.5px] text-[#46403A]">
+                                {s.entryPath}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 text-[11.5px] text-[#635B52]">
+                              {formatDuration(s.durationSec)} · {s.pageviews}{' '}
+                              {s.pageviews === 1 ? 'page' : 'pages'} · {s.eventsCount}{' '}
+                              {s.eventsCount === 1 ? 'event' : 'events'} ·{' '}
+                              {formatDateShort(s.startedAt)}
+                            </div>
+                          </div>
+                          <a
+                            href={`${posthogUrl}/replay/${encodeURIComponent(s.sessionId)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="tactile inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-2.5 py-1 text-[11.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
+                          >
+                            <Eye size={12} className="text-[#8C4E31]" />
+                            <span>Watch</span>
+                          </a>
                         </div>
-                        <div className="mt-0.5 text-[11.5px] text-[#635B52]">
-                          {formatDuration(s.durationSec)} · {s.pageviews}{' '}
-                          {s.pageviews === 1 ? 'page' : 'pages'} · {s.eventsCount} events ·{' '}
-                          {formatDateShort(s.startedAt)}
+                      ))}
+                    </div>
+                    {totalPages > 1 && (
+                      <div className="mt-3 flex items-center justify-between border-t border-[rgba(43,41,38,0.08)] pt-2.5 text-[12px] text-[#5E5850]">
+                        <span className="tabular-nums">
+                          {startIdx + 1}-{Math.min(startIdx + REPLAYS_PAGE_SIZE, allSessions.length)} of{' '}
+                          {allSessions.length}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={safePage === 0}
+                            onClick={() => setReplaysPage((p) => Math.max(0, p - 1))}
+                            className="tactile rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-2.5 py-1 text-[11.5px] font-medium text-[#262421] hover:border-[#B87352] disabled:opacity-45"
+                          >
+                            Previous
+                          </button>
+                          <button
+                            type="button"
+                            disabled={safePage >= totalPages - 1}
+                            onClick={() => setReplaysPage((p) => Math.min(totalPages - 1, p + 1))}
+                            className="tactile rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#FCFBF8] px-2.5 py-1 text-[11.5px] font-medium text-[#262421] hover:border-[#B87352] disabled:opacity-45"
+                          >
+                            Next
+                          </button>
                         </div>
                       </div>
-                      <a
-                        href={`${posthogUrl}/replay/${encodeURIComponent(s.sessionId)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="tactile inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[rgba(43,41,38,0.16)] bg-[#F4F1EC] px-2.5 py-1 text-[11.5px] font-medium text-[#1F1D1A] hover:border-[#B87352]"
-                      >
-                        <Eye size={12} className="text-[#8C4E31]" />
-                        <span>Watch</span>
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    )}
+                  </>
+                )
+              })()}
             </div>
 
             <div className="rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
@@ -593,7 +633,7 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
                 {(report.heatmapUrls || [
                   'https://nashivaisafaris.com/',
                   'https://nashivaisafaris.com/safaris',
-                  'https://nashivaisafaris.com/plan',
+                  'https://nashivaisafaris.com/map',
                 ]).map((hmUrl) => {
                   const shortPath = hmUrl.replace(/^https?:\/\/[^/]+/, '') || '/'
                   return (
@@ -639,7 +679,7 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
                           </span>
                         </div>
                         <span className="shrink-0 tabular-nums text-[#5E5850]">
-                          {click.clicks} clicks
+                          {click.clicks} {click.clicks === 1 ? 'click' : 'clicks'}
                         </span>
                       </div>
                     ))}
