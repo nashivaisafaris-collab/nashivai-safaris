@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ArrowRight } from '@phosphor-icons/react'
+import { trackEvent } from '@/lib/analytics'
 import {
   clearSubmittedEnquiry,
   loadSubmittedEnquiry,
@@ -82,6 +83,7 @@ export function ContactFormClient({ contact }: ContactFormClientProps) {
         updatedAt: new Date().toISOString(),
       }
       const stored = saveSubmittedEnquiry('contact', enquiry)
+      trackEvent('contact_enquiry_submitted', { refCode: enquiry.refCode })
       setConfirmation(stored.enquiry)
       setSavedAt(stored.savedAt)
       setName('')

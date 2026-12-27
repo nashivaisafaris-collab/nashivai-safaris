@@ -22,6 +22,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { getCountryFlagSrc, getCountryName } from '@/lib/africanCountries'
+import { trackEvent } from '@/lib/analytics'
 import { assetPath, estimateTripCost, formatDaysLabel, formatUsd } from '@/lib/format'
 import { printSafariItineraryPdf } from '@/lib/printPdf'
 import type { Destination, Trip } from '@/lib/types'
@@ -52,6 +53,15 @@ export function SafariDetailClient({ trip, parks, relatedTrips }: SafariDetailCl
   const [activeTab, setActiveTab] = useState<ChapterTab>('itinerary')
   const [highlightedDay, setHighlightedDay] = useState<number | null>(null)
   const highlightTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    trackEvent('safari_viewed', {
+      code: trip.id,
+      title: trip.title,
+      country: trip.country,
+      days: trip.days,
+    })
+  }, [trip.id, trip.title, trip.country, trip.days])
 
   useEffect(() => {
     return () => {

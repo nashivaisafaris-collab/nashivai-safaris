@@ -18,6 +18,7 @@ import {
   getCountryName,
   sortCountriesByPriority,
 } from '@/lib/africanCountries'
+import { trackEvent } from '@/lib/analytics'
 import { assetPath, formatUsd, getPeakWindowLabel, MONTH_FULL, MONTH_SHORT } from '@/lib/format'
 import {
   clearSubmittedEnquiry,
@@ -635,6 +636,13 @@ export function ExpeditionPlanner({
         return
       }
       const stored = saveSubmittedEnquiry('planner', data.enquiry)
+      trackEvent('safari_brief_submitted', {
+        refCode: data.refCode,
+        countryCount: selectedCountries.length,
+        duration,
+        style,
+        hasPackage: Boolean(primaryPackage),
+      })
       setConfirmation(stored.enquiry)
       setSavedAt(stored.savedAt)
       if (typeof window !== 'undefined' && window.location.search) {

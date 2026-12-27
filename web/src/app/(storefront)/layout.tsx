@@ -1,5 +1,6 @@
 import { AppShell } from '@/components/AppShell'
 import { JsonLd } from '@/components/JsonLd'
+import { PostHogProvider } from '@/components/PostHogProvider'
 import { WorkspaceProvider } from '@/components/WorkspaceContext'
 import { toWorkspaceCatalogue } from '@/lib/catalogueSlim'
 import { buildOrganizationAndWebsiteJsonLd } from '@/lib/seo'
@@ -21,9 +22,11 @@ export default async function StorefrontLayout({
   )
 
   return (
-    <WorkspaceProvider catalogue={catalogue}>
-      <JsonLd data={orgGraph} />
-      <AppShell>{children}</AppShell>
-    </WorkspaceProvider>
+    <PostHogProvider>
+      <WorkspaceProvider catalogue={catalogue}>
+        <JsonLd data={orgGraph} />
+        <AppShell>{children}</AppShell>
+      </WorkspaceProvider>
+    </PostHogProvider>
   )
 }
