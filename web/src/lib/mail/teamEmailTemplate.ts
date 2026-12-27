@@ -1,25 +1,6 @@
 import type { Enquiry } from '@/lib/types'
-import { formatBodyParagraphs, wrapStationeryShell } from './emailTemplate'
+import { ctaButtonHtml, formatBodyParagraphs, wrapStationeryShell } from './emailTemplate'
 import { escapeHtml } from './utils'
-
-function ctaButtonHtml(label: string, url: string): string {
-  const safeLabel = escapeHtml(label)
-  const safeUrl = escapeHtml(url)
-  return `
-    <div style="margin:22px 0 0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td style="border-radius:4px;background-color:#B87352;">
-            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 22px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">${safeLabel}</a>
-          </td>
-        </tr>
-      </table>
-      <p style="margin:10px 0 0;font-size:12px;line-height:1.5;color:#635B52;">
-        Or open: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:#9A5536;text-decoration:underline;word-break:break-all;">${safeUrl}</a>
-      </p>
-    </div>
-  `
-}
 
 export function renderTeamWelcomeHtml(opts: {
   name: string

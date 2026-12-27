@@ -83,12 +83,11 @@ export function formatDisplayRecipients(
 }
 
 export function buildSafeEmailSrcDoc(html: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>
 html {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   background: #ffffff;
 }
 body {
@@ -98,7 +97,7 @@ body {
   color: #262421;
   background: #ffffff;
   margin: 0;
-  padding: 14px 16px 28px;
+  padding: 14px 16px 20px;
   max-width: 100%;
   overflow-x: hidden;
   word-break: break-word;
@@ -114,7 +113,7 @@ table, tbody, thead, tfoot, tr, td, th, div {
   max-width: 100% !important;
 }
 table {
-  width: auto !important;
+  max-width: 100% !important;
   border-collapse: collapse;
 }
 img {

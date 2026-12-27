@@ -1,5 +1,6 @@
 import { getNotificationRecipients, markUsersNotified } from '@/lib/adminUsers'
 import type { AdminUser, Enquiry } from '@/lib/types'
+import { buildAdminLink, getAdminBaseUrl } from './adminLinks'
 import { sendMailViaResend } from './resend'
 import { getMailFolderCounts } from './store'
 import {
@@ -7,49 +8,24 @@ import {
   renderTeamMailAlertHtml,
   renderTeamWelcomeHtml,
 } from './teamEmailTemplate'
-import { parseAddressList, splitDisplayAddress } from './utils'
+import {
+  getOwnMailboxAddresses,
+  isOwnMailboxAddress,
+  parseAddressList,
+} from './utils'
 
-export function getAdminBaseUrl(): string {
-  const explicit = (process.env.ADMIN_PUBLIC_URL || '').trim().replace(/\/+$/, '')
-  if (explicit) return explicit
-  if (process.env.VERCEL === '1' || process.env.ENABLE_ADMIN_SUBDOMAIN === '1') {
-    const host = (process.env.NEXT_PUBLIC_ADMIN_HOST || 'admin.nashivaisafaris.com').trim()
-    return `https://${host}`
-  }
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:5173')
-    .trim()
-    .replace(/\/+$/, '')
-  return `${site}/admin`
-}
-
-export function buildAdminLink(params?: Record<string, string>): string {
-  const base = getAdminBaseUrl()
-  if (!params || Object.keys(params).length === 0) return base
-  const qs = new URLSearchParams(params).toString()
-  return qs ? `${base}?${qs}` : base
-}
+export { buildAdminLink, getAdminBaseUrl }
 
 function ownAddresses(): Set<string> {
-  const raw = [
-    process.env.RESEND_FROM_EMAIL || '',
-    process.env.IMAP_USER || '',
-    ...parseAddressList(process.env.MAIL_NOTIFY_EMAIL || ''),
-    process.env.MAIL_INBOUND_ADDRESS || '',
-    'info@nashivaisafaris.com',
-  ]
-  const set = new Set<string>()
-  for (const item of raw) {
-    const email = splitDisplayAddress(item).email
-    if (email) set.add(email.toLowerCase())
+  const set = getOwnMailboxAddresses()
+  for (const item of parseAddressList(process.env.MAIL_NOTIFY_EMAIL || '')) {
+    if (item) set.add(item.toLowerCase())
   }
   return set
 }
 
 function isOwnAddress(email: string, ownSet = ownAddresses()): boolean {
-  const normalized = splitDisplayAddress(email).email.toLowerCase()
-  if (!normalized) return false
-  if (normalized.endsWith('.resend.app')) return true
-  return ownSet.has(normalized)
+  return isOwnMailboxAddress(email, ownSet)
 }
 
 function truncateSubject(value: string, maxLen = 140): string {

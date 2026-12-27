@@ -202,3 +202,23 @@ export function buildRfc822Message(opts: {
   parts.push(`--${mixedBoundary}--`, '')
   return Buffer.from(`${headers.join('\r\n')}\r\n\r\n${parts.join('\r\n')}`, 'utf8')
 }
+
+export function getOwnMailboxAddresses(): Set<string> {
+  const raw = [
+    process.env.RESEND_FROM_EMAIL || '',
+    process.env.IMAP_USER || '',
+    process.env.MAIL_INBOUND_ADDRESS || '',
+    'info@nashivaisafaris.com',
+  ]
+  const set = new Set<string>()
+  for (const item of raw) {
+    const email = splitDisplayAddress(item).email.toLowerCase()
+    if (email) set.add(email)
+  }
+  return set
+}
+
+export function isOwnMailboxAddress(email: string, own = getOwnMailboxAddresses()): boolean {
+  const normalized = splitDisplayAddress(email).email.toLowerCase()
+  return Boolean(normalized) && (own.has(normalized) || /\.resend\.app$/i.test(normalized))
+}

@@ -37,6 +37,7 @@ import type {
 import { CustomSelect } from '../CustomSelect'
 import { useToast } from '../ToastProvider'
 import { StudioMailAttachmentModal } from './StudioMailAttachmentModal'
+import { StudioMailBodyFrame } from './StudioMailBodyFrame'
 import {
   SAFARI_MAIL_TEMPLATE_OPTIONS,
   SAFARI_MAIL_TEMPLATES,
@@ -657,8 +658,6 @@ export function StudioMail({
 
   const selectedSummary = threads.find((t) => t.threadId === selectedThreadId) || null
   const activeFolderLabel = MAIL_FOLDERS.find((f) => f.id === folder)?.label || folder
-  const expandedCount = messages.filter((m) => expandedIds.has(m.id)).length
-  const singleExpandedCard = expandedCount === 1
 
   function folderCount(id: MailViewFolder): number {
     if (!counts) return 0
@@ -1357,13 +1356,10 @@ export function StudioMail({
                   const isExpanded = expandedIds.has(msg.id)
                   const isDraft = msg.folder === 'drafts'
                   const msgSender = msg.fromName || msg.fromEmail || 'Draft'
-                  const expandCardToFill = isExpanded && singleExpandedCard
                   return (
                     <article
                       key={msg.id}
-                      className={`overflow-hidden rounded-[5px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] ${
-                        expandCardToFill ? 'flex min-h-[280px] flex-1 flex-col lg:min-h-0' : 'shrink-0'
-                      }`}
+                      className="shrink-0 overflow-hidden rounded-[5px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8]"
                     >
                       <button
                         type="button"
@@ -1422,31 +1418,14 @@ export function StudioMail({
                       </button>
 
                       {isExpanded && (
-                        <div
-                          className={`border-t border-[rgba(43,41,38,0.08)] ${
-                            expandCardToFill
-                              ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
-                              : 'flex flex-col'
-                          }`}
-                        >
+                        <div className="flex flex-col border-t border-[rgba(43,41,38,0.08)]">
                           {htmlMode && msg.bodyHtml ? (
-                            <iframe
-                              sandbox=""
-                              scrolling="yes"
-                              title={`Email body ${msg.subject}`}
+                            <StudioMailBodyFrame
                               srcDoc={buildSafeEmailSrcDoc(msg.bodyHtml)}
-                              className={
-                                expandCardToFill
-                                  ? 'h-full min-h-0 w-full flex-1 border-0 bg-white'
-                                  : 'h-[460px] w-full border-0 bg-white'
-                              }
+                              title={`Email body ${msg.subject}`}
                             />
                           ) : (
-                            <div
-                              className={
-                                expandCardToFill ? 'min-h-0 flex-1 overflow-y-auto p-4 pb-6' : 'p-4'
-                              }
-                            >
+                            <div className="p-4">
                               <pre className="whitespace-pre-wrap font-sans text-[13.5px] leading-relaxed text-[#262421]">
                                 {msg.bodyText || msg.snippet || '(Empty message)'}
                               </pre>

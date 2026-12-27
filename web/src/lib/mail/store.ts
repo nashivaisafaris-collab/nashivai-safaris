@@ -398,6 +398,36 @@ export interface UpsertMailMessageInput {
   receivedAt?: string | Date
 }
 
+async function findSelfEchoTarget(
+  client: { query: (sql: string, params?: unknown[]) => Promise<{ rows: { id: string }[] }> },
+  input: UpsertMailMessageInput,
+  cleanSubject: string,
+  receivedAt: Date,
+): Promise<string | null> {
+  if (input.direction !== 'inbound') return null
+  const fromLower = (input.fromEmail || '').trim().toLowerCase()
+  if (!fromLower || input.toEmails.length === 0) return null
+  const selfAddressed = input.toEmails.every((addr) => {
+    const lower = addr.trim().toLowerCase()
+    return lower === fromLower || /\.resend\.app$/i.test(lower)
+  })
+  if (!selfAddressed) return null
+
+  const { rows } = await client.query(
+    `SELECT id FROM mail_messages
+     WHERE direction = 'outbound'
+       AND source IN ('system', 'resend_outbound')
+       AND LOWER(from_email) = $1
+       AND LOWER(subject) = LOWER($2)
+       AND received_at BETWEEN $3::timestamptz - INTERVAL '30 minutes'
+                           AND $3::timestamptz + INTERVAL '30 minutes'
+     ORDER BY received_at DESC
+     LIMIT 1`,
+    [fromLower, cleanSubject, receivedAt.toISOString()],
+  )
+  return rows[0]?.id || null
+}
+
 export async function upsertMailMessage(
   input: UpsertMailMessageInput,
   binaryAttachments: MailAttachmentInput[] = [],
@@ -477,61 +507,82 @@ export async function upsertMailMessage(
         )
         row = rows[0]
       } else {
-        const { rows } = await client.query(
-          `INSERT INTO mail_messages (
-            id, thread_id, message_id_header, in_reply_to, references_ids,
-            folder, direction, source, from_name, from_email,
-            to_emails, cc_emails, bcc_emails, reply_to, subject,
-            snippet, body_text, body_html, attachments, is_read, is_starred,
-            enquiry_ref, imap_uid, imap_folder, resend_id, received_at
-          ) VALUES (
-            $1,$2,$3,$4,$5::jsonb,
-            $6,$7,$8,$9,$10,
-            $11::jsonb,$12::jsonb,$13::jsonb,$14,$15,
-            $16,$17,$18,$19::jsonb,$20,$21,
-            $22,$23,$24,$25,$26
+        const echoId = await findSelfEchoTarget(client, input, cleanSubject, receivedAt)
+        if (echoId) {
+          const { rows } = await client.query(
+            `UPDATE mail_messages SET
+               folder = CASE WHEN folder = 'sent' THEN 'inbox' ELSE folder END,
+               message_id_header = $2,
+               imap_uid = COALESCE(imap_uid, $3),
+               imap_folder = COALESCE(imap_folder, $4),
+               updated_at = NOW()
+             WHERE id = $1
+             RETURNING *`,
+            [
+              echoId,
+              canonicalMsgIdHeader,
+              input.imapUid ?? null,
+              input.imapFolder || null,
+            ],
           )
-          ON CONFLICT (message_id_header) DO UPDATE SET
-            imap_uid = COALESCE(mail_messages.imap_uid, EXCLUDED.imap_uid),
-            imap_folder = COALESCE(mail_messages.imap_folder, EXCLUDED.imap_folder),
-            resend_id = COALESCE(mail_messages.resend_id, EXCLUDED.resend_id),
-            enquiry_ref = COALESCE(mail_messages.enquiry_ref, EXCLUDED.enquiry_ref),
-            is_read = CASE WHEN EXCLUDED.source = 'imap' AND mail_messages.folder = 'inbox' THEN EXCLUDED.is_read ELSE mail_messages.is_read END,
-            is_starred = CASE WHEN EXCLUDED.source = 'imap' THEN (mail_messages.is_starred OR EXCLUDED.is_starred) ELSE mail_messages.is_starred END,
-            body_html = CASE WHEN LENGTH(mail_messages.body_html) = 0 THEN EXCLUDED.body_html ELSE mail_messages.body_html END,
-            body_text = CASE WHEN LENGTH(mail_messages.body_text) = 0 THEN EXCLUDED.body_text ELSE mail_messages.body_text END,
-            updated_at = NOW()
-          RETURNING *`,
-          [
-            id,
-            threadId,
-            canonicalMsgIdHeader,
-            input.inReplyTo || null,
-            JSON.stringify(input.referencesIds || []),
-            input.folder,
-            input.direction,
-            input.source,
-            input.fromName || '',
-            input.fromEmail || '',
-            JSON.stringify(input.toEmails || []),
-            JSON.stringify(input.ccEmails || []),
-            JSON.stringify(input.bccEmails || []),
-            input.replyTo || null,
-            cleanSubject,
-            snippet,
-            input.bodyText || '',
-            input.bodyHtml || '',
-            JSON.stringify(metaList),
-            Boolean(input.isRead),
-            Boolean(input.isStarred),
-            enquiryRef || null,
-            input.imapUid ?? null,
-            input.imapFolder || null,
-            input.resendId || null,
-            receivedAt.toISOString(),
-          ],
-        )
-        row = rows[0]
+          row = rows[0]
+        } else {
+          const { rows } = await client.query(
+            `INSERT INTO mail_messages (
+              id, thread_id, message_id_header, in_reply_to, references_ids,
+              folder, direction, source, from_name, from_email,
+              to_emails, cc_emails, bcc_emails, reply_to, subject,
+              snippet, body_text, body_html, attachments, is_read, is_starred,
+              enquiry_ref, imap_uid, imap_folder, resend_id, received_at
+            ) VALUES (
+              $1,$2,$3,$4,$5::jsonb,
+              $6,$7,$8,$9,$10,
+              $11::jsonb,$12::jsonb,$13::jsonb,$14,$15,
+              $16,$17,$18,$19::jsonb,$20,$21,
+              $22,$23,$24,$25,$26
+            )
+            ON CONFLICT (message_id_header) DO UPDATE SET
+              imap_uid = COALESCE(mail_messages.imap_uid, EXCLUDED.imap_uid),
+              imap_folder = COALESCE(mail_messages.imap_folder, EXCLUDED.imap_folder),
+              resend_id = COALESCE(mail_messages.resend_id, EXCLUDED.resend_id),
+              enquiry_ref = COALESCE(mail_messages.enquiry_ref, EXCLUDED.enquiry_ref),
+              is_read = CASE WHEN EXCLUDED.source = 'imap' AND mail_messages.folder = 'inbox' THEN EXCLUDED.is_read ELSE mail_messages.is_read END,
+              is_starred = CASE WHEN EXCLUDED.source = 'imap' THEN (mail_messages.is_starred OR EXCLUDED.is_starred) ELSE mail_messages.is_starred END,
+              body_html = CASE WHEN LENGTH(mail_messages.body_html) = 0 THEN EXCLUDED.body_html ELSE mail_messages.body_html END,
+              body_text = CASE WHEN LENGTH(mail_messages.body_text) = 0 THEN EXCLUDED.body_text ELSE mail_messages.body_text END,
+              updated_at = NOW()
+            RETURNING *`,
+            [
+              id,
+              threadId,
+              canonicalMsgIdHeader,
+              input.inReplyTo || null,
+              JSON.stringify(input.referencesIds || []),
+              input.folder,
+              input.direction,
+              input.source,
+              input.fromName || '',
+              input.fromEmail || '',
+              JSON.stringify(input.toEmails || []),
+              JSON.stringify(input.ccEmails || []),
+              JSON.stringify(input.bccEmails || []),
+              input.replyTo || null,
+              cleanSubject,
+              snippet,
+              input.bodyText || '',
+              input.bodyHtml || '',
+              JSON.stringify(metaList),
+              Boolean(input.isRead),
+              Boolean(input.isStarred),
+              enquiryRef || null,
+              input.imapUid ?? null,
+              input.imapFolder || null,
+              input.resendId || null,
+              receivedAt.toISOString(),
+            ],
+          )
+          row = rows[0]
+        }
       }
     } else {
       const { rows } = await client.query(

@@ -1,6 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { getNotificationRecipients } from '@/lib/adminUsers'
 import { isPostgresConfigured } from '@/lib/db'
 import type { Enquiry } from '@/lib/types'
+import { buildAdminLink } from './adminLinks'
 import {
   renderBrandedEmailHtml,
   renderEnquiryAlertHtml,
@@ -8,7 +10,12 @@ import {
 } from './emailTemplate'
 import { upsertMailMessage } from './store'
 import type { MailAttachmentInput, MailConfigStatus } from './types'
-import { MAX_ATTACHMENT_BYTES, parseAddressList } from './utils'
+import {
+  getOwnMailboxAddresses,
+  isOwnMailboxAddress,
+  MAX_ATTACHMENT_BYTES,
+  parseAddressList,
+} from './utils'
 
 const RESEND_USER_AGENT = 'Nashivai-Safaris-Admin/1.0'
 
@@ -257,9 +264,16 @@ export async function fetchResendReceivedEmail(
 export async function sendEnquiryNotificationEmails(enquiry: Enquiry): Promise<void> {
   if (!(process.env.RESEND_API_KEY || '').trim()) return
 
-  const notifyTo = parseAddressList(
+  const allNotify = parseAddressList(
     process.env.MAIL_NOTIFY_EMAIL || process.env.RESEND_FROM_EMAIL || 'info@nashivaisafaris.com',
   )
+  const own = getOwnMailboxAddresses()
+  let notifyTo = allNotify.filter((a) => !isOwnMailboxAddress(a, own))
+  if (notifyTo.length === 0) {
+    const team = await getNotificationRecipients('enquiry').catch(() => [])
+    const externalTeam = team.filter((u) => !isOwnMailboxAddress(u.email, own))
+    if (externalTeam.length === 0) notifyTo = allNotify
+  }
   const guestEmailList = parseAddressList(enquiry.reply)
   const guestEmail = guestEmailList[0] || ''
 
@@ -280,9 +294,10 @@ export async function sendEnquiryNotificationEmails(enquiry: Enquiry): Promise<v
   ].filter(Boolean)
 
   if (notifyTo.length > 0) {
+    const adminUrl = buildAdminLink({ section: 'inbox', enquiry: enquiry.id })
     const ownerSubject = `New ${kindLabel} (${enquiry.refCode}) from ${enquiry.name}`
-    const ownerText = `${detailLines.join('\n')}\n\nOpen Admin to reply directly in Mail.`
-    const ownerHtml = renderEnquiryAlertHtml(enquiry)
+    const ownerText = `${detailLines.join('\n')}\n\nOpen in Admin: ${adminUrl}`
+    const ownerHtml = renderEnquiryAlertHtml(enquiry, adminUrl)
 
     try {
       const sentOwner = await sendMailViaResend({
