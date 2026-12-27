@@ -1,8 +1,13 @@
 import { ImapFlow } from 'imapflow'
 import { simpleParser } from 'mailparser'
-import { upsertMailMessage } from './store'
+import { getMaxImapUidForFolder, upsertMailMessage } from './store'
 import type { MailAttachmentInput, MailFolder } from './types'
 import { MAX_ATTACHMENT_BYTES, sanitizeEmailHtml } from './utils'
+
+declare global {
+  var __nashivaiImapLastSyncAt: number | undefined
+  var __nashivaiImapSyncInflight: Promise<ImapSyncResult> | null | undefined
+}
 
 interface ImapSettings {
   host: string
@@ -60,6 +65,7 @@ export interface ImapSyncResult {
   synced: number
   inboxSynced: number
   sentSynced: number
+  skipped?: boolean
   error?: string
 }
 
@@ -92,18 +98,36 @@ export async function syncImapMailbox(limitPerFolder = 35): Promise<ImapSyncResu
     for (const target of targets) {
       const lock = await client.getMailboxLock(target.path)
       try {
-        const total = client.mailbox && typeof client.mailbox === 'object' ? client.mailbox.exists : 0
+        const mailbox = client.mailbox && typeof client.mailbox === 'object' ? client.mailbox : null
+        const total = mailbox ? mailbox.exists : 0
         if (!total || total <= 0) continue
-        const startSeq = Math.max(1, total - limitPerFolder + 1)
-        const range = `${startSeq}:${total}`
 
-        for await (const msg of client.fetch(range, {
-          uid: true,
-          flags: true,
-          source: true,
-          internalDate: true,
-        })) {
+        const uidNext = mailbox && typeof mailbox.uidNext === 'number' ? mailbox.uidNext : 0
+        const maxUid = await getMaxImapUidForFolder(target.path)
+        const isIncremental = maxUid > 0
+
+        if (isIncremental && uidNext > 0 && uidNext <= maxUid + 1) {
+          continue
+        }
+
+        const range = isIncremental
+          ? `${maxUid + 1}:*`
+          : `${Math.max(1, total - limitPerFolder + 1)}:${total}`
+
+        const fetchOptions = isIncremental ? { uid: true } : undefined
+
+        for await (const msg of client.fetch(
+          range,
+          {
+            uid: true,
+            flags: true,
+            source: true,
+            internalDate: true,
+          },
+          fetchOptions,
+        )) {
           if (!msg.source) continue
+          if (isIncremental && typeof msg.uid === 'number' && msg.uid <= maxUid) continue
           const parsed = await simpleParser(msg.source)
           const fromVal = parsed.from?.value?.[0]
           const fromEmail = (fromVal?.address || '').trim().toLowerCase()
@@ -178,6 +202,52 @@ export async function syncImapMailbox(limitPerFolder = 35): Promise<ImapSyncResu
       error: err instanceof Error ? err.message : 'IMAP connection failed.',
     }
   }
+}
+
+export async function syncImapMailboxAuto(options?: {
+  force?: boolean
+  minIntervalMs?: number
+  limitPerFolder?: number
+}): Promise<ImapSyncResult> {
+  if (!getImapSettings()) {
+    return {
+      configured: false,
+      synced: 0,
+      inboxSynced: 0,
+      sentSynced: 0,
+      error: 'IMAP credentials are not configured yet (set IMAP_HOST, IMAP_USER, IMAP_PASS).',
+    }
+  }
+
+  if (globalThis.__nashivaiImapSyncInflight) {
+    return globalThis.__nashivaiImapSyncInflight
+  }
+
+  const minIntervalMs = options?.minIntervalMs ?? 60_000
+  const lastAt = globalThis.__nashivaiImapLastSyncAt ?? 0
+  if (!options?.force && lastAt > 0 && Date.now() - lastAt < minIntervalMs) {
+    return {
+      configured: true,
+      synced: 0,
+      inboxSynced: 0,
+      sentSynced: 0,
+      skipped: true,
+    }
+  }
+
+  const promise = syncImapMailbox(options?.limitPerFolder ?? 35)
+    .then((result) => {
+      if (!result.error) {
+        globalThis.__nashivaiImapLastSyncAt = Date.now()
+      }
+      return result
+    })
+    .finally(() => {
+      globalThis.__nashivaiImapSyncInflight = null
+    })
+
+  globalThis.__nashivaiImapSyncInflight = promise
+  return promise
 }
 
 export async function appendSentToImap(rawRfc822: Buffer): Promise<boolean> {

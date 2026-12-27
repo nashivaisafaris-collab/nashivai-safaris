@@ -44,8 +44,32 @@ export async function POST(req: Request) {
         : typeof data.to === 'string'
           ? [data.to]
           : []
-    const toEmails = rawTo.map((v) => splitDisplayAddress(v).email).filter(Boolean)
-    const ccEmails = fetched?.cc || []
+    const inboundAddr = (process.env.MAIL_INBOUND_ADDRESS || '').trim().toLowerCase()
+    const ownEmails = new Set(
+      [
+        process.env.RESEND_FROM_EMAIL || '',
+        process.env.IMAP_USER || '',
+        process.env.MAIL_NOTIFY_EMAIL || '',
+        'info@nashivaisafaris.com',
+      ]
+        .map((v) => splitDisplayAddress(v).email)
+        .filter(Boolean),
+    )
+
+    const rawToEmails = rawTo.map((v) => splitDisplayAddress(v).email).filter(Boolean)
+    const rawCcEmails = fetched?.cc || []
+    const toWithoutRelay = inboundAddr ? rawToEmails.filter((a) => a !== inboundAddr) : rawToEmails
+    const toEmails = toWithoutRelay.length > 0 ? toWithoutRelay : rawToEmails
+    const ccWithoutRelay = inboundAddr ? rawCcEmails.filter((a) => a !== inboundAddr) : rawCcEmails
+    const ccEmails = ccWithoutRelay
+
+    const externalRecipients = toEmails.filter(
+      (a) => !ownEmails.has(a) && (!inboundAddr || a !== inboundAddr),
+    )
+    const isOutboundCopy = Boolean(
+      fromEmail && ownEmails.has(fromEmail) && externalRecipients.length > 0,
+    )
+
     const rawHtml = fetched?.html || (typeof data.html === 'string' ? data.html : '')
     const bodyHtml = sanitizeEmailHtml(rawHtml)
     const bodyText =
@@ -58,8 +82,8 @@ export async function POST(req: Request) {
           (typeof data.message_id === 'string' ? data.message_id : null),
         inReplyTo: fetched?.inReplyTo || null,
         referencesIds: fetched?.referencesIds || [],
-        folder: 'inbox',
-        direction: 'inbound',
+        folder: isOutboundCopy ? 'sent' : 'inbox',
+        direction: isOutboundCopy ? 'outbound' : 'inbound',
         source: 'resend_inbound',
         fromName,
         fromEmail,
@@ -69,7 +93,7 @@ export async function POST(req: Request) {
         subject: fetched?.subject || String(data.subject || '(No subject)'),
         bodyText,
         bodyHtml,
-        isRead: false,
+        isRead: isOutboundCopy,
         resendId: emailId || null,
         receivedAt: fetched?.createdAt || new Date(),
       },

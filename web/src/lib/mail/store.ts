@@ -692,3 +692,13 @@ export async function getMailAttachmentById(id: string): Promise<{
     content: rows[0].content,
   }
 }
+
+export async function getMaxImapUidForFolder(imapFolder: string): Promise<number> {
+  if (!(await ensureMailTablesReady())) return 0
+  const pool = getPgPool()
+  const { rows } = await pool.query<{ max_uid: number | null }>(
+    'SELECT MAX(imap_uid)::int AS max_uid FROM mail_messages WHERE imap_folder = $1',
+    [imapFolder],
+  )
+  return Number(rows[0]?.max_uid || 0)
+}

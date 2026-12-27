@@ -164,8 +164,10 @@ export function StudioCockpit({
   const [composeDraft, setComposeDraft] = useState<ComposeMailDraft | null>(null)
 
   const notifRef = useRef<HTMLDivElement | null>(null)
+  const lastCountsFetchRef = useRef<number>(0)
 
   const fetchMailCounts = useCallback(async () => {
+    lastCountsFetchRef.current = Date.now()
     try {
       const res = await fetch('/api/studio/mail?countsOnly=1', { cache: 'no-store' })
       if (!res.ok) return
@@ -176,16 +178,19 @@ export function StudioCockpit({
       if (json.counts) setMailCounts(json.counts)
       if (json.config) setMailConfig(json.config)
     } catch {
-      // Non-blocking badge poll
+      // Non-blocking badge refresh
     }
   }, [])
 
   useEffect(() => {
     void fetchMailCounts()
-    const timer = window.setInterval(() => {
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - lastCountsFetchRef.current < 30_000) return
       void fetchMailCounts()
-    }, 60_000)
-    return () => window.clearInterval(timer)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [fetchMailCounts])
 
   useEffect(() => {

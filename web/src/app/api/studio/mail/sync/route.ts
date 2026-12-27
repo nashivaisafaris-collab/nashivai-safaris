@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { syncImapMailbox } from '@/lib/mail/imap'
+import { syncImapMailboxAuto } from '@/lib/mail/imap'
 import { getMailFolderCounts } from '@/lib/mail/store'
 import { isCurrentStudioRequestAuthenticated } from '@/lib/studioAuth'
 
@@ -22,7 +22,9 @@ async function runSync(req: Request) {
   if (!(await isAuthorized(req))) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 })
   }
-  const result = await syncImapMailbox(35)
+  const url = new URL(req.url)
+  const isAuto = url.searchParams.get('auto') === '1'
+  const result = await syncImapMailboxAuto({ force: !isAuto, minIntervalMs: 60_000 })
   const counts = await getMailFolderCounts()
   return NextResponse.json({ ...result, counts })
 }

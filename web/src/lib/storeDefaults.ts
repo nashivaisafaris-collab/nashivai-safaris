@@ -213,59 +213,173 @@ export function articleCategory(title: string): string {
   return 'Field Notes'
 }
 
+const BUILTIN_VIDEO_MANIFEST: MediaAssetItem[] = [
+  {
+    id: 'builtin-video-hero-mara',
+    kind: 'video',
+    label: 'Mara River Crossing (Hero Film)',
+    url: '/media/hero-mara.mp4',
+    mobileUrl: '/media/hero-mara-mobile.mp4',
+    poster: '/media/posters/hero-mara.webp',
+    filename: 'hero-mara.mp4',
+    sizeBytes: 4314176,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-hero-serengeti',
+    kind: 'video',
+    label: 'Serengeti Plains (Hero Film)',
+    url: '/media/hero-serengeti.mp4',
+    mobileUrl: '/media/hero-serengeti-mobile.mp4',
+    poster: '/media/posters/hero-serengeti.webp',
+    filename: 'hero-serengeti.mp4',
+    sizeBytes: 4040438,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-hero-tarangire',
+    kind: 'video',
+    label: 'Tarangire Elephants (Hero Film)',
+    url: '/media/hero-tarangire.mp4',
+    mobileUrl: '/media/hero-tarangire-mobile.mp4',
+    poster: '/media/posters/hero-tarangire.webp',
+    filename: 'hero-tarangire.mp4',
+    sizeBytes: 3479777,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-hero-zanzibar-coast',
+    kind: 'video',
+    label: 'Zanzibar Coastline (Hero Film)',
+    url: '/media/hero-zanzibar-coast.mp4',
+    mobileUrl: '/media/hero-zanzibar-coast-mobile.mp4',
+    poster: '/media/posters/hero-zanzibar-coast.webp',
+    filename: 'hero-zanzibar-coast.mp4',
+    sizeBytes: 3315489,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-cats',
+    kind: 'video',
+    label: 'Big Cats in Golden Light',
+    url: '/media/cats.mp4',
+    mobileUrl: '/media/cats-mobile.mp4',
+    poster: '/media/posters/cats.webp',
+    filename: 'cats.mp4',
+    sizeBytes: 807989,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-elephants',
+    kind: 'video',
+    label: 'Elephant Herd Crossing',
+    url: '/media/elephants.mp4',
+    poster: '/media/posters/elephants.webp',
+    filename: 'elephants.mp4',
+    sizeBytes: 598848,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-elephants-wide',
+    kind: 'video',
+    label: 'Elephant Herd (Wide Panorama)',
+    url: '/media/elephants-wide.mp4',
+    poster: '/media/posters/elephants-wide.webp',
+    filename: 'elephants-wide.mp4',
+    sizeBytes: 1126310,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-herds',
+    kind: 'video',
+    label: 'Migration Herds on the Move',
+    url: '/media/herds.mp4',
+    mobileUrl: '/media/herds-mobile.mp4',
+    poster: '/media/posters/herds.webp',
+    filename: 'herds.mp4',
+    sizeBytes: 1409842,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-journey',
+    kind: 'video',
+    label: 'Safari 4x4 Journey',
+    url: '/media/journey.mp4',
+    mobileUrl: '/media/journey-mobile.mp4',
+    poster: '/media/posters/journey.webp',
+    filename: 'journey.mp4',
+    sizeBytes: 1995057,
+    source: 'builtin',
+  },
+  {
+    id: 'builtin-video-plains',
+    kind: 'video',
+    label: 'Open Savanna Plains',
+    url: '/media/plains.mp4',
+    mobileUrl: '/media/plains-mobile.mp4',
+    poster: '/media/posters/plains.webp',
+    filename: 'plains.mp4',
+    sizeBytes: 1639414,
+    source: 'builtin',
+  },
+]
+
 let cachedBuiltinVideos: MediaAssetItem[] | null = null
 
 export function listBuiltinVideos(rootDir: string): MediaAssetItem[] {
   if (cachedBuiltinVideos) return cachedBuiltinVideos
-  const mediaDir = resolve(rootDir, 'public', 'media')
-  const postersDir = resolve(mediaDir, 'posters')
-  if (!existsSync(mediaDir)) {
-    cachedBuiltinVideos = []
-    return cachedBuiltinVideos
+  const byFile = new Map<string, MediaAssetItem>()
+  for (const item of BUILTIN_VIDEO_MANIFEST) {
+    if (item.filename) byFile.set(item.filename.toLowerCase(), item)
   }
 
-  const files = readdirSync(mediaDir).filter((f) => /\.mp4$/i.test(f))
-  const fileSet = new Set(files.map((f) => f.toLowerCase()))
-  const posterSet = new Set(
-    existsSync(postersDir) ? readdirSync(postersDir).map((f) => f.toLowerCase()) : [],
-  )
+  const mediaDir = resolve(rootDir, 'public', 'media')
+  const postersDir = resolve(mediaDir, 'posters')
+  if (existsSync(mediaDir)) {
+    const files = readdirSync(mediaDir).filter((f) => /\.mp4$/i.test(f))
+    const fileSet = new Set(files.map((f) => f.toLowerCase()))
+    const posterSet = new Set(
+      existsSync(postersDir) ? readdirSync(postersDir).map((f) => f.toLowerCase()) : [],
+    )
 
-  const desktopFiles = files
-    .filter((f) => !/-mobile\.mp4$/i.test(f))
-    .sort((a, b) => {
-      const aHero = a.startsWith('hero-') ? 0 : 1
-      const bHero = b.startsWith('hero-') ? 0 : 1
-      if (aHero !== bHero) return aHero - bHero
-      return a.localeCompare(b)
-    })
+    const desktopFiles = files.filter((f) => !/-mobile\.mp4$/i.test(f))
+    for (const file of desktopFiles) {
+      const base = file.replace(/\.mp4$/i, '')
+      const mobileFile = `${base}-mobile.mp4`
+      const posterFile = `${base}.webp`
+      let sizeBytes: number | undefined
+      try {
+        sizeBytes = statSync(resolve(mediaDir, file)).size
+      } catch {
+        sizeBytes = byFile.get(file.toLowerCase())?.sizeBytes
+      }
+      const readable =
+        VIDEO_LABELS[base] ||
+        base
+          .replace(/[-_]+/g, ' ')
+          .replace(/\b\w/g, (ch) => ch.toUpperCase())
 
-  cachedBuiltinVideos = desktopFiles.map((file) => {
-    const base = file.replace(/\.mp4$/i, '')
-    const mobileFile = `${base}-mobile.mp4`
-    const posterFile = `${base}.webp`
-    let sizeBytes: number | undefined
-    try {
-      sizeBytes = statSync(resolve(mediaDir, file)).size
-    } catch {
-      sizeBytes = undefined
+      byFile.set(file.toLowerCase(), {
+        id: `builtin-video-${base}`,
+        kind: 'video',
+        label: readable,
+        url: `/media/${file}`,
+        mobileUrl: fileSet.has(mobileFile.toLowerCase()) ? `/media/${mobileFile}` : undefined,
+        poster: posterSet.has(posterFile.toLowerCase()) ? `/media/posters/${posterFile}` : undefined,
+        filename: file,
+        sizeBytes,
+        source: 'builtin',
+      })
     }
-    const readable =
-      VIDEO_LABELS[base] ||
-      base
-        .replace(/[-_]+/g, ' ')
-        .replace(/\b\w/g, (ch) => ch.toUpperCase())
+  }
 
-    return {
-      id: `builtin-video-${base}`,
-      kind: 'video',
-      label: readable,
-      url: `/media/${file}`,
-      mobileUrl: fileSet.has(mobileFile.toLowerCase()) ? `/media/${mobileFile}` : undefined,
-      poster: posterSet.has(posterFile.toLowerCase()) ? `/media/posters/${posterFile}` : undefined,
-      filename: file,
-      sizeBytes,
-      source: 'builtin',
-    }
+  cachedBuiltinVideos = Array.from(byFile.values()).sort((a, b) => {
+    const af = a.filename || ''
+    const bf = b.filename || ''
+    const aHero = af.startsWith('hero-') ? 0 : 1
+    const bHero = bf.startsWith('hero-') ? 0 : 1
+    if (aHero !== bHero) return aHero - bHero
+    return af.localeCompare(bf)
   })
 
   return cachedBuiltinVideos
