@@ -55,7 +55,7 @@ export interface AnalyticsResponse {
   timeseries?: { day: string; visitors: number; pageviews: number }[]
   topPages?: { path: string; views: number; visitors: number }[]
   topSafaris?: { code: string; title: string; views: number }[]
-  topCountries?: { country: string; visitors: number }[]
+  topCountries?: { code: string; country: string; visitors: number; pageviews: number }[]
   topSources?: { source: string; visitors: number }[]
   devices?: { device: string; visitors: number }[]
   recentSessions?: {
@@ -236,13 +236,15 @@ export async function GET(req: Request) {
         projectId,
         apiKey,
         `SELECT
+          max(coalesce(nullIf(upper(toString(properties.$geoip_country_code)), ''), '')) AS code,
           coalesce(nullIf(properties.$geoip_country_name, ''), 'Unknown') AS country,
-          count(DISTINCT distinct_id) AS visitors
+          count(DISTINCT distinct_id) AS visitors,
+          countIf(event = '$pageview') AS pageviews
         FROM events
         WHERE timestamp >= now() - interval ${days} day
         GROUP BY country
         ORDER BY visitors DESC
-        LIMIT 8`,
+        LIMIT 250`,
       ),
       runHogQl(
         uiHost,
@@ -351,8 +353,10 @@ export async function GET(req: Request) {
         views: toNum(r[2]),
       })),
       topCountries: countryRows.map((r) => ({
-        country: String(r[0] || 'Unknown'),
-        visitors: toNum(r[1]),
+        code: String(r[0] || '').trim().toUpperCase(),
+        country: String(r[1] || 'Unknown'),
+        visitors: toNum(r[2]),
+        pageviews: toNum(r[3]),
       })),
       topSources: sourceRows.map((r) => ({
         source: String(r[0] || 'Direct'),

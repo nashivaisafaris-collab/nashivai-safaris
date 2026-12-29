@@ -5,6 +5,7 @@ import {
   ArrowCounterClockwise,
   ArrowSquareOut,
   ChartLineUp,
+  Compass,
   CursorClick,
   Desktop,
   Eye,
@@ -17,6 +18,7 @@ import {
 import type { AnalyticsResponse } from '@/app/api/studio/analytics/route'
 import { formatDateShort } from '@/lib/format'
 import type { StudioPayload } from '@/lib/types'
+import { resolveCountryIso, StudioWorldDensityMap } from './StudioWorldDensityMap'
 
 const REPLAYS_PAGE_SIZE = 5
 
@@ -60,15 +62,26 @@ function BreakdownList({
   icon: Icon,
   rows,
   emptyLabel,
+  activeKey,
+  onHoverKey,
 }: {
   title: string
   icon: typeof Globe
-  rows: { key: string; label: string; sub?: string; value: number; onClick?: () => void }[]
+  rows: {
+    key: string
+    label: string
+    sub?: string
+    value: number
+    hoverKey?: string
+    onClick?: () => void
+  }[]
   emptyLabel: string
+  activeKey?: string | null
+  onHoverKey?: (key: string | null) => void
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value))
   return (
-    <div className="rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
+    <div className="flex h-full flex-col rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
       <div className="flex items-center gap-2 border-b border-[rgba(43,41,38,0.09)] pb-3">
         <Icon size={16} className="text-[#B87352]" />
         <h3 className="text-[14.5px] font-semibold text-[#1F1D1A]">{title}</h3>
@@ -76,9 +89,13 @@ function BreakdownList({
       {rows.length === 0 ? (
         <p className="py-8 text-center text-[12.5px] text-[#635B52]">{emptyLabel}</p>
       ) : (
-        <div className="mt-3 space-y-2.5">
+        <div
+          className="mt-3 space-y-2.5"
+          onMouseLeave={onHoverKey ? () => onHoverKey(null) : undefined}
+        >
           {rows.map((row) => {
             const widthPct = Math.max(4, Math.round((row.value / max) * 100))
+            const isHighlighted = Boolean(activeKey && row.hoverKey && activeKey === row.hoverKey)
             const inner = (
               <>
                 <div className="flex items-center justify-between gap-2 text-[12.5px]">
@@ -90,7 +107,9 @@ function BreakdownList({
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE6]">
                   <div
-                    className="h-full rounded-full bg-[#B87352]/80 transition-[width] duration-300"
+                    className={`h-full rounded-full transition-[width,background-color] duration-200 ${
+                      isHighlighted ? 'bg-[#8C4E31]' : 'bg-[#B87352]/80'
+                    }`}
                     style={{ width: `${widthPct}%` }}
                   />
                 </div>
@@ -101,12 +120,29 @@ function BreakdownList({
                 key={row.key}
                 type="button"
                 onClick={row.onClick}
-                className="block w-full rounded-[4px] p-1 text-left transition-colors hover:bg-[#F4F1EC]"
+                onMouseEnter={
+                  onHoverKey && row.hoverKey ? () => onHoverKey(row.hoverKey!) : undefined
+                }
+                className={`block w-full rounded-[4px] p-1 text-left transition-colors ${
+                  isHighlighted ? 'bg-[#F4F1EC]' : 'hover:bg-[#F4F1EC]'
+                }`}
               >
                 {inner}
               </button>
             ) : (
-              <div key={row.key} className="px-1 py-0.5">
+              <div
+                key={row.key}
+                onMouseEnter={
+                  onHoverKey && row.hoverKey ? () => onHoverKey(row.hoverKey!) : undefined
+                }
+                className={`rounded-[4px] px-1.5 py-1 transition-colors ${
+                  isHighlighted
+                    ? 'bg-[#F4F1EC]'
+                    : onHoverKey && row.hoverKey
+                      ? 'hover:bg-[#F4F1EC]/70'
+                      : ''
+                }`}
+              >
                 {inner}
               </div>
             )
@@ -122,6 +158,7 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
   const [loading, setLoading] = useState(true)
   const [report, setReport] = useState<AnalyticsResponse | null>(null)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const [hoveredCountryCode, setHoveredCountryCode] = useState<string | null>(null)
   const [replaysPage, setReplaysPage] = useState(0)
 
   const loadAnalytics = useCallback(async (targetDays: 7 | 30 | 90, refresh = false) => {
@@ -457,7 +494,7 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
             </div>
           </div>
 
-          {/* 2x2 Breakdowns */}
+          {/* Breakdowns + Visitor Density Map */}
           <div className="grid gap-5 lg:grid-cols-2">
             <BreakdownList
               title="Top Pages"
@@ -485,30 +522,43 @@ export function StudioAnalytics({ data, onInspectPackage, onOpenInbox }: StudioA
               title="Top Countries"
               icon={Globe}
               emptyLabel="No country data captured yet."
-              rows={(report.topCountries || []).map((c) => ({
-                key: c.country,
-                label: c.country,
-                value: c.visitors,
+              activeKey={hoveredCountryCode}
+              onHoverKey={setHoveredCountryCode}
+              rows={(report.topCountries || []).slice(0, 8).map((c) => {
+                const iso = resolveCountryIso(c)
+                return {
+                  key: `${c.code || iso || c.country}-${c.country}`,
+                  hoverKey: iso || undefined,
+                  label: c.country,
+                  value: c.visitors,
+                }
+              })}
+            />
+            <StudioWorldDensityMap
+              countries={report.topCountries || []}
+              posthogUrl={posthogUrl}
+              hoveredCode={hoveredCountryCode}
+              onHoverCode={setHoveredCountryCode}
+            />
+            <BreakdownList
+              title="Traffic Sources"
+              icon={Compass}
+              emptyLabel="No referrer data captured yet."
+              rows={(report.topSources || []).map((s) => ({
+                key: `src-${s.source}`,
+                label: s.source,
+                value: s.visitors,
               }))}
             />
             <BreakdownList
-              title="Traffic Sources & Devices"
+              title="Devices"
               icon={Desktop}
-              emptyLabel="No referrer data captured yet."
-              rows={[
-                ...(report.topSources || []).map((s) => ({
-                  key: `src-${s.source}`,
-                  label: s.source,
-                  sub: 'source',
-                  value: s.visitors,
-                })),
-                ...(report.devices || []).slice(0, 3).map((d) => ({
-                  key: `dev-${d.device}`,
-                  label: d.device,
-                  sub: 'device',
-                  value: d.visitors,
-                })),
-              ]}
+              emptyLabel="No device data captured yet."
+              rows={(report.devices || []).map((d) => ({
+                key: `dev-${d.device}`,
+                label: d.device,
+                value: d.visitors,
+              }))}
             />
           </div>
 
