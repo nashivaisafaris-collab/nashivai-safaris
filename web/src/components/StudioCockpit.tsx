@@ -1043,6 +1043,7 @@ export function StudioCockpit({
                               {item.title}
                             </span>
                             <span
+                              suppressHydrationWarning
                               title={formatMailFullTime(item.at)}
                               className="shrink-0 tabular-nums text-[10.5px] font-light text-[#867E74]"
                             >

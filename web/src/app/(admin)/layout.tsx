@@ -20,6 +20,9 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
+  other: {
+    google: 'notranslate',
+  },
 }
 
 export const dynamic = 'force-dynamic'
@@ -29,5 +32,9 @@ export default function AdminLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <div className={`${adminSans.variable} admin-shell min-h-dvh`}>{children}</div>
+  return (
+    <div translate="no" className={`${adminSans.variable} admin-shell notranslate min-h-dvh`}>
+      {children}
+    </div>
+  )
 }

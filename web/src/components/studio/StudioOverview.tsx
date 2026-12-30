@@ -259,7 +259,10 @@ export function StudioOverview({ data, onNavigate, onOpenInbox }: StudioOverview
                     <span className="rounded-[2px] border border-[rgba(43,41,38,0.12)] bg-[#FCFBF8] px-2 py-0.5 text-[11px] font-light capitalize text-[#5E5850]">
                       {enq.status.replace('_', ' ')}
                     </span>
-                    <div className="mt-1 tabular-nums text-[11px] font-light text-[#867E74]">
+                    <div
+                      suppressHydrationWarning
+                      className="mt-1 tabular-nums text-[11px] font-light text-[#867E74]"
+                    >
                       {formatDateShort(enq.submittedAt)}
                     </div>
                   </div>

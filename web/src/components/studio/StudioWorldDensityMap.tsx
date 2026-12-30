@@ -217,8 +217,17 @@ export function StudioWorldDensityMap({
 
   const viewBox = mapData ? mapData.viewBox.join(' ') : '0 0 800 362'
 
+  const tooltipMetricLine = hoveredInfo
+    ? hoveredInfo.visitors > 0
+      ? `${hoveredInfo.visitors.toLocaleString()} ${hoveredInfo.visitors === 1 ? 'visitor' : 'visitors'} (${hoveredInfo.sharePct}%)${hoveredInfo.pageviews > 0 ? ` · ${hoveredInfo.pageviews.toLocaleString()} views` : ''}`
+      : 'No visitors in range'
+    : ''
+
   return (
-    <div className="flex h-full flex-col rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5">
+    <div
+      translate="no"
+      className="notranslate flex h-full flex-col rounded-[6px] border border-[rgba(43,41,38,0.14)] bg-[#FCFBF8] p-5"
+    >
       <div className="flex items-center justify-between gap-2 border-b border-[rgba(43,41,38,0.09)] pb-3">
         <div className="flex items-center gap-2">
           <MapTrifold size={16} className="text-[#B87352]" />
@@ -227,7 +236,7 @@ export function StudioWorldDensityMap({
         <div className="flex items-center gap-2.5 text-[11.5px]">
           {activeCountriesCount > 0 && (
             <span className="tabular-nums text-[#635B52]">
-              {activeCountriesCount} {activeCountriesCount === 1 ? 'country' : 'countries'}
+              {`${activeCountriesCount} ${activeCountriesCount === 1 ? 'country' : 'countries'}`}
             </span>
           )}
           <a
@@ -305,44 +314,33 @@ export function StudioWorldDensityMap({
           </svg>
         )}
 
-        {hoveredInfo && (
-          <div
-            style={
-              pointerPos
-                ? {
-                    left: pointerPos.x,
-                    top: pointerPos.y,
-                    transform: `translate(${
-                      pointerPos.x > (stageRef.current?.clientWidth || 400) * 0.62 ? '-106%' : '12px'
-                    }, ${pointerPos.y < 76 ? '14px' : '-110%'})`,
-                  }
-                : { right: 10, top: 10 }
-            }
-            className="pointer-events-none absolute z-20 min-w-[152px] rounded-[5px] border border-[rgba(43,41,38,0.16)] bg-[#1F1D1A]/95 px-2.5 py-2 text-[#FCFBF8] shadow-[0_8px_22px_rgba(29,28,25,0.22)]"
-          >
-            <div className="flex items-center justify-between gap-2 text-[11.5px] font-semibold">
-              <span className="truncate">{hoveredInfo.name}</span>
-              <span className="rounded-[2px] bg-white/15 px-1 py-0.5 font-mono text-[9.5px] text-[#E6DDD1]">
-                {hoveredInfo.code}
-              </span>
-            </div>
-            <div className="mt-1 tabular-nums text-[11px] text-[#E6DDD1]">
-              {hoveredInfo.visitors > 0 ? (
-                <>
-                  <span className="font-semibold text-white">
-                    {hoveredInfo.visitors.toLocaleString()}
-                  </span>{' '}
-                  {hoveredInfo.visitors === 1 ? 'visitor' : 'visitors'} ({hoveredInfo.sharePct}%)
-                  {hoveredInfo.pageviews > 0
-                    ? ` · ${hoveredInfo.pageviews.toLocaleString()} views`
-                    : ''}
-                </>
-              ) : (
-                'No visitors in range'
-              )}
-            </div>
+        <div
+          aria-hidden={!hoveredInfo}
+          style={
+            hoveredInfo && pointerPos
+              ? {
+                  left: pointerPos.x,
+                  top: pointerPos.y,
+                  transform: `translate(${
+                    pointerPos.x > (stageRef.current?.clientWidth || 400) * 0.62 ? '-106%' : '12px'
+                  }, ${pointerPos.y < 76 ? '14px' : '-110%'})`,
+                }
+              : { right: 10, top: 10 }
+          }
+          className={`pointer-events-none absolute z-20 min-w-[152px] rounded-[5px] border border-[rgba(43,41,38,0.16)] bg-[#1F1D1A]/95 px-2.5 py-2 text-[#FCFBF8] shadow-[0_8px_22px_rgba(29,28,25,0.22)] transition-opacity duration-100 ${
+            hoveredInfo ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 text-[11.5px] font-semibold">
+            <span className="truncate">{hoveredInfo?.name || ''}</span>
+            <span className="rounded-[2px] bg-white/15 px-1 py-0.5 font-mono text-[9.5px] text-[#E6DDD1]">
+              {hoveredInfo?.code || ''}
+            </span>
           </div>
-        )}
+          <div className="mt-1 tabular-nums text-[11px] text-[#E6DDD1]">
+            <span>{tooltipMetricLine}</span>
+          </div>
+        </div>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#635B52]">
